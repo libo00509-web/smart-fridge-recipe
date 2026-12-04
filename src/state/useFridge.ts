@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler } from 'react-native';
+import { blankDraft, Draft, Ingredient } from '../domain/inventory';
+import { defaultPreferences, type Match, type Preferences } from '../domain/recipes';
+import { loadInventory, saveInventory } from '../storage/inventoryStorage';
+import * as ImagePicker from 'expo-image-picker';
+export type Page = 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
+type Consumption = { id: string; quantity: string };
+export function useFridge() {
+  const [page, setPage] = useState<Page>('upload');
+  const [inventory, setInventory] = useState<Ingredient[]>([]);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const [consumption, setConsumption] = useState('');
+  const [consumptionMode, setConsumptionMode] = useState<'사용' | '폐기' | null>(null);
+  const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [photoFailure, setPhotoFailure] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [showDiet, setShowDiet] = useState(false);
+  const [preferences, setPreferences] = useState<Preferences>(defaultPreferences);
+  const [results, setResults] = useState<Match[] | null>(null);
+  const [selected, setSelected] = useState<Match | null>(null);
+  const [deductions, setDeductions] = useState<Consumption[]>([]);
+  const saveLock = useRef(false);
+
+  async function restore() {
+    setLoadError(false);
+    setReady(false);
+    try {
+      setInventory(await loadInventory());
+      setReady(true);
+    } catch {
+      setLoadError(true);
+    }
+  }
+  useEffect(() => {
+    let active = true;
+    void loadInventory()
+      .then((items) => {
+        if (active) {
+          setInventory(items);
+          setReady(true);
+        }
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function navigate(next: Page) {
+    setError('');
+    setMessage('');
+    setPage(next);
+  }
+  function back() {
+    if (page === 'cook') navigate('detail');
+    else if (page === 'detail') navigate('recommend');
+    else if (page === 'entry' || page === 'photos') {
+      setDrafts([]);
+      setPhotos([]);
+      setPhotoFailure(false);
+      navigate('upload');
+    } else if (page === 'recommend' || (page === 'upload' && inventory.length))
+      navigate('inventory');
+    else navigate('upload');
+  }
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (page === 'upload' && !inventory.length) return false;
+      back();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
+  async function persist(next: Ingredient[], after?: () => void) {
+    if (saveLock.current) return;
+    saveLock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await saveInventory(next);
+      setInventory(next);
+      after?.();
+    } catch {
+      setError('재고를 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.');
+    } finally {
+      saveLock.current = false;
+      setBusy(false);
+    }
+  }
+  function manual() {
+    setPhotos([]);
+    setDrafts([blankDraft()]);
+    setPhotoFailure(false);
+    navigate('entry');
+  }
+  async function pickPhoto(camera: boolean) {
+    setError('');
+    try {
+      if (camera) {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setError('카메라 권한이 필요해요. 앨범 선택이나 직접 입력도 사용할 수 있어요.');
+          return;
+        }
+      }
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ['images'],
+        quality: 0.65,
+        allowsMultipleSelection: !camera,
+        selectionLimit: 4,
+        base64: false,
+        exif: false,
+      };
+      const result = camera
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled) return;
+      setPhotos((current) => [...current, ...result.assets].slice(0, 4));
+      setPhotoFailure(false);
+      navigate('photos');
+    } catch {
+      setError('사진을 열지 못했어요. 다시 시도하거나 식재료를 직접 입력해 주세요.');
+    }
+  }
+
+  return {
+    page,
+    setPage,
+    inventory,
+    setInventory,
+    ready,
+    setReady,
+    loadError,
+    setLoadError,
+    busy,
+    setBusy,
+    error,
+    setError,
+    message,
+    setMessage,
+    drafts,
+    setDrafts,
+    editing,
+    setEditing,
+    consumption,
+    setConsumption,
+    consumptionMode,
+    setConsumptionMode,
+    photos,
+    setPhotos,
+    photoFailure,
+    setPhotoFailure,
+    privacy,
+    setPrivacy,
+    showDiet,
+    setShowDiet,
+    preferences,
+    setPreferences,
+    results,
+    setResults,
+    selected,
+    setSelected,
+    deductions,
+    setDeductions,
+    restore,
+    navigate,
+    back,
+    persist,
+    manual,
+    pickPhoto,
+  };
+}
+export type FridgeController = ReturnType<typeof useFridge>;

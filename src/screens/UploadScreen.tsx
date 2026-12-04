@@ -1,0 +1,71 @@
+import { Text, View } from 'react-native';
+import { demoInventory } from '../domain/inventory';
+import { Button, Link, Screen } from '../ui/components';
+import { styles as s } from '../ui/theme';
+import type { FridgeController } from '../state/useFridge';
+export function UploadScreen({ app }: { app: FridgeController }) {
+  const { inventory, error, setDrafts, setPrivacy, navigate, back, manual, pickPhoto } = app;
+  const errorNode = error ? (
+    <Text accessibilityRole="alert" style={s.error}>
+      {error}
+    </Text>
+  ) : null;
+
+  return (
+    <Screen
+      title="식재료 사진 추가"
+      subtitle={'냉장고 속 식재료를 촬영하거나\n사진을 선택해 주세요.'}
+      onBack={inventory.length ? back : undefined}
+    >
+      <View style={[s.notice, { minHeight: 224, justifyContent: 'space-between' }]}>
+        <Text style={s.label}>사진 인식 안내</Text>
+        <Text style={s.muted}>
+          사진에 보이는 식재료만 인식할 수 있어요.{`\n`}인식 결과는 직접 확인해 주세요.
+        </Text>
+        <Text style={s.muted}>
+          현재 AI 서비스가 연결되지 않았어요.{`\n`}선택한 사진은 외부로 전송하지 않아요.
+        </Text>
+        <Link onPress={() => setPrivacy(true)}>사진 처리 및 보관 안내</Link>
+      </View>
+      <View style={{ gap: 12 }}>
+        <Button icon="camera" onPress={() => void pickPhoto(true)}>
+          사진 촬영
+        </Button>
+        <Button outline icon="gallery" onPress={() => void pickPhoto(false)}>
+          앨범에서 선택
+        </Button>
+      </View>
+      <View style={{ gap: 12, marginTop: 12 }}>
+        <Button outline onPress={manual}>
+          식재료 직접 입력
+        </Button>
+        <Text style={[s.muted, { textAlign: 'center' }]}>
+          사진 없이도 식재료를 등록할 수 있어요.
+        </Text>
+      </View>
+      {errorNode}
+      <View style={{ marginTop: 'auto', gap: 8 }}>
+        <Link
+          onPress={() => {
+            const sample = demoInventory();
+            setDrafts(
+              sample.map((item) => ({
+                ...item,
+                quantity: String(item.quantity),
+                expiresOn: item.expiresOn ?? '',
+                needsReview: true,
+              })),
+            );
+            navigate('entry');
+          }}
+        >
+          샘플 식재료로 체험하기
+        </Link>
+        {inventory.length > 0 && <Link onPress={() => navigate('inventory')}>내 냉장고 보기</Link>}
+        <Text style={s.muted}>
+          재고는 현재 기기에만 저장돼요. 앱 또는 브라우저 데이터를 지우면 사라질 수 있어요.
+        </Text>
+      </View>
+    </Screen>
+  );
+}

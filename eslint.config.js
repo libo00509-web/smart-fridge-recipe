@@ -1,0 +1,41 @@
+const { defineConfig } = require('eslint/config');
+const expo = require('eslint-config-expo/flat');
+
+module.exports = defineConfig([
+  expo,
+  {
+    ignores: [
+      '.agent/**',
+      '.agents/**',
+      '.codex/**',
+      '.gemini/**',
+      '.impeccable/**',
+      '.idea/**',
+      '.vscode/**',
+      '**/node_modules/**',
+      '**/.expo/**',
+      '**/.cache/**',
+      '**/.npm/**',
+      '**/.parcel-cache/**',
+      '**/.turbo/**',
+      'dist/**',
+      'build/**',
+      'web-build/**',
+      'coverage/**',
+      'test-results/**',
+      'playwright-report/**',
+      'blob-report/**',
+      'tmp/**',
+      'temp/**',
+      'android/.gradle/**',
+      'android/build/**',
+      'android/app/build/**',
+      'ios/Pods/**',
+      'ios/build/**',
+      '.aws/**',
+      'secrets/**',
+      'credentials/**',
+      'config.local.*',
+    ],
+  },
+]);

@@ -1,0 +1,179 @@
+# MVP task board
+
+Use `todo`, `in progress`, `blocked`, or `done`. Completion requires the listed checks and evidence; record actual commands/results in `STATUS.md`. Claims are session-specific, not permanent ownership.
+
+Manual browser results recorded 2026-12-04 are user-reported passes, separate from automated checks. See [the full manual testing report](MANUAL_TESTING.md). That report was a documentation-only update. The subsequent MVP-15 scope authorizes ignore/provenance cleanup and verification, without application/design changes, paid-service connections, staging, commits, or GitHub pushes. Functional browser passes do not close AI, image, UX, intermittent-icon, or physical-device work.
+
+| ID     | Work                                                | Status | Depends on     | Owner                  |
+| ------ | --------------------------------------------------- | ------ | -------------- | ---------------------- |
+| MVP-00 | Repository organization and agent handoff           | done   | —              | Root Codex, 2026-11-25 |
+| MVP-01 | Runnable Expo/TypeScript foundation                 | done   | MVP-00         | Root Codex, 2026-11-25 |
+| MVP-02 | Ingredient model and persistent local inventory     | done   | MVP-01         | Root Codex, 2026-11-25 |
+| MVP-03 | Curated recipes and deterministic matching          | done   | MVP-02         | Root Codex, 2026-11-25 |
+| MVP-04 | Manual entry, review, inventory and edit screens    | done   | MVP-02         | Root Codex, 2026-11-25 |
+| MVP-05 | Recommendations, dietary settings and recipe detail | done   | MVP-03, MVP-04 | Root Codex, 2026-11-25 |
+| MVP-06 | Confirmed post-cooking inventory updates            | done   | MVP-05         | Root Codex, 2026-11-25 |
+| MVP-07 | Photo selection, recognition and failure recovery   | todo   | MVP-04         | —                      |
+| MVP-08 | End-to-end validation and demonstration handoff     | todo   | MVP-06, MVP-07 | —                      |
+| MVP-09 | Physical iOS/Android verification                   | todo   | MVP-06         | —                      |
+| MVP-10 | Review Expo fingerprint/minimatch advisory          | todo   | MVP-01         | —                      |
+| MVP-11 | Actual recipe images                                | todo   | MVP-05         | —                      |
+| MVP-12 | UI and UX improvements                              | todo   | MVP-04, MVP-05 | —                      |
+| MVP-13 | Investigate intermittent missing icons              | todo   | MVP-01         | —                      |
+| MVP-14 | Record user-reported manual browser test results    | done   | —              | Root Codex, 2026-12-04 |
+| MVP-15 | Resolve pre-commit ignore rules and public metadata | done   | MVP-14         | Root Codex, 2026-12-04 |
+| MVP-16 | Record local checkpoint authorization and scope     | done   | MVP-15         | Root Codex, 2026-12-04 |
+
+## Completion criteria
+
+### MVP-00
+
+Evidence (2026-11-25): checked all six handoff documents and all seven local links; no broken links. `git diff --check` passed. README, task statuses, decisions, architecture, and current validation are recorded.
+
+- Entry-point README links to requirements, status, tasks, and decisions.
+- AGENTS instructs incoming agents to read/update shared state, preserve existing work, and report actual verification.
+- Status clearly distinguishes completed work, plans, missing integrations, and next steps.
+- Verify relative Markdown links; ensure no secrets or unsupported completion claims.
+
+### MVP-01
+
+Evidence: official Expo SDK 58 template versions, npm lockfile, strict TypeScript, formatter/linter, successful web export, unit checks, and browser journeys. Native configuration is present; device execution is MVP-09.
+
+- Expo + TypeScript supports a mobile-sized browser; native configuration supports iOS/Android.
+- Commit-ready package manifest, npm lockfile, formatter and linter configurations.
+- Document and run setup, development, typecheck, lint, test, and web build commands.
+- Document any checks prevented by network/tooling constraints.
+
+### MVP-02
+
+Manual evidence (user-reported, recorded 2026-12-04): MAN-02 expiration warnings/exclusion and MAN-10 persistence after browser refresh passed.
+
+Evidence: deterministic inventory/storage unit checks and browser refresh, date-validation, partial-disposal, cancellation, and corrupted-storage recovery journeys passed.
+
+- Standardized names, positive finite quantities, units `개`/`g`/`ml`, optional valid calendar dates, unique batch IDs.
+- Retain separate batches/dates; no invented count/weight/volume conversions.
+- Local inventory survives restart/refresh; malformed storage and save failures are handled visibly.
+- Correct local-calendar date states: past, today through +3 days, later, unknown.
+
+### MVP-03
+
+Manual evidence (user-reported, recorded 2026-12-04): MAN-03 matching/recommendations, MAN-04 allergy/vegan filtering, MAN-05 serving-size/sufficiency checks, and MAN-06 missing ingredients/quantity calculations passed.
+
+Evidence: 15 complete recipes; automated hard-filter, unknown-compatibility, date-boundary, unit, scaling, shortage, ranking, and batch-planning checks passed.
+
+- At least 15 curated recipes with Korean instructions, quantities, servings, time, and known allergy/diet metadata.
+- Hard filters for allergies, avoided foods, diet, cooking time, and unknown compatibility.
+- Scale quantities by servings; at most two missing ingredient names, zero in available-only mode.
+- Exclude past-date inventory; use compatible units only; boost use-soon batches after eligibility filtering.
+- Stable top-three ranking with explicit scoring; meaningful automated checks cover each PRD rule.
+
+### MVP-04
+
+Manual evidence (user-reported, recorded 2026-12-04): MAN-01 manual entry and inventory editing passed. UI/UX refinements and intermittent icons remain separate open tasks.
+
+Evidence: Korean manual/sample review and inventory/edit flows passed browser checks. Review flags are exercised with explicitly labeled samples; real recognition is tracked in MVP-07.
+
+- Implement from Figma design context with reusable native components and design tokens.
+- Manual add/remove/correct and optional-date clearing; invalid forms cannot save.
+- Review proposals without changing inventory until confirmation; uncertain recognition requires review.
+- Inventory edit and partial use/discard require confirmation and prevent negative stock.
+- Empty state, sample-data entry, storage notice, accessible inputs and scroll behavior.
+
+### MVP-05
+
+Manual evidence (user-reported, recorded 2026-12-04): MAN-03 through MAN-06 recommendation/filtering/scaling/shortage scenarios passed. Actual recipe photos remain MVP-11, not part of this completion claim.
+
+Evidence: dietary settings, no-match state, recommendations, scaled recipe details, and instructions passed browser/domain checks. Original screenshots are omitted from the public history.
+
+- Editable time, servings, allergies, avoided foods, and diet settings.
+- Render up to three eligible results or actionable no-match state without relaxing restrictions.
+- Details show scaled quantities, available/missing ingredients, assumed staples (only water, salt, cooking oil), and Korean steps.
+
+### MVP-06
+
+Manual evidence (user-reported, recorded 2026-12-04): MAN-07 prevents deductions above stock, MAN-08 deducts inventory after cooking, MAN-09 removes zero-stock entries, and MAN-10 persists updates after refresh; all passed.
+
+Evidence: atomic deduction unit checks and edited post-cooking confirmation/persistence browser journey passed. Controller serializes saves and exits the confirmation screen after a successful write.
+
+- Preview deductions by batch, using soonest dated usable batches first; retain batch separation.
+- Allow quantity edits and partial use; apply atomically only after explicit confirmation.
+- Reject invalid/negative/excess/duplicate deductions and stale inventory; cancellation changes nothing.
+- Verify persistence and that a repeated confirmation cannot deduct twice.
+
+### MVP-07
+
+Partial progress: local gallery selection, photo removal/reference clearing, honest unconfigured-AI state, and manual fallback passed a browser test that also checked no external requests. No provider/server/credentials, actual recognition, or retention disclosure integration exists yet. Task stays todo for the incoming agent.
+
+- Camera/gallery selection and photo removal; disclose processing/retention before external submission.
+- Real provider integration uses server-side credentials, validates responses, and does not retain photos in the application after processing/cancellation.
+- Never present demo detections as real recognition; never infer expiry dates.
+- Timeout, provider error, permission denial, empty result, and missing configuration preserve manual entry.
+- Verify uncertainty flags and confirmation before saving. Live provider/device checks may require user credentials/hardware and must be recorded as unverified until exercised.
+
+### MVP-08
+
+Manual browser scope: the user reports MAN-01 through MAN-10 passed; recorded 2026-12-04. This is not new agent-executed testing, does not cover the real AI photo journey or physical phones, and does not resolve intermittent icon behavior. Final acceptance stays todo.
+
+Partial progress: type/lint/unit/build checks and five mobile browser journeys passed; screenshots captured and reviewed. Full photo-to-recipe acceptance and native checks remain outstanding. Do not mark final MVP acceptance done.
+
+- Run all required domain tests, lint, typecheck, and build; investigate failures.
+- Exercise the complete mobile browser journey, refresh persistence, cancellation, no-match and error states.
+- Capture review screenshots of visible screens; compare with Figma.
+- Document native-device and live-AI verification limitations, setup, demo steps, and remaining work in STATUS and README.
+
+### MVP-09
+
+Still unverified as of this report: manual browser passes are not physical-device results.
+
+- Exercise camera/gallery permissions, keyboard, safe areas, scrolling, local persistence, back actions, and the complete workflow on physical iOS and Android devices.
+- Record device/OS/runtime versions and limitations separately from browser results.
+
+### MVP-10
+
+- Review the three moderate audit findings in Expo → fingerprint → minimatch; choose a compatible upstream update or scoped mitigation without blindly downgrading Expo.
+- Update the lockfile and rerun relevant build/checks after any dependency change. Record an unresolved upstream constraint if a safe fix is unavailable.
+
+### MVP-11
+
+- Replace recipe-image placeholders with actual images matching each recipe after implementation is authorized.
+- Record image provenance/usage permission, provide local or durable assets and accessible descriptions, and verify recommendation-card/detail rendering and loading failures.
+- Do not mark done based on placeholder/icon rendering. No assets or design are changed in this documentation update.
+
+### MVP-12
+
+- Collect and prioritize UI/UX feedback for the existing workflows; agree on the next scope before modifying the interface.
+- Verify authorized improvements at mobile-sized layouts, including accessible controls, clear errors/empty states, and quantity/date explanations.
+- Record screenshots and relevant workflow checks when changes are implemented. Current functional passes do not imply UX work is complete.
+
+### MVP-13
+
+- Investigate previously observed intermittent missing icons. Current frequency, affected environments, reproduction steps, and root cause are unknown.
+- Capture screen/browser/device/build details and asset-loading/rendering evidence. Distinguish timing/loading symptoms from confirmed causes.
+- If a fix is later authorized, verify repeated navigation/reload and relevant environments; document any remaining uncertainty. Historical successful geometry checks alone do not close this task.
+
+### MVP-14
+
+Evidence (2026-12-04): all ten user-reported passes recorded in MANUAL_TESTING, with STATUS/TASKS/README updated. Four-document formatting checks, 11 local documentation links, and `git diff --check` passed. All 54 application/root files compared by SHA-256 (excluding README) are unchanged. Git review: one pre-existing modified tracked file, 261 untracked files, no staged changes, HEAD `dd6e4e7`. No application tests rerun, service connection, commit, or push.
+
+- Record all ten user-reported manual browser passes with source and date, without inventing environment details or claiming tests were rerun.
+- Update STATUS, task evidence, remaining-work entries, and README navigation while keeping final acceptance and unfinished integrations open.
+- Check documentation formatting/links and Git status; confirm application/source/assets/tests/root configuration were not modified by this task.
+- No application logic, visual design, inventory, or Figma changes; no paid connections, commits, or pushes.
+
+### MVP-15
+
+Evidence (2026-12-04): full formatting, TypeScript, and ESLint checks passed; 46 unit tests and five browser E2E journeys passed; web export passed. Initial sandbox server-bind failure was resolved by the approved E2E retry. Ignore probes confirm 28 excluded paths and 65 eligible shared/example paths; 26 JS/TS lint files and 37 shared formatting probes remain included. Integrity checks confirm source, tests, SVGs, local agent files, and selected root files unchanged; only the sanitized manifest changed within the 249-file comparison. All 18 asset hashes/dimensions validate. Proposed commit scan covers 64 files without secret-pattern/private-design/local-user-path matches or files above 1 MiB. Staging is empty; no paid connections, commit, or push. Known dependency review MVP-10, actual AI/images, UX/icons, and device work remain open; see STATUS for non-blocking tool warnings.
+
+- Exclude local agent/private configurations, dependencies, caches, logs, temporary files, environment/credential/signing files, and generated outputs from Git while preserving root AGENTS, source, tests, shared configurations, sanitized examples, assets, and documentation.
+- Exclude local tooling from Prettier/ESLint without disabling rules or application/test coverage; leave all local agent directory contents intact.
+- Sanitize the public Figma manifest and documentation: retain attribution/local asset integrity while omitting private design references and temporary download URLs. Preserve every SVG.
+- Run formatting, TypeScript, ESLint, unit tests, build, and browser E2E checks without changing functionality, design, or test expectations to pass them.
+- Record fresh verification, remaining work, file-integrity checks, ignore probes, sensitive-information scan, and proposed commit scope in STATUS. Do not stage, commit, push, or connect paid services.
+
+### MVP-16
+
+Evidence (2026-12-04): user explicitly authorized staging the 64 reviewed project files and creating a local commit on the current `main` branch with subject `Build initial smart fridge recipe MVP`. Initial path-list comparison found exactly the expected 63 new files plus modified AGENTS, an empty index, and parent `dd6e4e7`; PRD remains unchanged. Authorization and the staged-list/blob-scan gate are recorded in STATUS. This task records scope/authorization only; actual commit creation and final verification are determined by Git history and the agent's final report, not claimed by this documentation entry.
+
+- Preserve all local agent files, existing PRD history, application functionality, and UI design.
+- Do not expand the reviewed file list. Stop on unexpected files or security findings.
+- GitHub pushes and paid services remain unauthorized. Remaining product work stays open.

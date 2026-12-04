@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "냉장고 레시피",
+    "slug": "smart-fridge-recipe",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true },
+    "web": { "name": "냉장고 레시피", "bundler": "metro" },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "식재료 사진을 선택하기 위해 사진 접근 권한이 필요해요.",
+          "cameraPermission": "식재료를 촬영하기 위해 카메라 접근 권한이 필요해요.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+import { KeyboardAvoidingView, Platform } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { styles as s } from './ui/theme';
+import { useFridge } from './state/useFridge';
+import { LoadingScreen } from './screens/LoadingScreen';
+import { UploadScreen } from './screens/UploadScreen';
+import { PhotoScreen } from './screens/PhotoScreen';
+import { EntryScreen } from './screens/EntryScreen';
+import { InventoryScreen } from './screens/InventoryScreen';
+import { RecommendScreen } from './screens/RecommendScreen';
+import { DetailScreen } from './screens/DetailScreen';
+import { CookingScreen } from './screens/CookingScreen';
+import { AppModals } from './screens/AppModals';
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={s.outer}>
+        <StatusBar style="dark" />
+        <KeyboardAvoidingView
+          style={s.shell}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <FridgeApp />
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+function FridgeApp() {
+  const app = useFridge();
+  if (!app.ready) return <LoadingScreen app={app} />;
+  const screens = {
+    upload: UploadScreen,
+    photos: PhotoScreen,
+    entry: EntryScreen,
+    inventory: InventoryScreen,
+    recommend: RecommendScreen,
+    detail: DetailScreen,
+    cook: CookingScreen,
+  };
+  const ActiveScreen = screens[app.page];
+  return (
+    <>
+      <ActiveScreen app={app} />
+      <AppModals app={app} />
+    </>
+  );
+}

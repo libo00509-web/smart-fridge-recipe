@@ -1,0 +1,106 @@
+{
+  "source": "Feather Icons 4.29.2",
+  "url": "https://github.com/feathericons/feather/tree/1b002399e8758fb2bccea4d07312dc9e0f43dcb8/icons",
+  "license": "MIT",
+  "attribution": "Copyright (c) 2013-2023 Cole Bemis",
+  "notice": "LICENSE.txt",
+  "notes": "Feather replaces all prototype SVGs in this release history. Legacy paths retained. Local sizes and stroke colors adapted. No Figma SVGs included.",
+  "assets": [
+    {
+      "name": "c2823.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "41910138339626540a2f9396f7e4bdab2f90ea3f35a45bd5fee3bb1065247b00",
+      "icon": "camera",
+      "stroke": "black"
+    },
+    {
+      "name": "18ad2.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "b2d208d1456bba07e12d10dd1ba9a58e50e36c1df2545adf7b52d5c9d4b8c587",
+      "icon": "image",
+      "stroke": "#1F2937"
+    },
+    {
+      "name": "3ba63.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "ee60f6f36107b8f249b77ca73e446d38e89628aa1a940afe80f6f59f04bc2133",
+      "icon": "trash-2",
+      "stroke": "#6B7280"
+    },
+    {
+      "name": "d631b.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "18f8b330ed88fffef752f5beb8af9c412aaace2ac691972ebd28a3d194e7e7eb",
+      "icon": "chevron-down",
+      "stroke": "#6B7280"
+    },
+    {
+      "name": "ae253.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "06e5d53801dfd6d33bba51edc841a36428b0e2b365514c8b502bcc638a77ecd7",
+      "icon": "calendar",
+      "stroke": "#6B7280"
+    },
+    {
+      "name": "f13f8.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "61e7313a65130c191508b6ef006462cb51c57dbe3f0f8135cd41dfbf708e3847",
+      "icon": "plus",
+      "stroke": "#1F2937"
+    },
+    {
+      "name": "90326.svg",
+      "width": 18,
+      "height": 18,
+      "sha256": "0e9e1032bbf77e3958233e085a6220b66fa48ea611e7e0ee606e8dfcf91b8b5f",
+      "icon": "edit-2",
+      "stroke": "#6B7280"
+    },
+    {
+      "name": "fdd11.svg",
+      "width": 24,
+      "height": 24,
+      "sha256": "b69910bc1b4b7531745c56a405a5dfed037f0395c0e6af82e397b3748ff382c7",
+      "icon": "image",
+      "stroke": "#9CA3AF"
+    },
+    {
+      "name": "aaa54.svg",
+      "width": 16,
+      "height": 16,
+      "sha256": "27ad7b974ace012ff8e2c791a6ee820c9619522d51e3168e00079a501e139e3c",
+      "icon": "chevron-right",
+      "stroke": "#6B7280"
+    },
+    {
+      "name": "b65f6.svg",
+      "width": 24,
+      "height": 24,
+      "sha256": "337726ef4d27d793909f0e474e4602593eb5bca29784afa5d4df1b71f4ebc228",
+      "icon": "arrow-left",
+      "stroke": "#1F2937"
+    },
+    {
+      "name": "f2a30.svg",
+      "width": 40,
+      "height": 40,
+      "sha256": "286c3133fc292ddf27c378186bc146508fb222d727a7ccf8729979e75d38ed43",
+      "icon": "image",
+      "stroke": "#9CA3AF"
+    },
+    {
+      "name": "43aba.svg",
+      "width": 20,
+      "height": 20,
+      "sha256": "b779ae69001598b8eca48046c732a33babf8fbffdd3bdbf39f2b3b3d96ddf3b9",
+      "icon": "x",
+      "stroke": "#6B7280"
+    }
+  ]
+}
