@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 import { blankDraft, Draft, Ingredient } from '../domain/inventory';
 import { defaultPreferences, type Match, type Preferences } from '../domain/recipes';
-import { loadInventory, saveInventory } from '../storage/inventoryStorage';
+import { loadInventory, resetInventory, saveInventory } from '../storage/inventoryStorage';
 import * as ImagePicker from 'expo-image-picker';
 import { proposalDrafts, requestRecognition } from '../recognition/client';
 import { preparePhoto } from '../recognition/photos';
@@ -154,13 +154,14 @@ export function useFridge() {
     return () => subscription.remove();
   });
 
-  async function persist(next: Ingredient[], after?: () => void) {
+  async function persist(next: Ingredient[], after?: () => void, reset = false) {
     if (saveLock.current) return;
     saveLock.current = true;
     setBusy(true);
     setError('');
     try {
-      await saveInventory(next);
+      if (reset) await resetInventory();
+      else await saveInventory(next);
       setInventory(next);
       after?.();
     } catch {

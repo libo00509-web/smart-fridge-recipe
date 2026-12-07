@@ -1,7 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { normalizeName, units, validDate, type Ingredient } from '../domain/inventory';
 
+import {
+  fromLegacyInventory,
+  mergeLegacyInventory,
+  parseInventoryV2,
+  serializeInventoryV2,
+  toLegacyInventory,
+  validateInventoryV2,
+  type InventoryItemV2,
+} from '../domain/inventoryV2';
+
+/** Historical key retained as an immutable migration source. */
 export const storageKey = 'smart-fridge.inventory.v1';
+export const storageKeyV2 = 'smart-fridge.inventory.v2';
 export function parseInventory(raw: string | null): Ingredient[] {
   if (raw === null) return [];
   const data: unknown = JSON.parse(raw);
@@ -43,9 +55,70 @@ export function parseInventory(raw: string | null): Ingredient[] {
     };
   });
 }
-export async function loadInventory(): Promise<Ingredient[]> {
-  return parseInventory(await AsyncStorage.getItem(storageKey));
+/** Pure migration preserves names exactly; unknown v1 fields fail instead of disappearing. */
+function strictLegacyItems(raw: string): Ingredient[] {
+  parseInventory(raw); // Preserve the public v1 parser's existing normalization contract.
+  const data = JSON.parse(raw) as { version: number; inventory: Ingredient[] };
+  if (
+    Object.keys(data).some((k) => !['version', 'inventory'].includes(k)) ||
+    data.inventory.some((item) =>
+      Object.keys(item).some((k) => !['id', 'name', 'quantity', 'unit', 'expiresOn'].includes(k)),
+    )
+  )
+    throw new Error('저장된 재고에 지원되지 않는 정보가 있어요. 기존 데이터는 보존했어요.');
+  return data.inventory;
+}
+export function migrateInventoryV1(raw: string): InventoryItemV2[] {
+  return fromLegacyInventory(strictLegacyItems(raw), 'legacy');
+}
+
+// Serialize this app instance's read/migrate/write operations; not a cross-tab transaction.
+let pending: Promise<unknown> = Promise.resolve();
+function serialized<T>(action: () => Promise<T>): Promise<T> {
+  const result = pending.then(action);
+  pending = result.catch(() => {});
+  return result;
+}
+async function writeV2(inventory: InventoryItemV2[]): Promise<void> {
+  const raw = serializeInventoryV2(inventory);
+  await AsyncStorage.setItem(storageKeyV2, raw);
+  if ((await AsyncStorage.getItem(storageKeyV2)) !== raw)
+    throw new Error('재고 저장을 확인하지 못했어요. 다시 불러와 주세요.');
+}
+async function readV2(): Promise<InventoryItemV2[]> {
+  const current = await AsyncStorage.getItem(storageKeyV2);
+  if (current !== null) return parseInventoryV2(current); // Empty is authoritative; corrupt is an error.
+  const original = await AsyncStorage.getItem(storageKey);
+  if (original === null) return [];
+  const migrated = migrateInventoryV1(original);
+  // Detect another writer where possible; AsyncStorage has no compare-and-swap.
+  const concurrent = await AsyncStorage.getItem(storageKeyV2);
+  if (concurrent !== null) return parseInventoryV2(concurrent);
+  if ((await AsyncStorage.getItem(storageKey)) !== original)
+    throw new Error('재고가 변경됐어요. 다시 불러와 주세요.');
+  await writeV2(migrated);
+  return migrated;
+}
+export function loadInventoryV2(): Promise<InventoryItemV2[]> {
+  return serialized(readV2);
+}
+export async function saveInventoryV2(inventory: InventoryItemV2[]): Promise<void> {
+  const validated = validateInventoryV2(inventory);
+  return serialized(async () => {
+    await readV2();
+    await writeV2(validated);
+  });
+}
+export function loadInventory(): Promise<Ingredient[]> {
+  return serialized(async () => toLegacyInventory(await readV2()));
 }
 export async function saveInventory(inventory: Ingredient[]): Promise<void> {
-  await AsyncStorage.setItem(storageKey, JSON.stringify({ version: 1, inventory }));
+  const validated = strictLegacyItems(JSON.stringify({ version: 1, inventory }));
+  return serialized(async () => {
+    await writeV2(mergeLegacyInventory(await readV2(), validated));
+  });
+}
+/** Only the existing explicit user reset action bypasses corrupt-data validation. v1 stays untouched. */
+export function resetInventory(): Promise<void> {
+  return serialized(() => writeV2([]));
 }

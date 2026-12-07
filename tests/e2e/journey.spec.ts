@@ -273,3 +273,115 @@ test('canceling in-flight recognition cannot navigate or overwrite manual drafts
   await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toHaveValue('당근');
   expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBeNull();
 });
+
+test('v1 inventory migrates once, survives edits/refresh and preserves the original bytes', async ({
+  page,
+}) => {
+  const original = JSON.stringify(
+    {
+      version: 1,
+      inventory: [
+        { id: 'legacy-eggs', name: '달걀', quantity: 4, unit: '개', expiresOn: null },
+        {
+          id: 'legacy-custom',
+          name: '  My Sauce  ',
+          quantity: 50,
+          unit: 'g',
+          expiresOn: '2026-12-20',
+        },
+      ],
+    },
+    null,
+    2,
+  );
+  await page.goto('/');
+  await page.evaluate((raw) => localStorage.setItem('smart-fridge.inventory.v1', raw), original);
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('4 개', { exact: true })).toBeVisible();
+  await expect(page.getByText('my sauce', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '달걀 수정', exact: true }).click();
+  await page.getByRole('textbox', { name: '수량', exact: true }).fill('3');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByText('3 개', { exact: true })).toBeVisible();
+  for (let i = 0; i < 2; i++) {
+    await page.reload();
+    await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+    await expect(page.getByText('3 개', { exact: true })).toBeVisible();
+  }
+  const stored = await page.evaluate(() => ({
+    v1: localStorage.getItem('smart-fridge.inventory.v1'),
+    v2: JSON.parse(localStorage.getItem('smart-fridge.inventory.v2')!),
+  }));
+  expect(stored.v1).toBe(original);
+  expect(stored.v2.version).toBe(2);
+  expect(stored.v2.inventory).toHaveLength(2);
+  expect(stored.v2.inventory[0]).toMatchObject({
+    id: 'legacy-eggs',
+    ingredientId: 'catalog:egg',
+    quantity: { status: 'confirmed', value: 3, unitId: 'count' },
+  });
+  expect(stored.v2.inventory[1]).toMatchObject({ id: 'legacy-custom', name: '  My Sauce  ' });
+});
+
+test('corrupt v2 never falls back to old v1 and explicit reset keeps the v1 backup', async ({
+  page,
+}) => {
+  const original = JSON.stringify({
+    version: 1,
+    inventory: [{ id: 'old', name: '달걀', quantity: 4, unit: '개', expiresOn: null }],
+  });
+  await page.goto('/');
+  await page.evaluate((raw) => {
+    localStorage.setItem('smart-fridge.inventory.v1', raw);
+    localStorage.setItem('smart-fridge.inventory.v2', '{broken-v2');
+  }, original);
+  await page.reload();
+  await expect(page.getByText('저장된 재고를 열지 못했어요.', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v2'))).toBe(
+    '{broken-v2',
+  );
+  await page.getByRole('button', { name: '기존 재고를 지우고 새로 시작', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '식재료 사진 추가' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '식재료 사진 추가' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBe(
+    original,
+  );
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('smart-fridge.inventory.v2')!).inventory,
+    ),
+  ).toEqual([]);
+  await expect(page.getByRole('button', { name: '내 냉장고 보기', exact: true })).toHaveCount(0);
+});
+
+test('legacy screens preserve unsupported rich v2 rows instead of pretending an unknown amount is zero', async ({
+  page,
+}) => {
+  const rich = JSON.stringify({
+    version: 2,
+    inventory: [
+      {
+        id: 'unknown-tofu',
+        ingredientId: 'catalog:tofu',
+        name: '두부',
+        quantity: {
+          status: 'unknown',
+          value: null,
+          unitId: 'block',
+          basisId: null,
+          source: 'manual',
+        },
+        expiresOn: null,
+      },
+    ],
+  });
+  await page.goto('/');
+  await page.evaluate((raw) => localStorage.setItem('smart-fridge.inventory.v2', raw), rich);
+  await page.reload();
+  await expect(page.getByText('저장된 재고를 열지 못했어요.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '다시 시도', exact: true }).click();
+  await expect(page.getByText('저장된 재고를 열지 못했어요.', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v2'))).toBe(rich);
+});

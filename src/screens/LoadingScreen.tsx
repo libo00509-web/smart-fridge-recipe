@@ -25,10 +25,14 @@ export function LoadingScreen({ app }: { app: FridgeController }) {
             outline
             busy={busy}
             onPress={() =>
-              void persist([], () => {
-                setReady(true);
-                setLoadError(false);
-              })
+              void persist(
+                [],
+                () => {
+                  setReady(true);
+                  setLoadError(false);
+                },
+                true,
+              )
             }
           >
             기존 재고를 지우고 새로 시작

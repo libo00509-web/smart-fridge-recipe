@@ -39,3 +39,7 @@ The batch-confirmation design must reconcile simplicity with unresolved quantity
 5. Only in the separately authorized last phase: installation and deployment (MVP-24).
 
 MVP-10 dependency advisories, MVP-13 intermittent icons and MVP-08 overall acceptance remain open. None of the new requirements is implemented by recording it here.
+
+## Stage 1 implementation boundary — 2026-12-07
+
+The user authorized Stage 1 only. Quantity states, twelve unit IDs, ingredient identities/recommended units, original custom names, versioned migration and compatibility adapters are implemented; see [INVENTORY_V2.md](INVENTORY_V2.md) and MVP-26. This supersedes the earlier statement that the entire addendum is documentation-only for this specific foundation scope. The existing UI still uses confirmed 개/g/ml. New unit/unknown entry, model-aware matching/deduction, AI numeric suggestions, batch confirmation, full localization and later phases remain unimplemented. MVP-19 and MVP-23 have partial foundational evidence, not full user-facing acceptance; no next-stage execution is authorized by finishing this foundation.
