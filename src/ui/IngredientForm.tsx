@@ -15,6 +15,13 @@ export function IngredientForm({
   const error = draftError(draft);
   return (
     <View style={s.card}>
+      {draft.origin === 'ai' && (
+        <Text style={draft.uncertain ? s.error : s.muted}>
+          {draft.uncertain
+            ? '인식 불확실 · 식재료 이름을 꼭 확인해 주세요.'
+            : 'AI 인식 · 직접 확인 필요'}
+        </Text>
+      )}
       {draft.needsReview && (
         <View style={[s.notice, s.warning]}>
           <Text style={[s.label, { color: colors.orange }]}>확인 필요</Text>
@@ -36,7 +43,9 @@ export function IngredientForm({
           accessibilityLabel="식재료 이름"
           style={[s.input, { borderColor: colors.mint }]}
           value={draft.name}
-          onChangeText={(name) => onChange({ ...draft, name })}
+          onChangeText={(name) =>
+            onChange({ ...draft, name, ...(draft.origin === 'ai' ? { needsReview: true } : {}) })
+          }
           placeholder="식재료 이름 입력"
           placeholderTextColor="#9ca3af"
           maxLength={60}
@@ -47,7 +56,13 @@ export function IngredientForm({
           <Field
             label="수량"
             value={draft.quantity}
-            onChangeText={(quantity) => onChange({ ...draft, quantity })}
+            onChangeText={(quantity) =>
+              onChange({
+                ...draft,
+                quantity,
+                ...(draft.origin === 'ai' ? { needsReview: true } : {}),
+              })
+            }
             keyboardType="decimal-pad"
             placeholder="수량 입력"
           />
@@ -57,7 +72,9 @@ export function IngredientForm({
             label="단위"
             values={units}
             value={draft.unit}
-            onChange={(unit) => onChange({ ...draft, unit })}
+            onChange={(unit) =>
+              onChange({ ...draft, unit, ...(draft.origin === 'ai' ? { needsReview: true } : {}) })
+            }
           />
         </View>
       </View>

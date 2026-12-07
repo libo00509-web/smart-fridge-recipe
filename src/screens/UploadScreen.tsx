@@ -23,8 +23,9 @@ export function UploadScreen({ app }: { app: FridgeController }) {
           사진에 보이는 식재료만 인식할 수 있어요.{`\n`}인식 결과는 직접 확인해 주세요.
         </Text>
         <Text style={s.muted}>
-          현재 AI 서비스가 연결되지 않았어요.{`\n`}선택한 사진은 외부로 전송하지 않아요.
+          AI 인식에 동의하면 사진을 Google Gemini로 전송해요.{`\n`}선택만으로는 전송하지 않아요.
         </Text>
+        <Text style={s.muted}>현재 AI 인식은 이 Mac의 웹 브라우저에서 이용할 수 있어요.</Text>
         <Link onPress={() => setPrivacy(true)}>사진 처리 및 보관 안내</Link>
       </View>
       <View style={{ gap: 12 }}>
@@ -54,6 +55,7 @@ export function UploadScreen({ app }: { app: FridgeController }) {
                 quantity: String(item.quantity),
                 expiresOn: item.expiresOn ?? '',
                 needsReview: true,
+                origin: 'sample',
               })),
             );
             navigate('entry');

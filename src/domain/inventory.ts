@@ -14,6 +14,8 @@ export type Draft = {
   unit: Unit;
   expiresOn: string;
   needsReview?: boolean;
+  origin?: 'ai' | 'sample';
+  uncertain?: boolean;
 };
 export type Deduction = { id: string; quantity: number };
 

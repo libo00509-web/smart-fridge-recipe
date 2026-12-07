@@ -26,7 +26,7 @@ React Native, Expo, and TypeScript, with browser support for the class demonstra
 
 Working paths include manual entry, review of explicitly labeled sample data, inventory editing/use/disposal, 15 curated Korean recipes, dietary settings, recipe details, and confirmed post-cooking deductions.
 
-Camera/gallery selection is implemented, but **real AI recognition is not connected**. Photos are not sent to an external provider. The UI explains this and keeps manual entry available. Physical phones have not been tested. This is a runnable first increment, not the completed photo-recognition MVP.
+Real Google Gemini ingredient recognition is integrated for the Mac browser through a loopback-only backend. Each submission requires explicit consent; results contain Korean names and uncertainty flags, with quantities and dates left blank for manual review. Manual input and labeled samples remain available. Physical phones and native recognition are not verified or enabled for this local-only stage. See [recognition setup and boundaries](docs/RECOGNITION.md).
 
 ## Setup and validation
 
@@ -34,28 +34,35 @@ Use Node.js 24 and npm 11 (the versions used for validation):
 
 ```sh
 npm ci
-npm run web
+npm run server
 ```
 
-Expo prints the browser address. For a phone, run `npm run dev` and open the project in a compatible Expo Go installation on the same network. `npm run ios` and `npm run android` require local platform tools and simulators/emulators. These native paths are configured but not device-tested.
+Keep that terminal open. In a second terminal in the same project:
 
-| Command                | Purpose                                     |
-| ---------------------- | ------------------------------------------- |
-| `npm run typecheck`    | Check TypeScript                            |
-| `npm run lint`         | Check code conventions                      |
-| `npm run format`       | Format source and documentation             |
-| `npm run format:check` | Check formatting without rewriting          |
-| `npm test`             | Run deterministic domain/storage tests      |
-| `npm run build`        | Export browser app into `dist/`             |
-| `npm run test:e2e`     | Run mobile browser journeys against `dist/` |
+```sh
+npm run web -- --port 8081
+```
+
+Open `http://localhost:8081` in the Mac browser. If port 8081 already serves an exported `dist/`, stop that server yourself before starting Expo, or use the static-build procedure in the recognition guide. Do not accept a different Expo port: the backend allows only localhost/127.0.0.1 on port 8081. Expo prints the browser address. For a phone, run `npm run dev` and open the project in a compatible Expo Go installation on the same network. `npm run ios` and `npm run android` require local platform tools and simulators/emulators. These native paths are configured but not device-tested.
+
+| Command                | Purpose                                           |
+| ---------------------- | ------------------------------------------------- |
+| `npm run server`       | Start local recognition service on 127.0.0.1:8787 |
+| `npm run typecheck`    | Check TypeScript                                  |
+| `npm run lint`         | Check code conventions                            |
+| `npm run format`       | Format source and documentation                   |
+| `npm run format:check` | Check formatting without rewriting                |
+| `npm test`             | Run deterministic domain/storage tests            |
+| `npm run build`        | Export browser app into `dist/`                   |
+| `npm run test:e2e`     | Run mobile browser journeys against `dist/`       |
 
 Run `npm run check` for type, lint, formatting, and unit checks together. Build before browser tests. Playwright uses locally installed Google Chrome and starts a Python 3 server on `127.0.0.1:8081` when needed. If Chrome is unavailable, install Playwright Chromium with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`. Build artifacts and test reports are ignored by Git. Early review screenshots are omitted from this release history.
 
-No environment variables, paid services, or API keys are required for the current demo. Future provider secrets must stay on a server, outside the mobile/web bundle.
+Manual and sample modes need no key or backend. Real recognition requires a free-tier Google AI Studio key in root `.env.local` as `GEMINI_API_KEY` (see sanitized `.env.example`). Never put it in an `EXPO_PUBLIC_` variable. Do not enable billing. Only the server reads this file; web/dev/build scripts disable Expo dotenv loading. Restart the backend after changing the key. This service cannot inspect or change your Google billing tier: keep the project unbilled/free. No paid fallback or automatic retry exists.
 
 ## Quick demonstration
 
-The user has confirmed ten manual browser scenarios passed, including inventory, recommendations, dietary filters, quantity handling, cooking deductions, and refresh persistence. See the [manual testing report](docs/MANUAL_TESTING.md), recorded 2026-12-04. Real AI recognition, actual recipe images, UI/UX improvements, investigation of intermittent missing icons, and physical-device testing remain outstanding; see [the task board](docs/TASKS.md).
+The user has confirmed ten manual browser scenarios passed, including inventory, recommendations, dietary filters, quantity handling, cooking deductions, and refresh persistence. See the [manual testing report](docs/MANUAL_TESTING.md), recorded 2026-12-04. The local-browser AI integration is now implemented; wider real-photo accuracy testing, actual recipe images, UI/UX improvements, investigation of intermittent missing icons, and physical-device testing remain outstanding; see [the task board](docs/TASKS.md).
 
 1. Open the app and choose **샘플 식재료로 체험하기**.
 2. Press **확인 완료** for each sample ingredient, then **재고에 추가**.

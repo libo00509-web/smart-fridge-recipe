@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { expect, test } from '@playwright/test';
 
 async function waitForIcons(page: import('@playwright/test').Page) {
@@ -103,39 +104,100 @@ test('allergies and available-only conditions produce a clear empty result', asy
   await expect(page.getByText('조건에 맞는 레시피가 없어요.', { exact: true })).toBeVisible();
 });
 
-test('photo selection stays local and unconfigured recognition leaves manual entry usable', async ({
-  page,
-}) => {
-  const externalRequests: string[] = [];
-  page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && !request.url().startsWith('http://127.0.0.1:8081'))
-      externalRequests.push(request.url());
-  });
-  await page.goto('/');
-  await expect(
-    page.getByText('선택한 사진은 외부로 전송하지 않아요.', { exact: false }),
-  ).toBeVisible();
+async function selectPhoto(page: import('@playwright/test').Page) {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: '앨범에서 선택', exact: true }).click();
   await (
     await chooser
   ).setFiles({
-    name: 'ingredient.png',
+    name: 'synthetic.png',
     mimeType: 'image/png',
-    buffer: Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0YQAAAAASUVORK5CYII=',
-      'base64',
-    ),
+    buffer: await sharp({ create: { width: 12, height: 12, channels: 3, background: 'red' } })
+      .png()
+      .toBuffer(),
   });
   await expect(page.getByRole('heading', { name: '사진 확인' })).toBeVisible();
+}
+
+test('photo upload needs explicit consent and quota failure preserves manual entry', async ({
+  page,
+}) => {
+  let submissions = 0;
+  await page.route('**/api/recognize', async (route) => {
+    submissions++;
+    await route.fulfill({
+      status: 429,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ code: 'QUOTA' }),
+    });
+  });
+  await page.goto('/');
+  await selectPhoto(page);
+  await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+  await expect(page.getByText('Google 무료 서비스는', { exact: false })).toBeVisible();
+  expect(submissions).toBe(0);
+  await page.getByRole('button', { name: '전송 취소', exact: true }).click();
+  expect(submissions).toBe(0);
   await expect(page.getByRole('button', { name: '사진 1 삭제' })).toBeVisible();
   await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
-  await expect(page.getByText('AI 서비스 연결이 필요해요.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+  await expect(
+    page.getByText('Google 무료 사용 한도에 도달했어요.', { exact: false }),
+  ).toBeVisible();
+  expect(submissions).toBe(1);
   await expect(page.getByRole('button', { name: '사진 1 삭제' })).toHaveCount(0);
   await page.getByRole('button', { name: '식재료 직접 입력', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toBeVisible();
-  expect(externalRequests).toEqual([]);
+  await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toHaveValue('');
   expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBeNull();
+});
+
+test('real AI proposals require quantities and review, support corrections and persist only on save', async ({
+  page,
+}) => {
+  await page.route('**/api/recognize', async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.consent).toBe(true);
+    expect(body.images[0].mimeType).toBe('image/jpeg');
+    expect(Object.keys(body)).toEqual(['consent', 'images']);
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        proposals: [
+          { name: '토마토', uncertain: false },
+          { name: '두부', uncertain: true },
+        ],
+      }),
+    });
+  });
+  await page.goto('/');
+  await selectPhoto(page);
+  await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+  await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+  await expect(page.getByText('실제 AI 인식 결과예요.', { exact: false })).toBeVisible();
+  await expect(page.getByText('인식 불확실', { exact: false })).toBeVisible();
+  await expect(page.getByText('실제 사진 인식 결과가 아닌 체험용 식재료예요.')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBeNull();
+  for (const field of await page.getByRole('textbox', { name: '수량', exact: true }).all())
+    await expect(field).toHaveValue('');
+  for (const field of await page.getByRole('textbox', { name: '유통기한', exact: true }).all())
+    await expect(field).toHaveValue('');
+  await expect(page.getByRole('button', { name: '재고에 추가', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '두부 삭제', exact: true }).click();
+  await page.getByRole('textbox', { name: '식재료 이름', exact: true }).fill('계란');
+  await page.getByRole('textbox', { name: '수량', exact: true }).fill('4');
+  await page.getByRole('button', { name: '확인 완료', exact: true }).click();
+  await page.getByRole('button', { name: '식재료 직접 추가', exact: true }).click();
+  await page.getByRole('textbox', { name: '식재료 이름', exact: true }).nth(1).fill('당근');
+  await page.getByRole('textbox', { name: '수량', exact: true }).nth(1).fill('1');
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  await expect(page.getByText('달걀', { exact: true })).toBeVisible();
+  await expect(page.getByText('당근', { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('4 개', { exact: true })).toBeVisible();
 });
 
 test('corrupted storage is preserved until the user explicitly resets it', async ({ page }) => {
@@ -148,4 +210,66 @@ test('corrupted storage is preserved until the user explicitly resets it', async
   );
   await page.getByRole('button', { name: '기존 재고를 지우고 새로 시작', exact: true }).click();
   await expect(page.getByRole('heading', { name: '식재료 사진 추가' })).toBeVisible();
+});
+
+for (const scenario of [
+  { name: 'network outage', abort: true, body: {} },
+  { name: 'empty detection', abort: false, body: { proposals: [] } },
+  {
+    name: 'malformed AI output',
+    abort: false,
+    body: { proposals: [{ name: 'egg', uncertain: false }] },
+  },
+]) {
+  test(`AI ${scenario.name} preserves manual fallback`, async ({ page }) => {
+    await page.route('**/api/recognize', async (route) => {
+      if (scenario.abort) await route.abort('failed');
+      else
+        await route.fulfill({
+          contentType: 'application/json',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          body: JSON.stringify(scenario.body),
+        });
+    });
+    await page.goto('/');
+    await selectPhoto(page);
+    await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+    await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+    await expect(page.getByText('사진 인식을 완료하지 못했어요.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '사진 1 삭제' })).toHaveCount(0);
+    await page.getByRole('button', { name: '식재료 직접 입력', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toHaveValue('');
+    expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBeNull();
+  });
+}
+
+test('canceling in-flight recognition cannot navigate or overwrite manual drafts', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/recognize', async (route) => {
+    await waiting;
+    await route
+      .fulfill({
+        contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: JSON.stringify({ proposals: [{ name: '두부', uncertain: false }] }),
+      })
+      .catch(() => {});
+  });
+  await page.goto('/');
+  await selectPhoto(page);
+  await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+  const submitted = page.waitForRequest('**/api/recognize');
+  await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+  await submitted;
+  await page.getByRole('button', { name: '식재료 직접 입력', exact: true }).click();
+  await page.getByRole('textbox', { name: '식재료 이름', exact: true }).fill('당근');
+  release();
+  await expect(page.getByRole('heading', { name: '식재료 직접 입력' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toHaveValue('당근');
+  expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v1'))).toBeNull();
 });

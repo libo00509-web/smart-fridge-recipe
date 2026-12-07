@@ -23,14 +23,17 @@ export function EntryScreen({ app }: { app: FridgeController }) {
     </Text>
   ) : null;
 
-  const isSample = drafts.some((d) => d.needsReview !== undefined);
+  const isSample = drafts.some((d) => d.origin === 'sample');
+  const isAI = drafts.some((d) => d.origin === 'ai');
   return (
     <Screen
-      title={isSample ? '식재료 정보 확인' : '식재료 직접 입력'}
+      title={isSample || isAI ? '식재료 정보 확인' : '식재료 직접 입력'}
       subtitle={
         isSample
           ? '샘플 데이터예요. 이름과 수량을 확인해 주세요.'
-          : '등록할 식재료의 정보를 입력해 주세요.'
+          : isAI
+            ? '실제 AI 인식 결과예요. 이름을 확인하고 수량과 단위를 직접 입력해 주세요.'
+            : '등록할 식재료의 정보를 입력해 주세요.'
       }
       onBack={back}
       footer={
@@ -63,6 +66,12 @@ export function EntryScreen({ app }: { app: FridgeController }) {
             실제 사진 인식 결과가 아닌 체험용 식재료예요.
           </Text>
         </View>
+      )}
+      {isAI && (
+        <Text style={s.muted}>
+          AI는 틀릴 수 있어요. 수량·무게·유통기한·신선도는 추정하지 않았어요. 기본 단위 개도 직접
+          확인해 주세요.
+        </Text>
       )}
       {drafts.map((draft) => (
         <IngredientForm

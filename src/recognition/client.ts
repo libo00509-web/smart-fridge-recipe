@@ -1,0 +1,63 @@
+import { blankDraft, normalizeName, type Draft } from '../domain/inventory';
+export type Proposal = { name: string; uncertain: boolean };
+export const recognitionMessages: Record<string, string> = {
+  QUOTA: 'Google 무료 사용 한도에 도달했어요. 나중에 다시 시도하거나 직접 입력해 주세요.',
+  LOCAL_LIMIT: '요청이 많아요. 잠시 후 다시 시도해 주세요. 하루 제한이면 다음 날 이용해 주세요.',
+  CONFIGURATION: 'AI 서비스 설정을 확인해 주세요. 직접 입력은 계속 사용할 수 있어요.',
+  INVALID_IMAGE: '사진을 읽지 못했어요. JPG, PNG 또는 WebP 사진을 다시 선택해 주세요.',
+  IMAGE_TOO_LARGE: '사진 용량이 너무 커요. 더 작은 사진을 선택해 주세요.',
+  TIMEOUT: '인식 시간이 초과됐어요. 다시 시도하거나 직접 입력해 주세요.',
+  INVALID_RESULT: '인식 결과를 확인하지 못했어요. 다시 시도하거나 직접 입력해 주세요.',
+  UNAVAILABLE:
+    'AI 서비스에 연결하지 못했어요. 로컬 서버와 인터넷 연결을 확인하거나 직접 입력해 주세요.',
+};
+export function validateProposals(value: unknown): Proposal[] {
+  if (!Array.isArray(value) || value.length > 30)
+    throw new Error(recognitionMessages.INVALID_RESULT);
+  return value.map((item) => {
+    if (
+      !item ||
+      typeof item.name !== 'string' ||
+      !/^[가-힣][가-힣\s·()-]{0,39}$/.test(item.name) ||
+      typeof item.uncertain !== 'boolean' ||
+      Object.keys(item).some((k) => !['name', 'uncertain'].includes(k))
+    )
+      throw new Error(recognitionMessages.INVALID_RESULT);
+    return { name: item.name, uncertain: item.uncertain };
+  });
+}
+export function proposalDrafts(proposals: Proposal[]): Draft[] {
+  return proposals.map((p) => ({
+    ...blankDraft(),
+    name: normalizeName(p.name),
+    origin: 'ai',
+    uncertain: p.uncertain,
+    needsReview: true,
+  }));
+}
+export async function requestRecognition(
+  images: { data: string; mimeType: string }[],
+  signal: AbortSignal,
+): Promise<Proposal[]> {
+  let response: Response;
+  try {
+    response = await fetch('http://127.0.0.1:8787/api/recognize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Fridge-Consent': 'google-v1' },
+      body: JSON.stringify({ consent: true, images }),
+      signal,
+    });
+  } catch {
+    throw new Error(recognitionMessages[signal.aborted ? 'TIMEOUT' : 'UNAVAILABLE']);
+  }
+  try {
+    const data = await response.json();
+    if (!response.ok)
+      throw new Error(recognitionMessages[data.code] ?? recognitionMessages.UNAVAILABLE);
+    return validateProposals(data.proposals);
+  } catch (error) {
+    if (error instanceof Error && Object.values(recognitionMessages).includes(error.message))
+      throw error;
+    throw new Error(recognitionMessages.INVALID_RESULT);
+  }
+}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, Platform } from 'react-native';
 import { blankDraft, Draft, Ingredient } from '../domain/inventory';
 import { defaultPreferences, type Match, type Preferences } from '../domain/recipes';
 import { loadInventory, saveInventory } from '../storage/inventoryStorage';
 import * as ImagePicker from 'expo-image-picker';
+import { proposalDrafts, requestRecognition } from '../recognition/client';
+import { preparePhoto } from '../recognition/photos';
 export type Page = 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
 type Consumption = { id: string; quantity: string };
 export function useFridge() {
@@ -19,7 +21,77 @@ export function useFridge() {
   const [consumption, setConsumption] = useState('');
   const [consumptionMode, setConsumptionMode] = useState<'사용' | '폐기' | null>(null);
   const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const previousPhotos = useRef<ImagePicker.ImagePickerAsset[]>([]);
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      for (const photo of previousPhotos.current) {
+        if (photo.uri.startsWith('blob:') && !photos.some((p) => p.uri === photo.uri))
+          URL.revokeObjectURL(photo.uri);
+      }
+    }
+    previousPhotos.current = photos;
+  }, [photos]);
+  useEffect(
+    () => () => {
+      if (Platform.OS === 'web')
+        for (const photo of previousPhotos.current) {
+          if (photo.uri.startsWith('blob:')) URL.revokeObjectURL(photo.uri);
+        }
+    },
+    [],
+  );
   const [photoFailure, setPhotoFailure] = useState(false);
+  const [recognizing, setRecognizing] = useState(false);
+  const recognitionRequest = useRef<AbortController | null>(null);
+  function cancelRecognition() {
+    recognitionRequest.current?.abort();
+    recognitionRequest.current = null;
+    setRecognizing(false);
+  }
+  useEffect(() => () => recognitionRequest.current?.abort(), []);
+  async function recognizePhotos() {
+    if (recognitionRequest.current || !photos.length) return;
+    const controller = new AbortController();
+    recognitionRequest.current = controller;
+    setRecognizing(true);
+    setError('');
+    setPhotoFailure(false);
+    const timeout = setTimeout(() => controller.abort(), 45_000);
+    try {
+      const images = [];
+      for (const photo of photos) {
+        if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
+        images.push(await preparePhoto(photo));
+      }
+      if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
+      const proposals = await requestRecognition(images, controller.signal);
+      if (recognitionRequest.current !== controller) return;
+      if (!proposals.length)
+        throw new Error(
+          '사진에서 식재료를 찾지 못했어요. 다른 사진을 선택하거나 직접 입력해 주세요.',
+        );
+      setDrafts(proposalDrafts(proposals));
+      navigate('entry');
+    } catch (e) {
+      if (recognitionRequest.current === controller) {
+        setPhotoFailure(true);
+        setError(
+          controller.signal.aborted
+            ? '인식 시간이 초과됐어요. 다시 선택하거나 직접 입력해 주세요.'
+            : e instanceof Error
+              ? e.message
+              : '인식하지 못했어요. 직접 입력해 주세요.',
+        );
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (recognitionRequest.current === controller) {
+        recognitionRequest.current = null;
+        setRecognizing(false);
+        setPhotos([]);
+      }
+    }
+  }
   const [privacy, setPrivacy] = useState(false);
   const [showDiet, setShowDiet] = useState(false);
   const [preferences, setPreferences] = useState<Preferences>(defaultPreferences);
@@ -61,6 +133,7 @@ export function useFridge() {
     setPage(next);
   }
   function back() {
+    cancelRecognition();
     if (page === 'cook') navigate('detail');
     else if (page === 'detail') navigate('recommend');
     else if (page === 'entry' || page === 'photos') {
@@ -98,6 +171,7 @@ export function useFridge() {
     }
   }
   function manual() {
+    cancelRecognition();
     setPhotos([]);
     setDrafts([blankDraft()]);
     setPhotoFailure(false);
@@ -158,6 +232,8 @@ export function useFridge() {
     setConsumptionMode,
     photos,
     setPhotos,
+    recognizing,
+    recognizePhotos,
     photoFailure,
     setPhotoFailure,
     privacy,

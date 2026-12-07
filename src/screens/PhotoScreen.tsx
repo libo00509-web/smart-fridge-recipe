@@ -1,10 +1,23 @@
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Button, IconButton, Screen } from '../ui/components';
+import { Button, IconButton, Screen, Sheet } from '../ui/components';
+import { PrivacyText } from '../recognition/PrivacyText';
 import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function PhotoScreen({ app }: { app: FridgeController }) {
-  const { error, photos, setPhotos, photoFailure, setPhotoFailure, back, manual, pickPhoto } = app;
+  const {
+    error,
+    photos,
+    setPhotos,
+    photoFailure,
+    back,
+    manual,
+    pickPhoto,
+    recognizing,
+    recognizePhotos,
+  } = app;
+  const [consentOpen, setConsentOpen] = useState(false);
   const errorNode = error ? (
     <Text accessibilityRole="alert" style={s.error}>
       {error}
@@ -18,13 +31,7 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
       onBack={back}
       footer={
         <>
-          <Button
-            onPress={() => {
-              setPhotoFailure(true);
-              setPhotos([]);
-            }}
-            disabled={!photos.length}
-          >
+          <Button onPress={() => setConsentOpen(true)} busy={recognizing} disabled={!photos.length}>
             AI 식재료 인식 시작
           </Button>
           <Button outline onPress={manual}>
@@ -59,30 +66,60 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
               <IconButton
                 name="close"
                 label={`사진 ${index + 1} 삭제`}
-                onPress={() => setPhotos(photos.filter((_, i) => i !== index))}
+                onPress={() => {
+                  if (!recognizing) setPhotos(photos.filter((_, i) => i !== index));
+                }}
               />
             </View>
           </View>
         ))}
       </View>
       {photos.length < 4 && (
-        <Button outline onPress={() => void pickPhoto(false)}>
+        <Button outline disabled={recognizing} onPress={() => void pickPhoto(false)}>
           사진 추가
         </Button>
       )}
       <View style={s.mintPanel}>
         <Text style={s.muted}>
-          식재료가 사진에 잘 보이는지 확인해 주세요. 현재 사진은 기기 안에서만 표시돼요.
+          식재료가 사진에 잘 보이는지 확인해 주세요. 전송 안내를 읽고 동의한 뒤 Google AI 인식을
+          시작해요.
         </Text>
       </View>
       {photoFailure && (
         <View style={[s.notice, s.warning]}>
-          <Text style={s.label}>AI 서비스 연결이 필요해요.</Text>
+          <Text style={s.label}>사진 인식을 완료하지 못했어요.</Text>
           <Text style={s.text}>
-            사진을 전송하거나 인식하지 않았어요. 사진 미리보기를 비웠어요. 직접 입력으로 계속할 수
-            있어요.
+            사진 미리보기를 비웠어요. 다시 선택하거나 직접 입력으로 계속할 수 있어요.
           </Text>
         </View>
+      )}
+      {recognizing && (
+        <Text accessibilityRole="alert" style={s.muted}>
+          Google AI가 식재료를 확인하고 있어요. 뒤로 가기나 직접 입력으로 취소할 수 있어요.
+        </Text>
+      )}
+      {consentOpen && (
+        <Sheet
+          title="Google 사진 전송 동의"
+          onClose={() => setConsentOpen(false)}
+          footer={
+            <View style={s.stack}>
+              <Button
+                onPress={() => {
+                  setConsentOpen(false);
+                  void recognizePhotos();
+                }}
+              >
+                동의하고 Google로 전송
+              </Button>
+              <Button outline onPress={() => setConsentOpen(false)}>
+                전송 취소
+              </Button>
+            </View>
+          }
+        >
+          <PrivacyText />
+        </Sheet>
       )}
       {errorNode}
     </Screen>

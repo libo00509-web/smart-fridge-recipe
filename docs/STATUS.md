@@ -1,99 +1,105 @@
 # Current project status
 
-Last updated: 2026-12-04 (Asia/Seoul)
+Last updated: 2026-12-07 (Asia/Seoul). Outgoing session: Root Codex; no delegated agents.
 
 ## Current objective
 
-The user has authorized a local Git checkpoint for exactly the 64 reviewed MVP files on `main`, with commit subject `Build initial smart fridge recipe MVP`. Preserve the existing PRD commit and local agent files. Application functionality, visual design, and test expectations must stay unchanged. Paid services and GitHub pushes remain unauthorized.
+Create the explicitly authorized local checkpoint `Add real AI ingredient recognition and validation` on main after reviewing exactly 30 modified/new project files, ignore protections, sensitive-information scans, mocked regressions and existing dependency findings. Preserve PRD.md, f627a2b and dd6e4e7. No application/UI changes, next-phase implementation, paid services or GitHub push. Commit outcome/ID and working-tree cleanliness are determined by Git history and the final report; this pre-commit snapshot does not embed its own future hash.
 
-## State
+## Current state
 
-- Runnable Expo/React Native/TypeScript first increment, preserving the Korean Figma flow and original local SVG icons.
-- Manual ingredient entry and explicitly labeled sample review; inventory edit, partial use/disposal, optional dates, and local persistence.
-- Fifteen original Korean recipes; deterministic allergy/diet/time/availability filters, serving scaling, recipe detail, and confirmed deductions by batch.
-- Local camera/gallery selection with photo removal, an honest unconfigured-recognition state, and a manual fallback. No photo leaves the app for AI processing.
-- Handoff rules, task board, architecture map, decision log, lockfile, reproducible commands, meaningful unit/browser tests, and review screenshots are present.
-- The user reports ten manual browser scenarios passed, covering entry/editing, expiry rules, matching, allergy/vegan filters, serving scaling, shortages, over-deduction protection, cooking deductions, zero-stock removal, and refresh persistence. See [manual testing report](MANUAL_TESTING.md) for the full checklist and evidence boundaries.
-- Real AI integration, physical-device testing, account setup, and cloud deployment are not completed. Accounts/cloud are outside the current PRD scope.
+- Existing manual/sample inventory, fifteen curated Korean recipes, allergy/diet filters, serving scaling, expiry rules, confirmed deductions, and local persistence remain intact. Ten user-reported manual browser passes from 2026-12-04 remain documented in MANUAL_TESTING.md; they are not physical-device evidence.
+- MVP-07 local-browser integration complete: Node 24 TypeScript server on 127.0.0.1:8787; fixed `gemini-3.5-flash-lite`; key read only from ignored `.env.local`. Expo web/dev/build disable dotenv loading. No provider SDK, billing activation, paid tools, retry, or paid fallback.
+- Photos remain local until the Korean Google data/retention notice is confirmed. Browser canvas plus server Sharp reencode images and strip metadata; Sharp operation caching is disabled. No application photo files, logs, or inventory photo persistence. Clearing/removal/cancellation revokes browser blob URLs. Google retention and OS originals are separately disclosed.
+- Korean proposals distinguish uncertainty and real AI/sample origins. All AI items require review, positive user-entered quantity and unit confirmation; quantities/dates start blank. AI never writes inventory. Correction/removal/manual additions work before explicit save.
+- Request/origin/Host limits, bounded image/pixel sizes, five attempts/minute, forty/day per process (UTC, resets on restart), one concurrent request, timeouts, provider quota/network/configuration/invalid-result messages, cancellation and late-result protection are implemented. Google account quota/billing tier is not independently verified or modified by the backend; keep the project unbilled/free.
+- Native recognition is intentionally unavailable while the service binds only Mac loopback. Existing native camera/gallery/manual/sample paths remain, but physical phones are unverified. Desktop camera still delegates to the existing picker; no dedicated webcam screen was added.
 
-## Active work
+## User-confirmed manual AI results — recorded 2026-12-07
 
-- MVP-00: project organization and agent handoff documentation — complete; links and diff checks passed.
-- MVP-01 through MVP-06: local implementation complete and verified in a mobile-sized browser.
-- MVP-07: partial implementation; local photo UI/fallback verified, real recognition pending.
-- MVP-08: automated browser evidence and user-reported manual browser passes recorded; final acceptance still depends on real recognition. MVP-09 tracks physical-device checks separately.
-- MVP-11: actual recipe images pending; existing recipe images are placeholders.
-- MVP-12: UI/UX improvements pending; no visual changes authorized in this update.
-- MVP-13: investigate previously observed intermittent missing icons; no root cause or fix is confirmed.
-- MVP-14: manual-testing documentation update complete (Root Codex, 2026-12-04); documentation and scope checks passed.
-- MVP-15: pre-commit cleanup complete (Root Codex, 2026-12-04); whole-repository checks and all browser E2E tests passed, with public metadata sanitized and local tooling preserved.
-- MVP-16: checkpoint authorization and exact file scope recorded (Root Codex, 2026-12-04). Git history and working-tree status are authoritative for the resulting commit; do not infer its hash from this document.
-- Outgoing agent: root Codex session. No delegated agents. Claim the next task before continuing.
+- MAN-AI-01–06 passed according to the user: real food photos recognized by Gemini, multiple Korean names, manual quantity/unit confirmation, saving with no expiration dates, confirmed inventory additions and retention of all new ingredients after browser refresh.
+- See [manual report](MANUAL_TESTING.md). This is user testimony, not an agent rerun, general accuracy benchmark or physical-device evidence. Exact test dates/environment/build, photos/sample count, timing and usage were not supplied.
+- Nine future outcomes and acceptance checks are in [NEXT_PHASE_REQUIREMENTS.md](NEXT_PHASE_REQUIREMENTS.md): visible quantity/unit suggestions; practical units; simplified/batch review; compatible matching/deductions; expanded recipes/menu/images; complete Korean/Simplified Chinese localization with persisted preference and invariant inventory/matching; suitable Figma-template UX; real mobile camera/recognition; installation/deployment last. None is implemented in this update.
 
-## Validation and environment
+## Local AI checkpoint verification — 2026-12-07
 
-### Authorized local checkpoint — 2026-12-04
+- Reviewed all 30 candidate paths: 17 modified tracked files and 13 new project files. Includes server/client recognition, privacy/consent/review, dependency/TypeScript configuration, mocked tests, public-demo review screenshot, six user-confirmed manual passes, and all nine next-phase requirements. The latter remain todo, not implemented.
+- Fresh `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm run test:e2e` passed. Unit/backend suite: 64 tests across four files; browser suite: 10 journeys. All AI/provider calls mocked; no fresh live API use, account changes or paid connections. The new task-claim row needed documentation-only Prettier formatting before the final check; no application/test expectations changed.
+- Fresh online `npm audit --json`: 3 moderate findings (Expo/fingerprint/minimatch) and 1 critical cross-spawn finding with Windows process-spawning advisories. All affected installed versions already occur in f627a2b; no existing dependency version changed, and no new Sharp advisory was reported. Audit exits 1 because these unresolved findings remain; it is not claimed to pass. No new blocking issue identified for this local Mac checkpoint. MVP-10 remains open; no automatic fix/forced downgrade.
+- Nineteen dependency/build/cache/temp/private/agent/environment ignore probes passed; seven shared/example-file inclusion probes passed. `.env.local` is ignored/untracked. Only sanitized `.env.example` is eligible. No local agent files or generated output are candidates; no candidate exceeds 1 MiB. Root AGENTS.md and original PRD are preserved unchanged.
+- Candidate and all 15 regenerated web-export files passed exact local-key and common secret-pattern scans without printing secrets. Screenshot visually reviewed. Final staged-path/content equality and sensitive-information checks are required before committing; no guarantee is made that pattern scans detect every possible secret format.
+- File-integrity comparison against the start of this checkpoint task permits changes only in STATUS/TASKS. Application/backend/tests/configuration/assets are byte-for-byte preserved. Original PRD matches f627a2b. Previous commits remain ancestors; no amend/reset/push.
+- Existing loopback services observed after regression: Python PID 74865 on 127.0.0.1:8081 and Node PID 97591 on 127.0.0.1:8787. They were not started, stopped or changed by this checkpoint task; original command lines were not re-read. Reproduction commands remain in the startup section. Browser API calls were intercepted by test mocks, not sent to the existing recognition service.
 
-- Initial branch: `main`; HEAD/parent: `dd6e4e7 Add smart fridge recipe PRD`; initial staging area empty.
-- Exact reviewed scope: 63 new files plus modified root `AGENTS.md` (64 files), with no unexpected candidate files. `PRD.md` stays unchanged in its existing commit.
-- Required commit subject: `Build initial smart fridge recipe MVP`. Only this local checkpoint is authorized; no push, paid-service connection, application/UI change, or local-agent-file change.
-- The commit procedure must verify the exact staged path list, scan staged blob contents for sensitive information, and check that reviewed working files match the index before committing. Final outcome, commit ID, and clean-tree verification are reported from `git status`/`git log`, without embedding a self-referential commit hash here.
-- Earlier full build/test results below remain the validation baseline; this checkpoint does not claim a fresh rerun of application tests or completion of AI/images/UX/icons/device work.
+Reviewed commit scope (exact paths):
 
-### Current pre-commit cleanup — 2026-12-04
+```text
+.env.example
+README.md
+docs/ARCHITECTURE.md
+docs/DECISIONS.md
+docs/MANUAL_TESTING.md
+docs/NEXT_PHASE_REQUIREMENTS.md
+docs/RECOGNITION.md
+docs/STATUS.md
+docs/TASKS.md
+package-lock.json
+package.json
+server/app.ts
+server/index.ts
+server/package.json
+server/recognition.ts
+src/domain/inventory.ts
+src/recognition/PrivacyText.tsx
+src/recognition/client.ts
+src/recognition/photos.ts
+src/recognition/photos.web.ts
+src/screens/AppModals.tsx
+src/screens/EntryScreen.tsx
+src/screens/PhotoScreen.tsx
+src/screens/UploadScreen.tsx
+src/state/useFridge.ts
+src/ui/IngredientForm.tsx
+tests/e2e/journey.spec.ts
+tests/recognition.test.ts
+tsconfig.json
+```
 
-- `.gitignore` now excludes the four local agent directories, private/tool/editor configuration, credentials/signing files, environment files, caches/logs/temp files, and generated output. Sanitized examples and root `AGENTS.md` remain eligible. All 28 excluded-path probes and 65 shared-file/example probes passed; hypothetical paths were checked without creating files.
-- `.prettierignore` and ESLint exclude local tools and generated/private areas without disabling application/test rules. All 26 application/test/shared JS/TS files remain in ESLint scope; all 37 shared formatting probes remain included. The manifest now participates in formatting checks; SVGs stay byte-for-byte original.
-- Removed 18 temporary Figma download URLs and the private source file identifier from the manifest, plus the private README link and STATUS file/node references. The manifest retains prototype/Figma attribution, filenames, dimensions, and SHA-256 hashes for all 18 SVGs.
-- Fresh verification: `npm run format:check`, `npm run typecheck`, and `npm run lint` passed; `npm test` passed 46 tests across three files; `npm run build` exported the web app; `npm run test:e2e` passed all five mobile-browser journeys in installed Chrome. No application logic, UI, tests, or test expectations were changed to obtain these results.
-- The initial E2E invocation failed before running tests because the sandbox prohibited the temporary server from binding its port. The approved outside-sandbox retry passed all five tests; this was an execution-permission issue, not an application fix. Playwright managed the temporary preview server; no persistent development server was started for this task.
-- Non-blocking warnings remain: Vite reports future native-config-loader compatibility for the current CommonJS/ESM config arrangement; build/browser workers report the NO_COLOR/FORCE_COLOR environment conflict. No dependency or test-expectation changes were made to suppress these warnings.
-- Integrity comparison covered 249 files in source/tests/assets/local tooling and selected root project files. Only the intentionally sanitized `assets/figma/manifest.json` changed in that set: all application code, test files, SVG bytes, local agent files, package manifests/lockfile, and test configurations are unchanged.
-- Proposed commit scan: 64 files (59 text files and five previously reviewed demo PNG screenshots), no secret-pattern/private-design/local-user-path matches, no files above 1 MiB. Validated all 18 asset hashes and dimensions. This is a local pattern scan, not a guarantee against every possible secret format.
-- Git: 63 untracked MVP/config/asset/test/documentation files plus the previously modified tracked `AGENTS.md`; the 198 local agent files are now ignored, not deleted. Root `PRD.md` remains tracked and unchanged. Staging is empty, HEAD remains `dd6e4e7`, and no commit or push occurred.
-- Recommended commit scope: `AGENTS.md`, README, the three ignore/lint configuration changes and other shared root tooling/configuration, `package.json`/lockfile, `index.ts`, all `src/`, `tests/`, `assets/figma/`, and `docs/` (historical screenshots omitted). Exclude all local agent/private/generated/cache files. Reconfirm the explicit file list and approval before staging or committing.
+## Earlier agent verification — 2026-12-06
 
-### Earlier manual-testing documentation update — 2026-12-04
+The following checks are historical and were not rerun for the 2026-12-07 documentation task.
 
-- The ten manual browser passes are reported by the user, not rerun by this agent. Browser/device versions, execution dates, build identifier, and detailed evidence for this round were not supplied.
-- No application tests, builds, live AI calls, or physical-device tests were run for this update.
-- Documentation checks passed: Prettier on the four edited documents, all 11 local documentation links, and `git diff --check`. SHA-256 comparison confirmed all 54 application/source/assets/tests/root files checked (excluding README) are unchanged from the start of this task.
-- Final Git inspection: one previously modified tracked file (`AGENTS.md`), 261 untracked files including existing implementation/tooling files and documentation, zero staged files. HEAD remains `dd6e4e7 Add smart fridge recipe PRD`. No commit or push performed.
-- Preserve existing work. Initial Git inspection shows `AGENTS.md` modified and application/docs/configuration files still untracked; the staging area is empty. These pre-existing changes were not created by this documentation task.
+- `npm run typecheck`: passed. Backend entry-point smoke check also passed: configuration loaded, loopback service started, then temporary process closed.
+- `npm run lint`: passed.
+- `npm run format:check`: passed.
+- `npm test`: 64 passed across four files (46 existing tests plus 18 recognition/backend tests). Provider calls mocked; generated synthetic fixtures; no test reads a real key.
+- `npm run build`: passed, latest web export in ignored `dist/`.
+- `npm run test:e2e`: 10 passed in installed Chrome at 390×844. Covers existing inventory/recipes/cooking/refresh and consent/cancel/quota/AI editing/blank fields/manual fallback/network/empty/malformed/late-result behavior. Provider responses mocked; isolated browser storage. The old one-pixel PNG fixture proved corrupt for strict decoding and was replaced by a valid generated PNG, without weakening image validation or existing inventory expectations.
+- Sandbox prevented HTTP test/preview port binding; approved outside-sandbox reruns passed. Existing Vite configuration-loader and NO_COLOR/FORCE_COLOR warnings remain non-blocking.
+- Separate authorized live browser→local backend→Google check: HTTP 200; Korean names matched all three visible ingredient types; about 2.92 seconds from consent to review (upstream headers about 2.74 seconds), 1,168 input + 38 output = 1,206 tokens. Quantities/dates blank, review required, isolated inventory untouched, no page errors. One public non-sensitive photo/request; this is not a general accuracy benchmark. The test did not save inventory. Review screenshot inspected and omitted from the public history. No private photo contents or credentials are included in handoff documentation.
+- Secret checks: exact configured key absent from all eligible project files and web export; secret-pattern scan had no matches; `.env.local` ignored/untracked; staging empty. Pattern checks cannot prove absence of every secret format. Final docs-only changes receive formatting/diff checks separately.
+- Added Sharp 0.35.6 and lockfile platform packages; no existing locked package versions changed. Online `npm audit --json` reports 3 moderate findings (Expo/fingerprint/minimatch) and 1 critical existing cross-spawn 7.0.6 finding concerning Windows command spawning. That version is already in checkpoint f627a2b. Recognition service does not spawn commands or use cross-spawn; dependency review remains MVP-10, not fixed or hidden by this work. Offline audit returned no advisory data and is not security evidence.
 
-### Historical implementation checks — 2026-11-25
+## Startup and handoff
 
-The following are previously recorded results, not fresh validation on 2026-12-04:
+See README and [recognition guide](RECOGNITION.md) for exact startup, Korean browser steps, endpoint protections, data policies and limitations.
 
-- `node --version`: v24.11.1.
-- `npm --version`: 11.6.2.
-- `git log -3 --oneline`: baseline commit `dd6e4e7 Add smart fridge recipe PRD`.
-- `npm run check`: passed after final code/documentation updates (typecheck, lint, formatting, and 46 unit tests).
-- Six handoff documents and seven local links checked successfully; `git diff --check` passed.
-- `npm run typecheck`: passed after the initial implementation/refactor.
-- `npm run lint`: passed without warnings after cleanup.
-- `npm test`: 46 tests passed across three files.
-- `npm run build`: passed; final browser export is in ignored `dist/`.
-- `npm run test:e2e`: all five journeys passed at 390×844 in headless installed Chrome: sample→cook→refresh, manual validation/cancel/disposal, dietary no-match, local photo/fallback, corrupted-storage recovery. No runtime page errors in the full journey.
-- Verified original SVGs are nonempty with expected dimensions. Browser checks wait for image load and nonzero geometry. Reviewed upload, inventory, recommendations, and cooking confirmation screenshots. Original screenshots omitted from the public history.
-- Dependency downloads, Expo state writes, and browser/server execution needed approved execution outside the sandbox. Initial npm DNS/build permission failures were resolved with approved retries.
-- `npm audit --omit=dev --json`: three moderate findings in the Expo → fingerprint → minimatch dependency chain. npm suggests downgrading Expo across major versions; not applied. See MVP-10 for a scoped dependency review.
-- Previously started preview server: `python3 -m http.server 8081 --bind 127.0.0.1 --directory dist`, at `http://127.0.0.1:8081` (prior execution session 24089). Current server/Metro process state was not checked in this documentation-only update; do not assume that old session is still running.
-- All work remains uncommitted; baseline tracked files were clean. No commit or push has been requested. Do not discard the new files when picking up this handoff.
+- Terminal A: `npm run server`. Terminal B: `npm run web -- --port 8081`; open `http://localhost:8081` on this Mac. Restart the backend after key changes. Manual/sample modes need no backend/key.
+- Static alternative: `npm run build`, then `python3 -m http.server 8081 --bind 127.0.0.1 --directory dist`; open `http://127.0.0.1:8081`. Do not run Expo and this preview on the same port.
+- Historical live-test backend/browser were closed after that earlier check. At checkpoint review, existing Python 8081 and Node 8787 listeners were observed and preserved; do not assume ports are free. Use the listed startup commands only when the respective service is not already running.
+- The checkpoint scope is the 30 reviewed files above; the user has authorized staging and committing only after all gates pass. Git status/log provide the resulting state. Existing local agent/private files and real `.env.local` are preserved outside Git.
 
-## Next action
+## Next action and remaining limitations
 
-1. Complete the authorized local checkpoint procedure above and verify Git history/status. A later GitHub push or paid-service connection still requires explicit approval; retain all remaining MVP tasks as open.
-2. For MVP-13, capture affected screens, environment, and reproduction steps before diagnosing intermittent icons. Do not describe the earlier icon checks as proof that the intermittent issue is fixed.
-3. For MVP-07, plan server-only credentials, provider retention disclosure, mocked failure/uncertainty checks, and live verification. Obtain approval before connecting any paid service.
-4. Plan actual recipe images (MVP-11), UI/UX improvements (MVP-12), and physical iOS/Android tests (MVP-09). Retain MVP-10 and final acceptance MVP-08 as open; do not mark the full MVP complete while recognition is unconnected.
+1. Review and clarify the [next-phase requirements](NEXT_PHASE_REQUIREMENTS.md) before separately authorizing implementation: approved everyday units/conversions, safe data identity/migration for localization, recipe/menu scope and batch-review behavior remain undecided. MVP-18–23 and existing MVP-11/MVP-12/MVP-09 capture the work.
+2. MVP-08 overall acceptance remains open: this manual round confirms photo-to-inventory persistence, not a timed complete photo-to-cooking journey. Physical mobile camera/recognition and secure transport remain unverified. Broad lighting/occlusion accuracy, multi-photo quality and quota-volume behavior are not established by the report.
+3. Preserve MVP-10 dependency advisory and MVP-13 intermittent-icon work. Home-screen installation/final deployment (MVP-24) are last-phase only and explicitly not for implementation now.
+4. Complete the authorized local checkpoint gate and verify git status/log. After this checkpoint, obtain separate approval before implementing future features, creating further commits, pushing, deploying or connecting a paid project. Do not amend/reset the preserved commits.
 
-## Open boundaries
+## Earlier documentation handoff — 2026-12-07
 
-- Browser demonstration and mobile app intent are both supported by the Expo choice; native device testing remains unverified.
-- No Supabase project or AI provider credentials have been supplied. Manual entry and clearly labeled sample data must remain usable independently of recognition.
-- Select and document the actual AI provider and retention disclosure before enabling external photo uploads. Do not invent ingredient detections or expiration dates.
+MVP-17 completed by Root Codex; only MANUAL_TESTING, STATUS, TASKS, DECISIONS and new NEXT_PHASE_REQUIREMENTS are edited for this task. Pre-existing application/backend/test/configuration changes from 2026-12-06 are preserved, not created by this documentation update. Original PRD is unchanged. No application checks/builds, live AI calls or process changes performed today. Prior server observations above are historical; current server state was not rechecked. Verified: Prettier passed for all five edited/new documents; all 13 relative documentation links resolve; git diff --check passed. SHA-256 comparison confirms all 73 other baseline project files unchanged. Original PRD.md matches checkpoint f627a2b. No staged files, commits or pushes; HEAD remains f627a2b on main. Existing implementation changes remain uncommitted.
 
 ## Design attribution
 
-Source prototype: AI Smart Fridge Web Service (Figma). Original SVGs are saved in `assets/figma/` with an attribution/integrity manifest. Runtime imports use local files. Private design links, file/node identifiers, and temporary download URLs are omitted from the public repository; future design work requires separately authorized source access.
+AI Smart Fridge Web Service (Figma); original local SVGs and sanitized attribution manifest are unchanged. No Figma design was modified.

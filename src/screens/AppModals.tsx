@@ -1,3 +1,4 @@
+import { PrivacyText } from '../recognition/PrivacyText';
 import { Text, View } from 'react-native';
 import { applyDeductions, draftError, fromDraft } from '../domain/inventory';
 import { Button, Field, Link, Sheet } from '../ui/components';
@@ -41,14 +42,7 @@ export function AppModals({ app }: { app: FridgeController }) {
           onClose={() => setPrivacy(false)}
           footer={<Button onPress={() => setPrivacy(false)}>확인</Button>}
         >
-          <Text style={s.text}>
-            현재 AI 서비스가 연결되지 않아 사진을 외부로 전송하지 않아요. 선택한 사진의 미리보기는
-            처리 화면을 나가거나 취소하면 비워져요. 사진 원본은 기기에 남아 있을 수 있어요.
-          </Text>
-          <Text style={s.text}>
-            이 앱은 사진을 재고 저장소에 저장하지 않아요. AI를 연결할 때는 서비스 이름과 실제
-            전송·보관 정책을 먼저 안내할 예정이에요.
-          </Text>
+          <PrivacyText />
         </Sheet>
       )}
       {showDiet && (
