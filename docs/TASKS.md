@@ -4,38 +4,40 @@ Use `todo`, `in progress`, `blocked`, or `done`. Completion requires the listed 
 
 Manual browser results recorded 2026-12-04 are user-reported passes, separate from automated checks. See [the full manual testing report](MANUAL_TESTING.md). That report was a documentation-only update. The subsequent MVP-15 scope authorizes ignore/provenance cleanup and verification, without application/design changes, paid-service connections, staging, commits, or GitHub pushes. The later 2026-12-06 authorization covers real AI integration for the local Mac browser; its verified evidence is recorded under MVP-07. Historical manual passes alone do not close AI integration, image, UX, intermittent-icon, or physical-device work.
 
-| ID     | Work                                                       | Status      | Depends on                                                     | Owner                  |
-| ------ | ---------------------------------------------------------- | ----------- | -------------------------------------------------------------- | ---------------------- |
-| MVP-00 | Repository organization and agent handoff                  | done        | —                                                              | Root Codex, 2026-11-25 |
-| MVP-01 | Runnable Expo/TypeScript foundation                        | done        | MVP-00                                                         | Root Codex, 2026-11-25 |
-| MVP-02 | Ingredient model and persistent local inventory            | done        | MVP-01                                                         | Root Codex, 2026-11-25 |
-| MVP-03 | Curated recipes and deterministic matching                 | done        | MVP-02                                                         | Root Codex, 2026-11-25 |
-| MVP-04 | Manual entry, review, inventory and edit screens           | done        | MVP-02                                                         | Root Codex, 2026-11-25 |
-| MVP-05 | Recommendations, dietary settings and recipe detail        | done        | MVP-03, MVP-04                                                 | Root Codex, 2026-11-25 |
-| MVP-06 | Confirmed post-cooking inventory updates                   | done        | MVP-05                                                         | Root Codex, 2026-11-25 |
-| MVP-07 | Photo selection, recognition and failure recovery          | done        | MVP-04                                                         | Root Codex, 2026-12-06 |
-| MVP-08 | End-to-end validation and demonstration handoff            | todo        | MVP-06, MVP-07                                                 | —                      |
-| MVP-09 | Physical iOS/Android verification                          | todo        | MVP-06                                                         | —                      |
-| MVP-10 | Review Expo fingerprint/minimatch advisory                 | todo        | MVP-01                                                         | —                      |
-| MVP-11 | Actual recipe images                                       | todo        | MVP-05                                                         | —                      |
-| MVP-12 | UI and UX improvements                                     | todo        | MVP-04, MVP-05                                                 | —                      |
-| MVP-13 | Investigate intermittent missing icons                     | todo        | MVP-01                                                         | —                      |
-| MVP-14 | Record user-reported manual browser test results           | done        | —                                                              | Root Codex, 2026-12-04 |
-| MVP-15 | Resolve pre-commit ignore rules and public metadata        | done        | MVP-14                                                         | Root Codex, 2026-12-04 |
-| MVP-16 | Record local checkpoint authorization and scope            | done        | MVP-15                                                         | Root Codex, 2026-12-04 |
-| MVP-17 | Record AI manual passes and next-phase requirements        | done        | MVP-07                                                         | Root Codex, 2026-12-07 |
-| MVP-18 | AI suggestions for visible quantities and everyday units   | todo        | MVP-19                                                         | —                      |
-| MVP-19 | Everyday units, compatibility and safe storage migration   | in progress | MVP-02                                                         | Root Codex, 2026-12-07 |
-| MVP-20 | Simplified review and explicit batch confirmation          | todo        | MVP-18, MVP-19                                                 | —                      |
-| MVP-21 | New-unit recipe matching and inventory deductions          | todo        | MVP-19                                                         | —                      |
-| MVP-22 | Expand recipes and agreed menu functionality               | todo        | MVP-21, MVP-23                                                 | —                      |
-| MVP-23 | Korean/Simplified Chinese localization and stable identity | todo        | MVP-02                                                         | —                      |
-| MVP-24 | Final-phase home-screen installation and deployment        | todo        | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
-| MVP-25 | Validate and create local AI checkpoint                    | done        | MVP-07, MVP-17                                                 | Root Codex, 2026-12-07 |
-| MVP-26 | Stage 1 quantity/unit/identity foundation and v2 migration | done        | MVP-02, MVP-25                                                 | Root Codex, 2026-12-07 |
-| MVP-27 | Validate and save Stage 1 local checkpoint                 | done        | MVP-26                                                         | Root Codex, 2026-12-07 |
+| ID     | Work                                                       | Status | Depends on                                                     | Owner                  |
+| ------ | ---------------------------------------------------------- | ------ | -------------------------------------------------------------- | ---------------------- |
+| MVP-00 | Repository organization and agent handoff                  | done   | —                                                              | Root Codex, 2026-11-25 |
+| MVP-01 | Runnable Expo/TypeScript foundation                        | done   | MVP-00                                                         | Root Codex, 2026-11-25 |
+| MVP-02 | Ingredient model and persistent local inventory            | done   | MVP-01                                                         | Root Codex, 2026-11-25 |
+| MVP-03 | Curated recipes and deterministic matching                 | done   | MVP-02                                                         | Root Codex, 2026-11-25 |
+| MVP-04 | Manual entry, review, inventory and edit screens           | done   | MVP-02                                                         | Root Codex, 2026-11-25 |
+| MVP-05 | Recommendations, dietary settings and recipe detail        | done   | MVP-03, MVP-04                                                 | Root Codex, 2026-11-25 |
+| MVP-06 | Confirmed post-cooking inventory updates                   | done   | MVP-05                                                         | Root Codex, 2026-11-25 |
+| MVP-07 | Photo selection, recognition and failure recovery          | done   | MVP-04                                                         | Root Codex, 2026-12-06 |
+| MVP-08 | End-to-end validation and demonstration handoff            | todo   | MVP-06, MVP-07                                                 | —                      |
+| MVP-09 | Physical iOS/Android verification                          | todo   | MVP-06                                                         | —                      |
+| MVP-10 | Review Expo fingerprint/minimatch advisory                 | todo   | MVP-01                                                         | —                      |
+| MVP-11 | Actual recipe images                                       | todo   | MVP-05                                                         | —                      |
+| MVP-12 | UI and UX improvements                                     | todo   | MVP-04, MVP-05                                                 | —                      |
+| MVP-13 | Investigate intermittent missing icons                     | todo   | MVP-01                                                         | —                      |
+| MVP-14 | Record user-reported manual browser test results           | done   | —                                                              | Root Codex, 2026-12-04 |
+| MVP-15 | Resolve pre-commit ignore rules and public metadata        | done   | MVP-14                                                         | Root Codex, 2026-12-04 |
+| MVP-16 | Record local checkpoint authorization and scope            | done   | MVP-15                                                         | Root Codex, 2026-12-04 |
+| MVP-17 | Record AI manual passes and next-phase requirements        | done   | MVP-07                                                         | Root Codex, 2026-12-07 |
+| MVP-18 | AI suggestions for visible quantities and everyday units   | todo   | MVP-19                                                         | —                      |
+| MVP-19 | Everyday units, compatibility and safe storage migration   | done   | MVP-02                                                         | Root Codex, 2026-12-07 |
+| MVP-20 | Simplified review and explicit batch confirmation          | todo   | MVP-18, MVP-19                                                 | —                      |
+| MVP-21 | New-unit recipe matching and inventory deductions          | done   | MVP-19                                                         | —                      |
+| MVP-22 | Expand recipes and agreed menu functionality               | todo   | MVP-21, MVP-23                                                 | —                      |
+| MVP-23 | Korean/Simplified Chinese localization and stable identity | todo   | MVP-02                                                         | —                      |
+| MVP-24 | Final-phase home-screen installation and deployment        | todo   | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
+| MVP-25 | Validate and create local AI checkpoint                    | done   | MVP-07, MVP-17                                                 | Root Codex, 2026-12-07 |
+| MVP-26 | Stage 1 quantity/unit/identity foundation and v2 migration | done   | MVP-02, MVP-25                                                 | Root Codex, 2026-12-07 |
+| MVP-27 | Validate and save Stage 1 local checkpoint                 | done   | MVP-26                                                         | Root Codex, 2026-12-07 |
+| MVP-28 | Stage 2 inventory, matching, servings and deductions       | done   | MVP-26, MVP-27                                                 | Root Codex, 2026-12-08 |
+| MVP-29 | Stage 2 user acceptance and local checkpoint               | done   | MVP-28                                                         | Root Codex, 2026-12-08 |
 
-MVP-18–24 track broader next-phase requirements. The user authorized only the Stage 1 foundation tracked by MVP-26; other unfinished scopes require later authorization. MVP-24 is explicitly deferred to the last phase. See [requirements addendum](NEXT_PHASE_REQUIREMENTS.md); MVP-11/MVP-12/MVP-09 retain image/template-UX/physical-device work rather than duplicating those tasks.
+MVP-18–24 track broader next-phase requirements. Stages 1 and 2 (MVP-26/MVP-28) are complete; user acceptance and local checkpoint validation are tracked by MVP-29. Other unfinished scopes require later authorization. MVP-24 is explicitly deferred to the last phase. See [requirements addendum](NEXT_PHASE_REQUIREMENTS.md); MVP-11/MVP-12/MVP-09 retain image/template-UX/physical-device work rather than duplicating those tasks.
 
 ## Completion criteria
 
@@ -222,3 +224,17 @@ MVP-19 is partially complete at foundation level; full everyday-unit input/use a
 ### MVP-27
 
 Validated by Root Codex, 2026-12-07, for the user's authorized local checkpoint `Add inventory v2 quantity and unit foundation`. Reviewed all 17 paths; 17 ignore probes passed, 84 candidate/tracked project files and 15 web build files scanned with no sensitive matches; 67 protected files match 45e35e4. Fresh format/type/lint and 134 unit/backend tests passed. Stage 1's existing 13-browser-test/build evidence retained; not rerun in this checkpoint review. No new app/UI/recipe/provider/dependency behavior changed, original PRD/history preserved, no personal inventory or private files included. Validation task complete; final commit creation/ID/clean-tree result must be read from Git after exact staged-path/blob/secret gate. No real API, paid service, push or Stage 2 is authorized.
+
+### MVP-28
+
+Claimed Root Codex, 2026-12-08. Stage 2 only: canonical-v2 inventory entry/edit/display, all units and quantity states, conservative recipe matching with household serving expressions, safe deduction and regression checks. Preserve b6fc978, v1/v2 data, original PRD, allergy/expiry constraints and existing design style. No AI quantity recognition, batch review, bilingual UI, real provider requests, dependency upgrades, commits, push or deploy.
+
+Stage 2 completion — Root Codex, 2026-12-08: MVP-28, MVP-19 and MVP-21 acceptance implemented. All twelve units, confirmed/estimated/unknown entry/edit/persistence, four-state safe matching, fifteen independent household recipe variants, serving scaling, contextual sufficiency confirmation and safe actual deductions are covered. Unknown remainder/all-used actions are explicit; no guessed conversions or precision upgrades. Original v1, custom spelling, stable IDs, allergy/expiration rules and metric recipe behavior preserved. Detailed scope/limitations: [STAGE2](STAGE2.md), decision D-011. Validation: typecheck, lint, build passed; 175 unit/backend tests and 19 browser tests passed with mock AI and synthetic storage. Final formatting/diff checks passed; 89 eligible project files and 15 web output files scanned without sensitive matches; protected PRD/foundation/provider/assets/dependency files unchanged. No Stage 3, real API, paid service, dependency changes, original PRD changes, commit/push/deployment. Baseline b6fc978 preserved. Await user manual testing; stop here. Earlier Stage 1-only boundaries above are historical and superseded only within the explicitly approved Stage 2 scope.
+
+### MVP-29
+
+Claimed Root Codex, 2026-12-08. Record ten user-confirmed Stage 2 browser passes, review the complete Stage 2 scope, run checkpoint validation, verify exclusions and scan candidate/staged blobs and web output before the authorized local commit. No Stage 3, real provider requests, paid services or push.
+
+Checkpoint validation — 2026-12-08: ten user-confirmed Stage 2 manual passes recorded separately from automation. Fresh typecheck, lint, formatting and web build passed; 175 unit/backend tests and 19 browser journeys passed with mocked AI. Initial sandbox port-binding failures were resolved by approved outside-sandbox reruns without changing code or test expectations. Reviewed 26-file Stage 2 scope (21 modified, five new); original PRD, earlier checkpoints, provider, dependencies, assets and Stage 1 foundation preserved. Final candidate/staged blob and web-output scans plus exact staging scope gate precede the authorized local commit. No personal inventory fixtures, private configuration, generated output or local agent files may be staged. Git log/status are authoritative for commit outcome. Korean/Simplified Chinese requirements remain future MVP-23; stop after checkpoint, no Stage 3 or push.
+
+Final checkpoint candidate gate (2026-12-08): exact 26-file scope verified; candidate contents and 15 exported web files scanned without sensitive matches or oversized candidates. All sixteen private/generated ignore probes passed, root AGENTS.md remains tracked, protected files match b6fc978 and all four earlier checkpoints remain ancestors. Final staged blob equality/scan is required immediately before committing. No credentials, private configuration, user inventory export or generated build files are included.

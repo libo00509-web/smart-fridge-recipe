@@ -1,6 +1,6 @@
 # Inventory foundation — Stage 1
 
-Implemented against checkpoint `45e35e4`, authorized Stage 1 only. This is a data/storage foundation, not new AI quantity recognition, batch review, household-unit UI, full localization, new recipes or deployment. Original PRD and prior commits remain unchanged.
+Foundation introduced against checkpoint `45e35e4` and saved as `b6fc978`. The Stage 1 sections below describe that historical adapter boundary; Stage 2 now uses canonical APIs directly as explained in the final section. This is a data/storage foundation, not new AI quantity recognition, batch review, household-unit UI, full localization, new recipes or deployment. Original PRD and prior commits remain unchanged.
 
 ## Public model and stable identifiers
 
@@ -47,3 +47,7 @@ The existing explicit **기존 재고를 지우고 새로 시작** action now ca
 Unit tests cover schema rejection, all twelve units, confirmed/estimated/unknown separation, no guessed conversions, basis compatibility, stable aliases/custom names, original bytes, precedence of empty/corrupt v2, read/write/read-back failures, source-change detection, concurrent migration reads, legacy edits and loss-prevention guards. Browser tests use isolated synthetic storage to verify migration, editing, repeated refresh, explicit recovery and unsupported-rich-data preservation, alongside all previous workflows. Provider responses remain mocked.
 
 Actual results are in STATUS.md. No personal inventory was opened or edited by tests; migration executes when a user runs the updated app in their browser. Stage 2 must add complete model-aware inventory/matching/deduction and UI adapters before exposing unknown/household quantity entry. AI quantity suggestions and batch confirmation remain later work.
+
+## Stage 2 runtime supersedes the old-screen boundary — 2026-12-08
+
+The app now loads/saves canonical v2 and can render/edit all twelve units plus confirmed/estimated/unknown states; the old-screen rejection described above is retained only in exported legacy adapters and their tests. No schema change or v1 backup rewrite is needed. `saveInventoryV2(next, expected)` optionally captures/compares the full expected snapshot before queueing; the controller uses this to reject stale writes. It is still not cross-tab transactional CAS. Current custom-name display preserves original case rather than the former legacy lowercase projection. Original names/IDs/source are retained on unchanged edits. See [STAGE2.md](STAGE2.md) for active matching/deduction rules; AI numeric recognition and batch ingredient confirmation remain deferred.

@@ -1,7 +1,8 @@
+import { dateLabel } from '../domain/inventory';
 import { Text, View } from 'react-native';
-import { applyDeductions, dateLabel, roundQuantity } from '../domain/inventory';
-import { matchRecipe } from '../domain/recipes';
-import { Button, Field, Screen } from '../ui/components';
+import { applyUsage, displayName, usageError, unitLabel } from '../domain/inventoryWorkflow';
+import { Button, Screen } from '../ui/components';
+import { UsageForm } from '../ui/UsageForm';
 import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function CookingScreen({ app }: { app: FridgeController }) {
@@ -12,7 +13,6 @@ export function CookingScreen({ app }: { app: FridgeController }) {
     setError,
     setMessage,
     preferences,
-    setResults,
     selected,
     setSelected,
     deductions,
@@ -20,25 +20,11 @@ export function CookingScreen({ app }: { app: FridgeController }) {
     navigate,
     back,
     persist,
+    currentMatch,
   } = app;
-  const errorNode = error ? (
-    <Text accessibilityRole="alert" style={s.error}>
-      {error}
-    </Text>
-  ) : null;
-
   if (!selected) return null;
-  const match = matchRecipe(selected.recipe, inventory, preferences.servings);
-  const valid = deductions.every((d) => {
-    const item = inventory.find((i) => i.id === d.id);
-    return (
-      item &&
-      d.quantity.trim() &&
-      Number.isFinite(Number(d.quantity)) &&
-      Number(d.quantity) >= 0 &&
-      Number(d.quantity) <= item.quantity
-    );
-  });
+  const match = currentMatch(selected.recipe);
+  const invalid = usageError(inventory, deductions);
   return (
     <Screen
       title="사용한 식재료 확인"
@@ -46,20 +32,20 @@ export function CookingScreen({ app }: { app: FridgeController }) {
       onBack={back}
       footer={
         <>
-          {errorNode}
+          {error && (
+            <Text accessibilityRole="alert" style={s.error}>
+              {error}
+            </Text>
+          )}
           <Button
             busy={busy}
-            disabled={!valid}
+            disabled={!!invalid}
             onPress={() => {
               try {
-                const next = applyDeductions(
-                  inventory,
-                  deductions.map((d) => ({ ...d, quantity: Number(d.quantity) })),
-                );
+                const next = applyUsage(inventory, deductions);
                 void persist(next, () => {
                   setDeductions([]);
                   setSelected(null);
-                  setResults(null);
                   navigate('inventory');
                   setMessage('재고가 업데이트되었어요.');
                 });
@@ -85,52 +71,36 @@ export function CookingScreen({ app }: { app: FridgeController }) {
           차감할 보유 재고가 없어요. 새로 구매한 재료는 별도로 등록해 주세요.
         </Text>
       )}
-      {deductions.map((deduction) => {
-        const item = inventory.find((i) => i.id === deduction.id)!;
-        const amount = Number(deduction.quantity);
-        const invalid =
-          !deduction.quantity.trim() ||
-          !Number.isFinite(amount) ||
-          amount < 0 ||
-          amount > item.quantity;
+      {deductions.map((edit) => {
+        const item = inventory.find((i) => i.id === edit.id);
+        if (!item)
+          return (
+            <Text key={edit.id} style={s.error}>
+              재고가 변경됐어요. 뒤로 가서 다시 확인해 주세요.
+            </Text>
+          );
         return (
-          <View key={deduction.id} style={s.card}>
+          <View key={edit.id} style={s.card}>
             <View style={s.between}>
-              <Text style={s.section}>{item.name}</Text>
-              <Text style={[s.muted, { flexShrink: 1 }]}>{dateLabel(item.expiresOn)}</Text>
+              <Text style={s.section}>{displayName(item)}</Text>
+              <Text style={s.muted}>{dateLabel(item.expiresOn)}</Text>
             </View>
-            <View style={s.between}>
-              <Text style={s.muted}>현재 재고</Text>
-              <Text style={s.label}>
-                {item.quantity} {item.unit}
-              </Text>
-            </View>
-            <Field
-              label={`${item.name} 실제 사용량 (${item.unit})`}
-              keyboardType="decimal-pad"
-              value={deduction.quantity}
-              onChangeText={(quantity) =>
-                setDeductions(
-                  deductions.map((d) => (d.id === deduction.id ? { ...d, quantity } : d)),
-                )
+            <UsageForm
+              item={item}
+              edit={edit}
+              label={`${displayName(item)} 실제 사용량 (${unitLabel(item.quantity.unitId)})`}
+              onChange={(next) =>
+                setDeductions(deductions.map((d) => (d.id === edit.id ? next : d)))
               }
             />
-            {invalid ? (
-              <Text style={s.error}>사용량은 0 이상, 현재 재고 이하로 입력해 주세요.</Text>
-            ) : (
-              <View style={s.between}>
-                <Text style={s.success}>예상 남은 재고</Text>
-                <Text style={s.success}>
-                  {roundQuantity(item.quantity - amount)} {item.unit}
-                </Text>
-              </View>
-            )}
           </View>
         );
       })}
+      {invalid && <Text style={s.error}>{invalid}</Text>}
       <View style={s.notice}>
         <Text style={s.muted}>
-          실제 사용량을 확인한 후 재고를 업데이트해 주세요. 부족한 식재료와 기본 재료는 차감하지
+          확인된 같은 단위만 사용량을 제안해요. 대략적인 양은 직접 입력하며 남은 양도 약으로
+          유지해요. 모르는 양은 자동 차감하지 않고 모두 사용은 직접 선택해요. 기본 재료는 차감하지
           않아요.
         </Text>
       </View>

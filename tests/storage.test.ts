@@ -273,3 +273,22 @@ it('queues saves after in-flight migration and exposes the new snapshot on the n
   expect(final).toHaveLength(1);
   expect(data.get(storageKey)).toBe(rawV1);
 });
+
+it('canonical snapshot guard refuses stale full-list writes and keeps the latest data', async () => {
+  const first = fromLegacyInventory(inventory, 'manual');
+  await saveInventoryV2(first);
+  const newer = fromLegacyInventory([{ ...inventory[0]!, quantity: 200 }], 'manual');
+  await saveInventoryV2(newer, first);
+  await expect(saveInventoryV2([], first)).rejects.toThrow('변경');
+  expect(await loadInventoryV2()).toEqual(newer);
+});
+
+it('captures expected state before queuing so caller mutation cannot defeat stale-write protection', async () => {
+  const old = fromLegacyInventory(inventory, 'manual');
+  const newer = fromLegacyInventory([{ ...inventory[0]!, quantity: 200 }], 'manual');
+  await saveInventoryV2(newer);
+  const pending = saveInventoryV2([], old);
+  old[0]!.quantity = { ...newer[0]!.quantity };
+  await expect(pending).rejects.toThrow('변경');
+  expect(await loadInventoryV2()).toEqual(newer);
+});

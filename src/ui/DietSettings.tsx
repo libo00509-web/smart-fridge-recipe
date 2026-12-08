@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { allergyOptions, type Diet, type Preferences } from '../domain/recipes';
+import { allergyOptions, type Diet } from '../domain/recipes';
+import type { RuntimePreferences as Preferences } from '../domain/recipesV2';
 import { Button, Chips, Field, Sheet } from './components';
 import { styles as s } from './theme';
 

@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { displayName, itemDraft, quantityLabel } from '../domain/inventoryWorkflow';
 import { dateLabel, dateStatus } from '../domain/inventory';
 import { Button, IconButton, Screen } from '../ui/components';
 import { styles as s } from '../ui/theme';
@@ -12,6 +13,7 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
     setEditing,
     setConsumption,
     setConsumptionMode,
+    setUsageAction,
     setResults,
     navigate,
   } = app;
@@ -55,12 +57,12 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
       <View style={[s.mintPanel, s.row]}>
         <View style={s.flex}>
           <Text style={s.muted}>보유 식재료</Text>
-          <Text style={s.large}>{new Set(inventory.map((i) => i.name)).size}종</Text>
+          <Text style={s.large}>{new Set(inventory.map((i) => i.ingredientId)).size}종</Text>
         </View>
         <View style={s.flex}>
           <Text style={s.muted}>유통기한 임박</Text>
           <Text style={[s.large, { color: '#b45309' }]}>
-            {new Set(soon.map((i) => i.name)).size}종
+            {new Set(soon.map((i) => i.ingredientId)).size}종
           </Text>
         </View>
       </View>
@@ -74,16 +76,13 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
         {sorted.map((item) => (
           <View key={item.id} style={[s.card, dateStatus(item.expiresOn) === 'soon' && s.warning]}>
             <View style={s.between}>
-              <Text style={[s.section, s.flex]}>{item.name}</Text>
+              <Text style={[s.section, s.flex]}>{displayName(item)}</Text>
               <IconButton
                 name="edit"
-                label={`${item.name} 수정`}
+                label={`${displayName(item)} 수정`}
                 onPress={() => {
-                  setEditing({
-                    ...item,
-                    quantity: String(item.quantity),
-                    expiresOn: item.expiresOn ?? '',
-                  });
+                  setEditing(itemDraft(item));
+                  setUsageAction(item.quantity.status === 'unknown' ? 'keep' : 'subtract');
                   setConsumption('');
                   setConsumptionMode(null);
                   setError('');
@@ -91,9 +90,7 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
               />
             </View>
             <View style={s.row}>
-              <Text style={s.text}>
-                {item.quantity} {item.unit}
-              </Text>
+              <Text style={s.text}>{quantityLabel(item.quantity)}</Text>
               <Text
                 style={[
                   s.muted,

@@ -299,7 +299,7 @@ test('v1 inventory migrates once, survives edits/refresh and preserves the origi
   await page.reload();
   await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
   await expect(page.getByText('4 개', { exact: true })).toBeVisible();
-  await expect(page.getByText('my sauce', { exact: true })).toBeVisible();
+  await expect(page.getByText('My Sauce', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '달걀 수정', exact: true }).click();
   await page.getByRole('textbox', { name: '수량', exact: true }).fill('3');
   await page.getByRole('button', { name: '저장', exact: true }).click();
@@ -356,7 +356,7 @@ test('corrupt v2 never falls back to old v1 and explicit reset keeps the v1 back
   await expect(page.getByRole('button', { name: '내 냉장고 보기', exact: true })).toHaveCount(0);
 });
 
-test('legacy screens preserve unsupported rich v2 rows instead of pretending an unknown amount is zero', async ({
+test('canonical screens load rich v2 rows without pretending an unknown amount is zero', async ({
   page,
 }) => {
   const rich = JSON.stringify({
@@ -380,8 +380,188 @@ test('legacy screens preserve unsupported rich v2 rows instead of pretending an 
   await page.goto('/');
   await page.evaluate((raw) => localStorage.setItem('smart-fridge.inventory.v2', raw), rich);
   await page.reload();
-  await expect(page.getByText('저장된 재고를 열지 못했어요.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '다시 시도', exact: true }).click();
-  await expect(page.getByText('저장된 재고를 열지 못했어요.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('수량 모름 (모)', { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('수량 모름 (모)', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('smart-fridge.inventory.v2'))).toBe(rich);
+});
+
+async function choose(page: import('@playwright/test').Page, label: string, option: string) {
+  await page.getByRole('button', { name: new RegExp(`^${label}:`) }).click();
+  await page.getByRole('radio', { name: option, exact: true }).click();
+}
+async function addManual(
+  page: import('@playwright/test').Page,
+  name: string,
+  quantity: string,
+  unit: string,
+  status = '직접 입력',
+) {
+  await page.getByRole('button', { name: '식재료 직접 입력', exact: true }).click();
+  await page.getByRole('textbox', { name: '식재료 이름', exact: true }).fill(name);
+  await choose(page, '수량 정보', status);
+  await choose(page, '단위', unit);
+  if (status !== '수량 모름')
+    await page.getByRole('textbox', { name: '수량', exact: true }).fill(quantity);
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+}
+
+test('all twelve units are offered and approximate household stock survives edits and disposal', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '식재료 직접 입력', exact: true }).click();
+  await page.getByRole('button', { name: /^단위:/ }).click();
+  for (const unit of [
+    '개',
+    '모',
+    '대',
+    '봉',
+    '팩',
+    '줌',
+    '조각',
+    '컵',
+    '큰술',
+    '작은술',
+    'g',
+    'ml',
+  ])
+    await expect(page.getByRole('radio', { name: unit, exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: '모', exact: true }).click();
+  await page.getByRole('textbox', { name: '식재료 이름', exact: true }).fill('두부');
+  await choose(page, '수량 정보', '대략적인 양');
+  await page.getByRole('textbox', { name: '수량', exact: true }).fill('1');
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByText('약 1 모', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '두부 수정', exact: true }).click();
+  await page.getByRole('button', { name: '폐기 처리', exact: true }).click();
+  await page.getByRole('textbox', { name: '폐기한 수량', exact: true }).fill('0.25');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByText('약 0.75 모', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/stage2-estimated-inventory.png' });
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('약 0.75 모', { exact: true })).toBeVisible();
+  const saved = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('smart-fridge.inventory.v2')!).inventory[0],
+  );
+  expect(saved.quantity).toMatchObject({ status: 'estimated', unitId: 'block', value: 0.75 });
+});
+
+test('unknown quantity can be registered without a date and requires explicit all-used removal', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await addManual(page, '두부', '', '팩', '수량 모름');
+  await expect(page.getByText('수량 모름 (팩)', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '두부 수정', exact: true }).click();
+  await page.getByRole('button', { name: '사용 처리', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '사용한 수량', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByText('수량 모름 (팩)', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '두부 수정', exact: true }).click();
+  await page.getByRole('button', { name: '사용 처리', exact: true }).click();
+  await choose(page, '사용 처리 방법', '모두 사용');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByText('냉장고가 비어 있어요.', { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('smart-fridge.inventory.v2')!).inventory,
+    ),
+  ).toEqual([]);
+});
+
+test('household count recipes scale servings and deduct without gram conversion', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await addManual(page, '토마토', '2', '개');
+  await page.getByRole('button', { name: '식재료 추가', exact: true }).click();
+  await addManual(page, '달걀', '4', '개');
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await choose(page, '레시피 분량 기준', '가정용 단위');
+  await choose(page, '인원수', '2인분');
+  await page.getByRole('switch', { name: '보유 식재료만 사용', exact: true }).click();
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await page.getByRole('button', { name: '토마토 달걀볶음 상세 보기', exact: true }).click();
+  await expect(page.getByText('토마토 2 개', { exact: true })).toBeVisible();
+  await expect(page.getByText('달걀 4 개', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '조리 완료', exact: true }).click();
+  await expect(
+    page.getByRole('textbox', { name: '토마토 실제 사용량 (개)', exact: true }),
+  ).toHaveValue('2');
+  await page.getByRole('textbox', { name: '토마토 실제 사용량 (개)', exact: true }).fill('1');
+  await page.getByRole('button', { name: '재고 업데이트', exact: true }).click();
+  await expect(page.getByText('1 개', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '달걀 수정', exact: true })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('1 개', { exact: true })).toBeVisible();
+});
+
+test('verification is scoped to recipe, servings and inventory and does not turn estimates into exact amounts', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await addManual(page, '토마토', '2', '개', '대략적인 양');
+  await page.getByRole('button', { name: '식재료 추가', exact: true }).click();
+  await addManual(page, '달걀', '4', '개');
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await choose(page, '레시피 분량 기준', '가정용 단위');
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await page.getByRole('button', { name: '토마토 달걀볶음 상세 보기', exact: true }).click();
+  await expect(page.getByText('확인 필요', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '조리 완료', exact: true })).toBeDisabled();
+  await page.screenshot({ path: 'test-results/stage2-recipe-verification.png' });
+  await page.getByRole('switch', { name: '토마토 분량 충분 확인', exact: true }).click();
+  await expect(page.getByRole('button', { name: '조리 완료', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: '뒤로 가기', exact: true }).click();
+  await choose(page, '인원수', '2인분');
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await page.getByRole('button', { name: '토마토 달걀볶음 상세 보기', exact: true }).click();
+  await expect(page.getByRole('button', { name: '조리 완료', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: '토마토 분량 충분 확인', exact: true }).click();
+  await page.getByRole('button', { name: '조리 완료', exact: true }).click();
+  await expect(
+    page.getByRole('textbox', { name: '토마토 실제 사용량 (개)', exact: true }),
+  ).toHaveValue('0');
+  await page.getByRole('textbox', { name: '토마토 실제 사용량 (개)', exact: true }).fill('1');
+  await page.getByRole('button', { name: '재고 업데이트', exact: true }).click();
+  await expect(page.getByText('약 1 개', { exact: true })).toBeVisible();
+});
+
+test('unknown entries permit an unselected unit and preserve it through editing', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await addManual(page, '두부', '', '미선택', '수량 모름');
+  await expect(page.getByText('수량 모름', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '두부 수정', exact: true }).click();
+  await expect(page.getByRole('button', { name: '단위: 미선택', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('smart-fridge.inventory.v2')!).inventory[0].quantity.unitId,
+    ),
+  ).toBeNull();
+});
+
+test('partially used known stock can explicitly become unknown instead of keeping a false exact balance', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await addManual(page, '달걀', '4', '개');
+  await page.getByRole('button', { name: '달걀 수정', exact: true }).click();
+  await page.getByRole('button', { name: '사용 처리', exact: true }).click();
+  await choose(page, '사용 처리 방법', '남은 양 모름으로 기록');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await expect(page.getByText('수량 모름 (개)', { exact: true })).toBeVisible();
+  await expect(page.getByText('4 개', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  await expect(page.getByText('수량 모름 (개)', { exact: true })).toBeVisible();
 });

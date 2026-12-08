@@ -1,5 +1,13 @@
 import { Text, TextInput, View } from 'react-native';
-import { draftError, units, type Draft } from '../domain/inventory';
+import {
+  draftError,
+  preferredUnits,
+  statusLabels,
+  unitLabel,
+  unitLabels as units,
+  type InventoryDraft as Draft,
+  type QuantityStatus,
+} from '../domain/inventoryWorkflow';
 import { Button, Select, Field, Icon, IconButton, Link } from './components';
 import { colors, styles as s } from './theme';
 
@@ -44,41 +52,77 @@ export function IngredientForm({
           style={[s.input, { borderColor: colors.mint }]}
           value={draft.name}
           onChangeText={(name) =>
-            onChange({ ...draft, name, ...(draft.origin === 'ai' ? { needsReview: true } : {}) })
+            onChange({
+              ...draft,
+              name,
+              unit:
+                !draft.quantity && !draft.unitTouched
+                  ? unitLabel(preferredUnits(name)[0] ?? 'count')
+                  : draft.unit,
+              ...(draft.origin === 'ai' ? { needsReview: true } : {}),
+            })
           }
           placeholder="식재료 이름 입력"
           placeholderTextColor="#9ca3af"
           maxLength={60}
         />
       </View>
+      <Select
+        label="수량 정보"
+        values={['confirmed', 'estimated', 'unknown'] as QuantityStatus[]}
+        value={draft.quantityStatus}
+        format={(status) => statusLabels[status]}
+        onChange={(quantityStatus) =>
+          onChange({
+            ...draft,
+            quantityStatus,
+            ...(draft.origin === 'ai' ? { needsReview: true } : {}),
+          })
+        }
+      />
       <View style={s.row}>
         <View style={s.flex}>
-          <Field
-            label="수량"
-            value={draft.quantity}
-            onChangeText={(quantity) =>
-              onChange({
-                ...draft,
-                quantity,
-                ...(draft.origin === 'ai' ? { needsReview: true } : {}),
-              })
-            }
-            keyboardType="decimal-pad"
-            placeholder="수량 입력"
-          />
+          {draft.quantityStatus === 'unknown' ? (
+            <Text style={s.muted}>양을 몰라도 등록할 수 있어요.</Text>
+          ) : (
+            <Field
+              label="수량"
+              value={draft.quantity}
+              onChangeText={(quantity) =>
+                onChange({
+                  ...draft,
+                  quantity,
+                  ...(draft.origin === 'ai' ? { needsReview: true } : {}),
+                })
+              }
+              keyboardType="decimal-pad"
+              placeholder="수량 입력"
+            />
+          )}
         </View>
         <View style={s.flex}>
           <Select
             label="단위"
-            values={units}
+            values={draft.quantityStatus === 'unknown' ? ['미선택', ...units] : units}
             value={draft.unit}
             onChange={(unit) =>
-              onChange({ ...draft, unit, ...(draft.origin === 'ai' ? { needsReview: true } : {}) })
+              onChange({
+                ...draft,
+                unit,
+                unitTouched: true,
+                ...(draft.origin === 'ai' ? { needsReview: true } : {}),
+              })
             }
           />
         </View>
       </View>
-      <Text style={s.muted}>선택 가능 단위: 개 · g · ml</Text>
+      <Text style={s.muted}>
+        추천 단위: {preferredUnits(draft.name).map(unitLabel).join(' · ') || '직접 선택'} · g/ml도
+        사용할 수 있어요.
+      </Text>
+      {draft.quantityStatus === 'estimated' && (
+        <Text style={s.muted}>대략적인 양은 저장 후에도 약으로 표시돼요.</Text>
+      )}
       <View style={s.stack}>
         <View style={s.between}>
           <Text style={s.label}>유통기한 (선택 사항)</Text>

@@ -46,3 +46,7 @@ See [recognition guide](RECOGNITION.md) for endpoint, limits, privacy policy, st
 ## Stage 1 canonical inventory foundation
 
 The current screen-facing `domain/inventory.ts` and deterministic recipes remain unchanged. Canonical types live in `domain/inventoryV2.ts`, `quantities.ts`, `units.ts`, and `ingredients.ts`. Storage exposes v2 APIs plus a strict legacy adapter; richer states cannot leak into numeric-only matching/deduction. See [INVENTORY_V2](INVENTORY_V2.md) for schemas, provenance, basis rules, custom identities, migration failure handling and the Stage 2 boundary. The only controller/screen plumbing change routes the existing explicit recovery reset to the separate empty-v2 operation; no visual or review-flow change.
+
+## Stage 2 canonical runtime
+
+Screens/controller now use InventoryItemV2 with loadInventoryV2/saveInventoryV2. `domain/inventoryWorkflow.ts` handles form drafts, labels and atomic snapshot-validated usage; `domain/recipesV2.ts` handles stable-ID matching, four availability states, the fifteen household variants and confirmed-only usage proposals. Historical `domain/inventory.ts` / `recipes.ts` remain unchanged for metric catalog/legacy callers and regression parity, not the active numeric-only matcher. `ui/UsageForm.tsx` reuses shared controls for usage/disposal and remainder preview. The controller binds qualitative recipe verification to inventory/servings/mode and retains individual AI review/save locks. See STAGE2.md and D-011.

@@ -102,10 +102,16 @@ async function readV2(): Promise<InventoryItemV2[]> {
 export function loadInventoryV2(): Promise<InventoryItemV2[]> {
   return serialized(readV2);
 }
-export async function saveInventoryV2(inventory: InventoryItemV2[]): Promise<void> {
+export async function saveInventoryV2(
+  inventory: InventoryItemV2[],
+  expected?: InventoryItemV2[],
+): Promise<void> {
   const validated = validateInventoryV2(inventory);
+  const expectedRaw = expected ? serializeInventoryV2(expected) : undefined;
   return serialized(async () => {
-    await readV2();
+    const current = await readV2();
+    if (expectedRaw !== undefined && serializeInventoryV2(current) !== expectedRaw)
+      throw new Error('재고가 변경됐어요. 다시 불러와 주세요.');
     await writeV2(validated);
   });
 }

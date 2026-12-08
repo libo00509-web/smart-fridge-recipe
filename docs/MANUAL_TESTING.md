@@ -40,17 +40,17 @@ The earlier 2026-12-04 report above remains historical evidence: its lack of liv
 
 See [next-phase requirements](NEXT_PHASE_REQUIREMENTS.md) for all nine requested outcomes, acceptance checks, unresolved choices and final-phase deferrals. These are documented future work, not implementation approval.
 
-| Work                                              | Task           | Current boundary                                                                                                  |
-| ------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Visible quantity/unit AI assistance               | MVP-18         | Future proposals require evidence, uncertainty and user review; current AI returns names only.                    |
-| Everyday units and compatible matching/deductions | MVP-19, MVP-21 | Existing units remain 개/g/ml; new unit vocabulary, compatibility and safe migration are pending.                 |
-| Simpler and batch confirmation                    | MVP-20         | Existing per-item confirmation remains; new flow is not implemented.                                              |
-| Expanded recipes/menu and actual images           | MVP-22, MVP-11 | Existing fifteen recipes and placeholder images remain; exact expansion/menu scope pending.                       |
-| Korean/Simplified Chinese localization            | MVP-23         | Full display coverage and persisted language preference pending; switching must not affect inventory or matching. |
-| Template-based UI/UX improvements                 | MVP-12         | Suitable Figma templates, licensing and design scope not selected or implemented.                                 |
-| Intermittent missing icons                        | MVP-13         | Previously observed; root cause and affected environments remain unconfirmed.                                     |
-| Real mobile camera and recognition                | MVP-09         | Physical devices and secure mobile transport remain unverified; Mac browser passes do not close this task.        |
-| Installation and deployment                       | MVP-24         | Final phase only; do not implement or deploy yet.                                                                 |
+| Work                                              | Task           | Current boundary                                                                                                                             |
+| ------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible quantity/unit AI assistance               | MVP-18         | Future proposals require evidence, uncertainty and user review; current AI returns names only.                                               |
+| Everyday units and compatible matching/deductions | MVP-19, MVP-21 | Stage 2 implements twelve units, quantity states and conservative matching/deductions; user-confirmed Stage 2 browser passes recorded below. |
+| Simpler and batch confirmation                    | MVP-20         | Existing per-item confirmation remains; new flow is not implemented.                                                                         |
+| Expanded recipes/menu and actual images           | MVP-22, MVP-11 | Existing fifteen recipes and placeholder images remain; exact expansion/menu scope pending.                                                  |
+| Korean/Simplified Chinese localization            | MVP-23         | Full display coverage and persisted language preference pending; switching must not affect inventory or matching.                            |
+| Template-based UI/UX improvements                 | MVP-12         | Suitable Figma templates, licensing and design scope not selected or implemented.                                                            |
+| Intermittent missing icons                        | MVP-13         | Previously observed; root cause and affected environments remain unconfirmed.                                                                |
+| Real mobile camera and recognition                | MVP-09         | Physical devices and secure mobile transport remain unverified; Mac browser passes do not close this task.                                   |
+| Installation and deployment                       | MVP-24         | Final phase only; do not implement or deploy yet.                                                                                            |
 
 MVP-08 remains open for overall acceptance: this round did not measure a full photo-to-cooking journey or three-minute target. MVP-10 dependency advisory review remains open.
 
@@ -61,3 +61,26 @@ MVP-08 remains open for overall acceptance: this round did not measure a full ph
 - No application tests or builds were rerun for this documentation-only update. Documentation formatting, links, Git state, and application-file integrity are checked separately in the handoff.
 
 For future testing rounds, append a dated report with the evidence actually available. Keep user-reported results distinct from agent-executed checks and leave unverified environments explicit.
+
+## 2026-12-08 — Stage 2 agent regression evidence
+
+Agent-executed automated checks: 175 unit/backend tests and 19 browser journeys passed, using synthetic isolated inventory and mocked AI. New journeys cover household units, estimated disposal, unknown quantity/date/unit handling, serving-scaled cooking, contextual sufficiency verification and refresh persistence. This is not user-confirmed manual or physical-device testing. See [Stage 2 manual checklist](STAGE2.md); user manual acceptance remains pending. No real Gemini request or personal inventory access was used.
+
+## 2026-12-08 — User-confirmed Stage 2 manual browser testing
+
+Evidence: explicitly reported successful by the user after Stage 2 implementation; separate from agent-run automated tests. Tools did not inspect or export personal browser inventory. The numeric examples below are acceptance observations only, not a saved inventory fixture or data dump.
+
+| ID        | User-verified result                                                                                    | Outcome |
+| --------- | ------------------------------------------------------------------------------------------------------- | ------- |
+| MAN-S2-01 | All twelve measurement units are available.                                                             | Pass    |
+| MAN-S2-02 | Confirmed, estimated and unknown quantities can be recorded and saved.                                  | Pass    |
+| MAN-S2-03 | Inventory persists after refreshing the browser.                                                        | Pass    |
+| MAN-S2-04 | Household-unit recipe recommendations work correctly.                                                   | Pass    |
+| MAN-S2-05 | Estimated quantities require user confirmation before cooking.                                          | Pass    |
+| MAN-S2-06 | Cooking completion and inventory deduction work correctly.                                              | Pass    |
+| MAN-S2-07 | Eggs decrease from 4 to 2.                                                                              | Pass    |
+| MAN-S2-08 | Estimated green onions decrease from approximately 2 to approximately 1.75, retaining estimated status. | Pass    |
+| MAN-S2-09 | Unused tofu and unknown-quantity onions remain unchanged.                                               | Pass    |
+| MAN-S2-10 | All updated inventory persists after refreshing the browser.                                            | Pass    |
+
+These observations establish the tested browser workflow, not physical-device compatibility, standardized household conversions, broad cooking validation or AI quantity inference. No new live provider test was requested or performed for this checkpoint. Korean and Simplified Chinese localization remains future work with stable IDs, persisted language choice and invariant inventory/matching; see NEXT_PHASE_REQUIREMENTS.md. Stage 3 still requires separate authorization.

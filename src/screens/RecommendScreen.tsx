@@ -1,10 +1,11 @@
 import { Pressable, Switch, Text, View } from 'react-native';
-import { recommend } from '../domain/recipes';
+import { recommendV2 } from '../domain/recipesV2';
 import { Button, Select, Icon, Screen } from '../ui/components';
 import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function RecommendScreen({ app }: { app: FridgeController }) {
   const {
+    getVerified,
     inventory,
     setShowDiet,
     preferences,
@@ -75,7 +76,19 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
           />
         </View>
       </View>
-      <Button onPress={() => setResults(recommend(inventory, preferences))}>레시피 추천받기</Button>
+      <Select
+        label="레시피 분량 기준"
+        values={['metric', 'household'] as const}
+        value={preferences.quantityMode ?? 'metric'}
+        format={(mode) => (mode === 'metric' ? 'g/ml 기준' : '가정용 단위')}
+        onChange={(quantityMode) => {
+          setPreferences({ ...preferences, quantityMode });
+          setResults(null);
+        }}
+      />
+      <Button onPress={() => setResults(recommendV2(inventory, preferences, getVerified))}>
+        레시피 추천받기
+      </Button>
       {results !== null && (
         <View style={{ gap: 12 }}>
           <View style={s.between}>
@@ -94,68 +107,72 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
               </Button>
             </View>
           ) : (
-            results.map((match, index) => (
-              <Pressable
-                key={match.recipe.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${match.recipe.name} 상세 보기`}
-                onPress={() => {
-                  setSelected(match);
-                  navigate('detail');
-                }}
-                style={[
-                  s.card,
-                  { backgroundColor: 'white', padding: 12 },
-                  index === 0 && {
-                    backgroundColor: colors.mintLight,
-                    borderColor: colors.mint,
-                    borderWidth: 2,
-                  },
-                ]}
-              >
-                <Text
+            results
+              .map((m) => app.currentMatch(m.recipe))
+              .map((match, index) => (
+                <Pressable
+                  key={match.recipe.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${match.recipe.name} 상세 보기`}
+                  onPress={() => {
+                    setSelected(match);
+                    navigate('detail');
+                  }}
                   style={[
-                    s.label,
-                    { color: index === 0 ? colors.green : colors.muted, fontSize: 13 },
+                    s.card,
+                    { backgroundColor: 'white', padding: 12 },
+                    index === 0 && {
+                      backgroundColor: colors.mintLight,
+                      borderColor: colors.mint,
+                      borderWidth: 2,
+                    },
                   ]}
                 >
-                  추천 {index + 1}위
-                </Text>
-                <View style={s.row}>
-                  <View
-                    style={{
-                      width: 64,
-                      height: 64,
-                      borderRadius: 10,
-                      backgroundColor: index === 0 ? '#e2f8ed' : colors.gray,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
+                  <Text
+                    style={[
+                      s.label,
+                      { color: index === 0 ? colors.green : colors.muted, fontSize: 13 },
+                    ]}
                   >
-                    <Icon name="placeholder" />
-                  </View>
-                  <View style={[s.stack, s.flex]}>
-                    <View style={s.between}>
-                      <Text style={[s.label, s.flex, { fontSize: 16 }]}>{match.recipe.name}</Text>
-                      <Icon name="right" />
+                    추천 {index + 1}위
+                  </Text>
+                  <View style={s.row}>
+                    <View
+                      style={{
+                        width: 64,
+                        height: 64,
+                        borderRadius: 10,
+                        backgroundColor: index === 0 ? '#e2f8ed' : colors.gray,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Icon name="placeholder" />
                     </View>
-                    <Text style={s.muted}>
-                      {match.recipe.minutes}분 · {preferences.servings}인분
-                    </Text>
-                    {match.soonNames.length > 0 && (
-                      <Text style={[s.muted, { color: '#b45309' }]}>
-                        임박 식재료 활용: {match.soonNames.join(', ')}
+                    <View style={[s.stack, s.flex]}>
+                      <View style={s.between}>
+                        <Text style={[s.label, s.flex, { fontSize: 16 }]}>{match.recipe.name}</Text>
+                        <Icon name="right" />
+                      </View>
+                      <Text style={s.muted}>
+                        {match.recipe.minutes}분 · {preferences.servings}인분
                       </Text>
-                    )}
-                    <Text style={[s.muted, { color: colors.green }]}>
-                      {match.missingCount
-                        ? `부족한 식재료 ${match.missingCount}종`
-                        : '추가 구매 없음'}
-                    </Text>
+                      {match.soonNames.length > 0 && (
+                        <Text style={[s.muted, { color: '#b45309' }]}>
+                          임박 식재료 활용: {match.soonNames.join(', ')}
+                        </Text>
+                      )}
+                      <Text style={[s.muted, { color: colors.green }]}>
+                        {match.verificationCount
+                          ? `분량 확인 필요 ${match.verificationCount}종`
+                          : match.missingCount
+                            ? `부족한 식재료 ${match.missingCount}종`
+                            : '추가 구매 없음'}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </Pressable>
-            ))
+                </Pressable>
+              ))
           )}
         </View>
       )}

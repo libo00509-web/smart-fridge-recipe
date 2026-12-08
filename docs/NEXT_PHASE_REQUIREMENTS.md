@@ -43,3 +43,9 @@ MVP-10 dependency advisories, MVP-13 intermittent icons and MVP-08 overall accep
 ## Stage 1 implementation boundary — 2026-12-07
 
 The user authorized Stage 1 only. Quantity states, twelve unit IDs, ingredient identities/recommended units, original custom names, versioned migration and compatibility adapters are implemented; see [INVENTORY_V2.md](INVENTORY_V2.md) and MVP-26. This supersedes the earlier statement that the entire addendum is documentation-only for this specific foundation scope. The existing UI still uses confirmed 개/g/ml. New unit/unknown entry, model-aware matching/deduction, AI numeric suggestions, batch confirmation, full localization and later phases remain unimplemented. MVP-19 and MVP-23 have partial foundational evidence, not full user-facing acceptance; no next-stage execution is authorized by finishing this foundation.
+
+## Stage 2 implementation boundary — 2026-12-08
+
+User authorized Stage 2 inventory entry/edit/display/persistence, all unit choices, four-state matching, household expressions for the existing fifteen recipes, servings and safe usage/disposal. These are now integrated through canonical v2; see [STAGE2.md](STAGE2.md), MVP-19/MVP-21/MVP-28. This supersedes Stage 1's UI/matching limitations. AI quantity suggestions (MVP-18), batch ingredient confirmation (MVP-20), full bilingual UI (MVP-23), recipe/menu expansion/images and deployment remain unimplemented. Do not infer permission for Stage 3.
+
+Stage 2 user acceptance — 2026-12-08: ten manual browser checks passed as reported by the user; see MAN-S2-01–10 in MANUAL_TESTING.md. This completes tested everyday-unit and matching/deduction workflows, not AI quantity inference or localization. Future Korean/Simplified Chinese coverage and persisted language preference remain required under MVP-23; stable IDs must continue protecting inventory and matching across language changes. Local checkpoint authorization does not authorize Stage 3.

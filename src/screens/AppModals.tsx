@@ -1,7 +1,14 @@
 import { PrivacyText } from '../recognition/PrivacyText';
 import { Text, View } from 'react-native';
-import { applyDeductions, draftError, fromDraft } from '../domain/inventory';
-import { Button, Field, Link, Sheet } from '../ui/components';
+import {
+  applyUsage,
+  draftError,
+  fromDraft,
+  usageDraft,
+  usageError,
+} from '../domain/inventoryWorkflow';
+import { UsageForm } from '../ui/UsageForm';
+import { Button, Link, Sheet } from '../ui/components';
 import { DietSettings } from '../ui/DietSettings';
 import { IngredientForm } from '../ui/IngredientForm';
 import { styles as s } from '../ui/theme';
@@ -17,6 +24,8 @@ export function AppModals({ app }: { app: FridgeController }) {
     setEditing,
     consumption,
     setConsumption,
+    usageAction,
+    setUsageAction,
     consumptionMode,
     setConsumptionMode,
     privacy,
@@ -28,6 +37,11 @@ export function AppModals({ app }: { app: FridgeController }) {
     setResults,
     persist,
   } = app;
+  const stored = inventory.find((i) => i.id === editing?.id);
+  const usage =
+    stored && editing?.original
+      ? { ...usageDraft(editing.original), quantity: consumption, action: usageAction }
+      : null;
   const errorNode = error ? (
     <Text accessibilityRole="alert" style={s.error}>
       {error}
@@ -82,19 +96,13 @@ export function AppModals({ app }: { app: FridgeController }) {
                   busy={busy}
                   disabled={
                     consumptionMode
-                      ? !consumption.trim() ||
-                        !Number.isFinite(Number(consumption)) ||
-                        Number(consumption) <= 0 ||
-                        Number(consumption) >
-                          (inventory.find((i) => i.id === editing.id)?.quantity ?? 0)
+                      ? !usage || !!usageError(inventory, [usage])
                       : !!draftError(editing)
                   }
                   onPress={() => {
                     try {
                       const next = consumptionMode
-                        ? applyDeductions(inventory, [
-                            { id: editing.id, quantity: Number(consumption) },
-                          ])
+                        ? applyUsage(inventory, usage ? [usage] : [])
                         : inventory.map((i) => (i.id === editing.id ? fromDraft(editing) : i));
                       void persist(next, () => {
                         setEditing(null);
@@ -120,16 +128,19 @@ export function AppModals({ app }: { app: FridgeController }) {
               <Text style={s.section}>
                 {editing.name} · {consumptionMode} 처리
               </Text>
-              <Text style={s.text}>
-                현재 재고: {inventory.find((i) => i.id === editing.id)?.quantity} {editing.unit}
-              </Text>
-              <Field
-                label={`${consumptionMode}한 수량`}
-                value={consumption}
-                onChangeText={setConsumption}
-                keyboardType="decimal-pad"
-              />
-              <Text style={s.muted}>저장을 누르면 확인한 수량만 차감돼요.</Text>
+              {stored && usage && (
+                <UsageForm
+                  mode={consumptionMode}
+                  item={stored}
+                  edit={usage}
+                  label={`${consumptionMode}한 수량`}
+                  onChange={(next) => {
+                    setConsumption(next.quantity);
+                    setUsageAction(next.action);
+                  }}
+                />
+              )}
+              <Text style={s.muted}>저장을 누르면 확인한 사용·폐기만 반영해요.</Text>
               <Link onPress={() => setConsumptionMode(null)}>식재료 정보 수정으로 돌아가기</Link>
             </>
           ) : (
@@ -143,6 +154,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                     onPress={() => {
                       setConsumptionMode('사용');
                       setConsumption('');
+                      setUsageAction(stored?.quantity.status === 'unknown' ? 'keep' : 'subtract');
                     }}
                   >
                     사용 처리
@@ -154,6 +166,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                     onPress={() => {
                       setConsumptionMode('폐기');
                       setConsumption('');
+                      setUsageAction(stored?.quantity.status === 'unknown' ? 'keep' : 'subtract');
                     }}
                   >
                     폐기 처리

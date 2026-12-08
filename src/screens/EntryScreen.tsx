@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { blankDraft, draftError, fromDraft } from '../domain/inventory';
+import { blankDraft, draftError, fromDraft } from '../domain/inventoryWorkflow';
 import { Button, Screen } from '../ui/components';
 import { IngredientForm } from '../ui/IngredientForm';
 import { colors, styles as s } from '../ui/theme';
@@ -69,8 +69,8 @@ export function EntryScreen({ app }: { app: FridgeController }) {
       )}
       {isAI && (
         <Text style={s.muted}>
-          AI는 틀릴 수 있어요. 수량·무게·유통기한·신선도는 추정하지 않았어요. 기본 단위 개도 직접
-          확인해 주세요.
+          AI는 틀릴 수 있어요. 수량·무게·유통기한·신선도는 추정하지 않았어요. 단위도 직접 확인해
+          주세요.
         </Text>
       )}
       {drafts.map((draft) => (

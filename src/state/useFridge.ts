@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
-import { blankDraft, Draft, Ingredient } from '../domain/inventory';
-import { defaultPreferences, type Match, type Preferences } from '../domain/recipes';
-import { loadInventory, resetInventory, saveInventory } from '../storage/inventoryStorage';
+import {
+  blankDraft,
+  upgradeDraft,
+  type InventoryDraft as Draft,
+  type UsageDraft,
+} from '../domain/inventoryWorkflow';
+import type { InventoryItemV2 as Ingredient } from '../domain/inventoryV2';
+import {
+  matchRecipeV2,
+  type MatchV2 as Match,
+  type RuntimePreferences as Preferences,
+} from '../domain/recipesV2';
+import { defaultPreferences } from '../domain/recipes';
+import {
+  loadInventoryV2 as loadInventory,
+  resetInventory,
+  saveInventoryV2 as saveInventory,
+} from '../storage/inventoryStorage';
 import * as ImagePicker from 'expo-image-picker';
 import { proposalDrafts, requestRecognition } from '../recognition/client';
 import { preparePhoto } from '../recognition/photos';
 export type Page = 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
-type Consumption = { id: string; quantity: string };
+type Consumption = UsageDraft;
 export function useFridge() {
   const [page, setPage] = useState<Page>('upload');
   const [inventory, setInventory] = useState<Ingredient[]>([]);
@@ -19,6 +34,7 @@ export function useFridge() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [consumption, setConsumption] = useState('');
+  const [usageAction, setUsageAction] = useState<UsageDraft['action']>('subtract');
   const [consumptionMode, setConsumptionMode] = useState<'사용' | '폐기' | null>(null);
   const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const previousPhotos = useRef<ImagePicker.ImagePickerAsset[]>([]);
@@ -70,7 +86,7 @@ export function useFridge() {
         throw new Error(
           '사진에서 식재료를 찾지 못했어요. 다른 사진을 선택하거나 직접 입력해 주세요.',
         );
-      setDrafts(proposalDrafts(proposals));
+      setDrafts(proposalDrafts(proposals).map(upgradeDraft));
       navigate('entry');
     } catch (e) {
       if (recognitionRequest.current === controller) {
@@ -99,6 +115,36 @@ export function useFridge() {
   const [selected, setSelected] = useState<Match | null>(null);
   const [deductions, setDeductions] = useState<Consumption[]>([]);
   const saveLock = useRef(false);
+  const [verifiedKeys, setVerifiedKeys] = useState<string[]>([]);
+  function verificationContext(recipeId: string) {
+    return JSON.stringify([
+      recipeId,
+      preferences.servings,
+      preferences.quantityMode ?? 'metric',
+      inventory,
+    ]);
+  }
+  function getVerified(recipeId: string): ReadonlySet<string> {
+    const prefix = verificationContext(recipeId) + '|';
+    return new Set(
+      verifiedKeys.filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length)),
+    );
+  }
+  function verifyIngredient(recipeId: string, ingredientId: string, checked: boolean) {
+    const key = verificationContext(recipeId) + '|' + ingredientId;
+    setVerifiedKeys((previous) =>
+      checked ? [...new Set([...previous, key])] : previous.filter((k) => k !== key),
+    );
+  }
+  function currentMatch(recipe: Match['recipe']) {
+    return matchRecipeV2(
+      recipe,
+      inventory,
+      preferences.servings,
+      preferences.quantityMode ?? 'metric',
+      getVerified(recipe.id),
+    );
+  }
 
   async function restore() {
     setLoadError(false);
@@ -161,11 +207,17 @@ export function useFridge() {
     setError('');
     try {
       if (reset) await resetInventory();
-      else await saveInventory(next);
+      else await saveInventory(next, inventory);
       setInventory(next);
+      setVerifiedKeys([]);
+      setResults(null);
       after?.();
-    } catch {
-      setError('재고를 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.');
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message.startsWith('재고가 변경')
+          ? e.message
+          : '재고를 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.',
+      );
     } finally {
       saveLock.current = false;
       setBusy(false);
@@ -227,6 +279,11 @@ export function useFridge() {
     setDrafts,
     editing,
     setEditing,
+    usageAction,
+    setUsageAction,
+    getVerified,
+    verifyIngredient,
+    currentMatch,
     consumption,
     setConsumption,
     consumptionMode,

@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { upgradeDraft } from '../domain/inventoryWorkflow';
 import { demoInventory } from '../domain/inventory';
 import { Button, Link, Screen } from '../ui/components';
 import { styles as s } from '../ui/theme';
@@ -50,13 +51,15 @@ export function UploadScreen({ app }: { app: FridgeController }) {
           onPress={() => {
             const sample = demoInventory();
             setDrafts(
-              sample.map((item) => ({
-                ...item,
-                quantity: String(item.quantity),
-                expiresOn: item.expiresOn ?? '',
-                needsReview: true,
-                origin: 'sample',
-              })),
+              sample.map((item) =>
+                upgradeDraft({
+                  ...item,
+                  quantity: String(item.quantity),
+                  expiresOn: item.expiresOn ?? '',
+                  needsReview: true,
+                  origin: 'sample',
+                }),
+              ),
             );
             navigate('entry');
           }}

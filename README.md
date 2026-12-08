@@ -70,7 +70,7 @@ The user has confirmed ten manual browser scenarios passed, including inventory,
 4. Open a recipe, follow the steps, and press **조리 완료**.
 5. Review quantities and press **재고 업데이트**. Refreshing retains the updated inventory.
 
-Stage 1 adds an internal inventory v2 foundation and automatically preserves the original v1 snapshot when migrating. Current screens, manual entry and units remain unchanged. Unknown/estimated quantities and household units are not exposed in the UI yet. See [data/migration boundaries](docs/INVENTORY_V2.md) before importing v2 data or rolling back to an older app; the old checkpoint cannot read newer v2 edits.
+Stage 2 now uses inventory v2 directly: all twelve household/metric units, approximate/unknown quantities, conservative matching, independent household serving expressions and state-preserving usage/disposal. The original v1 snapshot is retained. Current recipe count remains fifteen; AI still suggests names only and keeps individual review. See [Stage 2 behavior and manual checks](docs/STAGE2.md) and [migration/rollback boundaries](docs/INVENTORY_V2.md). Household expressions are not gram conversions; changing recipe mode does not change inventory quantities.
 
 Manual entry is available from **식재료 직접 입력**. Dates use `YYYY-MM-DD` and are optional. Clearing app/browser data removes inventory; each device/browser has its own inventory.
 
