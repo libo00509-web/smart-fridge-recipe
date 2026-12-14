@@ -15,10 +15,12 @@ export function IngredientForm({
   draft,
   onChange,
   onRemove,
+  risk = false,
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
   onRemove?: () => void;
+  risk?: boolean;
 }) {
   const error = draftError(draft);
   return (
@@ -28,6 +30,23 @@ export function IngredientForm({
           {draft.uncertain
             ? '인식 불확실 · 식재료 이름을 꼭 확인해 주세요.'
             : 'AI 인식 · 직접 확인 필요'}
+        </Text>
+      )}
+      {risk && (
+        <Text style={s.error}>
+          이름·겹침·중복 가능성을 확인해 주세요. 같은 물건이면 삭제하고, 확인 완료는 별도 재고임을
+          확인하는 뜻이에요.
+        </Text>
+      )}
+      {draft.ai && (
+        <Text style={s.muted}>
+          AI 원래 제안: {draft.ai.recognizedName ?? draft.name}{' '}
+          {draft.ai.kind === 'unknown'
+            ? '수량 모름'
+            : `${draft.ai.kind === 'visible_count' ? '보이는 개수' : '대략적인 개수'} ${draft.ai.value} ${unitLabel(draft.ai.unitId)}`}{' '}
+          · 사진 {draft.ai.photoIndices.map((i) => i + 1).join(', ')}
+          {draft.ai.overlapping ? ' · 겹침' : ''}
+          {draft.ai.possibleDuplicate ? ' · 중복 가능' : ''}
         </Text>
       )}
       {draft.needsReview && (
@@ -145,8 +164,11 @@ export function IngredientForm({
         <Text style={s.muted}>포장에 적힌 날짜를 직접 확인해 입력해 주세요.</Text>
       </View>
       {error && <Text style={s.error}>{error}</Text>}
-      {draft.needsReview && (
-        <Button outline onPress={() => onChange({ ...draft, needsReview: false })}>
+      {(draft.needsReview || (risk && !draft.riskReviewed)) && (
+        <Button
+          outline
+          onPress={() => onChange({ ...draft, needsReview: false, riskReviewed: true })}
+        >
           확인 완료
         </Button>
       )}

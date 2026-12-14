@@ -1,5 +1,12 @@
-import { blankDraft, normalizeName, type Draft } from '../domain/inventory';
-export type Proposal = { name: string; uncertain: boolean };
+import { normalizeName } from '../domain/inventory';
+import {
+  blankDraft,
+  preferredUnits,
+  unitLabel,
+  type InventoryDraft,
+} from '../domain/inventoryWorkflow';
+import { safeProposals, type Proposal } from '../domain/aiSuggestions';
+export type { Proposal };
 export const recognitionMessages: Record<string, string> = {
   QUOTA: 'Google 무료 사용 한도에 도달했어요. 나중에 다시 시도하거나 직접 입력해 주세요.',
   LOCAL_LIMIT: '요청이 많아요. 잠시 후 다시 시도해 주세요. 하루 제한이면 다음 날 이용해 주세요.',
@@ -11,29 +18,45 @@ export const recognitionMessages: Record<string, string> = {
   UNAVAILABLE:
     'AI 서비스에 연결하지 못했어요. 로컬 서버와 인터넷 연결을 확인하거나 직접 입력해 주세요.',
 };
-export function validateProposals(value: unknown): Proposal[] {
-  if (!Array.isArray(value) || value.length > 30)
+export function validateProposals(value: unknown, imageCount?: number): Proposal[] {
+  try {
+    return safeProposals(value, imageCount);
+  } catch {
     throw new Error(recognitionMessages.INVALID_RESULT);
-  return value.map((item) => {
-    if (
-      !item ||
-      typeof item.name !== 'string' ||
-      !/^[가-힣][가-힣\s·()-]{0,39}$/.test(item.name) ||
-      typeof item.uncertain !== 'boolean' ||
-      Object.keys(item).some((k) => !['name', 'uncertain'].includes(k))
-    )
-      throw new Error(recognitionMessages.INVALID_RESULT);
-    return { name: item.name, uncertain: item.uncertain };
-  });
+  }
 }
-export function proposalDrafts(proposals: Proposal[]): Draft[] {
-  return proposals.map((p) => ({
-    ...blankDraft(),
-    name: normalizeName(p.name),
-    origin: 'ai',
-    uncertain: p.uncertain,
-    needsReview: true,
-  }));
+export function proposalDrafts(proposals: Proposal[]): InventoryDraft[] {
+  return validateProposals(proposals).map((p) => {
+    const evidence = p.evidence ?? {
+      kind: 'unknown' as const,
+      value: null,
+      unitId: null,
+      uncertain: p.uncertain,
+      overlapping: false,
+      possibleDuplicate: false,
+      photoIndices: [0],
+    };
+    const quantityStatus = p.evidence
+      ? evidence.kind === 'unknown'
+        ? 'unknown'
+        : 'estimated'
+      : 'confirmed';
+    const quantity = evidence.value === null ? '' : String(evidence.value);
+    const unit = unitLabel(evidence.unitId ?? preferredUnits(p.name)[0] ?? 'count');
+    return {
+      ...blankDraft(),
+      name: normalizeName(p.name),
+      origin: 'ai',
+      uncertain: p.uncertain,
+      needsReview: true,
+      quantityStatus,
+      quantity,
+      unit,
+      unitTouched: true,
+      ai: { ...evidence, recognizedName: p.name },
+      aiInitial: { name: normalizeName(p.name), quantityStatus, quantity, unit },
+    };
+  });
 }
 export async function requestRecognition(
   images: { data: string; mimeType: string }[],
@@ -54,7 +77,7 @@ export async function requestRecognition(
     const data = await response.json();
     if (!response.ok)
       throw new Error(recognitionMessages[data.code] ?? recognitionMessages.UNAVAILABLE);
-    return validateProposals(data.proposals);
+    return validateProposals(data.proposals, images.length || 1);
   } catch (error) {
     if (error instanceof Error && Object.values(recognitionMessages).includes(error.message))
       throw error;

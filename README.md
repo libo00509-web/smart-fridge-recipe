@@ -26,7 +26,7 @@ React Native, Expo, and TypeScript, with browser support for the class demonstra
 
 Working paths include manual entry, review of explicitly labeled sample data, inventory editing/use/disposal, 15 curated Korean recipes, dietary settings, recipe details, and confirmed post-cooking deductions.
 
-Real Google Gemini ingredient recognition is integrated for the Mac browser through a loopback-only backend. Each submission requires explicit consent; results contain Korean names and uncertainty flags, with quantities and dates left blank for manual review. Manual input and labeled samples remain available. Physical phones and native recognition are not verified or enabled for this local-only stage. See [recognition setup and boundaries](docs/RECOGNITION.md).
+Real Google Gemini ingredient recognition is integrated for the Mac browser through a loopback-only backend. Each submission requires explicit consent; results contain Korean names and reviewed count suggestions for allowlisted visible ingredients. Counts default to estimated; uncertain/overlapping/multi-photo amounts remain unknown, with dates blank. Explicit batch or individual review precedes a separate save. Manual input and labeled samples remain available. Physical phones and native recognition are not verified or enabled for this local-only stage. See [recognition setup and boundaries](docs/RECOGNITION.md).
 
 ## Setup and validation
 
@@ -70,7 +70,7 @@ The user has confirmed ten manual browser scenarios passed, including inventory,
 4. Open a recipe, follow the steps, and press **조리 완료**.
 5. Review quantities and press **재고 업데이트**. Refreshing retains the updated inventory.
 
-Stage 2 now uses inventory v2 directly: all twelve household/metric units, approximate/unknown quantities, conservative matching, independent household serving expressions and state-preserving usage/disposal. The original v1 snapshot is retained. Current recipe count remains fifteen; AI still suggests names only and keeps individual review. See [Stage 2 behavior and manual checks](docs/STAGE2.md) and [migration/rollback boundaries](docs/INVENTORY_V2.md). Household expressions are not gram conversions; changing recipe mode does not change inventory quantities.
+Stage 2 now uses inventory v2 directly: all twelve household/metric units, approximate/unknown quantities, conservative matching, independent household serving expressions and state-preserving usage/disposal. The original v1 snapshot is retained. Current recipe count remains fifteen; Stage 3 adds editable AI count/unit suggestions, uncertainty/provenance and batch review while preserving individual confirmation. The user accepted core/safety behavior as passed and real counting as partially passed for this MVP; the conservative potato missed-prefill remains a tracked limitation. See [Stage 3 evidence and limits](docs/STAGE3.md). See [Stage 2 behavior and manual checks](docs/STAGE2.md) and [migration/rollback boundaries](docs/INVENTORY_V2.md). Household expressions are not gram conversions; changing recipe mode does not change inventory quantities.
 
 Manual entry is available from **식재료 직접 입력**. Dates use `YYYY-MM-DD` and are optional. Clearing app/browser data removes inventory; each device/browser has its own inventory.
 

@@ -104,9 +104,9 @@ test('allergies and available-only conditions produce a clear empty result', asy
   await expect(page.getByText('조건에 맞는 레시피가 없어요.', { exact: true })).toBeVisible();
 });
 
-async function selectPhoto(page: import('@playwright/test').Page) {
+async function selectPhoto(page: import('@playwright/test').Page, label = '앨범에서 선택') {
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: '앨범에서 선택', exact: true }).click();
+  await page.getByRole('button', { name: label, exact: true }).click();
   await (
     await chooser
   ).setFiles({
@@ -564,4 +564,182 @@ test('partially used known stock can explicitly become unknown instead of keepin
   await page.reload();
   await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
   await expect(page.getByText('수량 모름 (개)', { exact: true })).toBeVisible();
+});
+
+const aiCount = (name: string, value = 4, flags = {}) => ({
+  name,
+  uncertain: false,
+  evidence: {
+    kind: 'visible_count',
+    value,
+    unitId: 'count',
+    uncertain: false,
+    overlapping: false,
+    possibleDuplicate: false,
+    photoIndices: [0],
+    ...flags,
+  },
+});
+async function mockRecognition(page: import('@playwright/test').Page, proposals: unknown[]) {
+  await page.route('**/api/recognize', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ proposals }),
+    }),
+  );
+}
+async function recognizeMockPhoto(page: import('@playwright/test').Page) {
+  await selectPhoto(page);
+  await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+  await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+}
+async function readStock(page: import('@playwright/test').Page) {
+  return page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('smart-fridge.inventory.v2') ?? '{"inventory":[]}').inventory,
+  );
+}
+
+test('AI counts batch review, edits, serving match and cooking retain approximate provenance', async ({
+  page,
+}) => {
+  await mockRecognition(page, [aiCount('토마토', 2), aiCount('달걀', 4)]);
+  await page.goto('/');
+  await recognizeMockPhoto(page);
+  await expect(page.getByRole('textbox', { name: '수량', exact: true }).nth(0)).toHaveValue('2');
+  await expect(page.getByRole('textbox', { name: '수량', exact: true }).nth(1)).toHaveValue('4');
+  await expect(page.getByRole('button', { name: '재고에 추가', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  expect(await readStock(page)).toEqual([]);
+  await page.getByRole('textbox', { name: '수량', exact: true }).first().fill('3');
+  await expect(page.getByRole('button', { name: '재고에 추가', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  await page.screenshot({ path: 'test-results/stage3-batch-review.png' });
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  let stock = await readStock(page);
+  expect(stock[0].quantity).toMatchObject({
+    value: 3,
+    status: 'estimated',
+    source: 'manual',
+    ai: { value: 2, kind: 'visible_count' },
+  });
+  expect(stock[1].quantity).toMatchObject({ value: 4, status: 'estimated', source: 'ai' });
+  await page.reload();
+  await page.getByRole('button', { name: '내 냉장고 보기', exact: true }).click();
+  expect(await readStock(page)).toEqual(stock);
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await choose(page, '레시피 분량 기준', '가정용 단위');
+  await choose(page, '인원수', '2인분');
+  // Stage 2 ranking gives unverified estimates no coverage credit; filter other dishes explicitly.
+  await page.getByRole('button', { name: '알레르기 및 식단 설정', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: '피하고 싶은 식재료', exact: true })
+    .fill('오이, 대파, 우유, 양파, 버섯, 양배추, 마늘');
+  await page.getByRole('button', { name: '저장', exact: true }).click();
+  await page.getByRole('button', { name: '레시피 추천받기', exact: true }).click();
+  await page.getByRole('button', { name: '토마토 달걀볶음 상세 보기', exact: true }).click();
+  await expect(page.getByRole('button', { name: '조리 완료', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: '토마토 분량 충분 확인', exact: true }).click();
+  await page.getByRole('switch', { name: '달걀 분량 충분 확인', exact: true }).click();
+  await page.getByRole('button', { name: '조리 완료', exact: true }).click();
+  await page.getByRole('textbox', { name: '토마토 실제 사용량 (개)', exact: true }).fill('1');
+  await page.getByRole('textbox', { name: '달걀 실제 사용량 (개)', exact: true }).fill('2');
+  await page.getByRole('button', { name: '재고 업데이트', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  stock = await readStock(page);
+  expect(
+    stock.map((i: { quantity: { value: number; status: string } }) => [
+      i.quantity.value,
+      i.quantity.status,
+    ]),
+  ).toEqual([
+    [2, 'estimated'],
+    [2, 'estimated'],
+  ]);
+  expect(stock[0].quantity.ai.value).toBe(2);
+  expect(stock[1].quantity.ai.value).toBe(4);
+  await page.reload();
+  expect(await readStock(page)).toEqual(stock);
+});
+
+test('overlap and duplicate aliases collapse to unknown and require explicit batch risk acknowledgment', async ({
+  page,
+}) => {
+  await mockRecognition(page, [
+    aiCount('계란', 4),
+    aiCount('달걀', 3, { overlapping: true }),
+    aiCount('두부', 1, { kind: 'unknown', value: null, unitId: null }),
+  ]);
+  await page.goto('/');
+  await recognizeMockPhoto(page);
+  await expect(page.getByRole('textbox', { name: '식재료 이름', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('textbox', { name: '수량', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '전체 확인 완료', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: '주의 항목 일괄 확인', exact: true }).click();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  await expect(page.getByRole('button', { name: '재고에 추가', exact: true })).toBeEnabled();
+  // Even date-only edits invalidate prior review; no stale acknowledgment may save new fields.
+  await page.getByRole('textbox', { name: '유통기한', exact: true }).first().fill('2027-01-01');
+  await expect(page.getByRole('button', { name: '재고에 추가', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '전체 확인 완료', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: '주의 항목 일괄 확인', exact: true }).click();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  const stock = await readStock(page);
+  expect(stock).toHaveLength(2);
+  expect(stock[0].quantity).toMatchObject({
+    status: 'unknown',
+    value: null,
+    ai: { possibleDuplicate: true, overlapping: true },
+  });
+  await page.reload();
+  expect(await readStock(page)).toEqual(stock);
+});
+
+test('multiple-photo inputs never sum counts even if the model misses repeat-view warnings', async ({
+  page,
+}) => {
+  await mockRecognition(page, [aiCount('토마토', 5)]);
+  await page.goto('/');
+  await selectPhoto(page);
+  await selectPhoto(page, '사진 추가');
+  await page.getByRole('button', { name: 'AI 식재료 인식 시작', exact: true }).click();
+  await page.getByRole('button', { name: '동의하고 Google로 전송', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '수량', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '전체 확인 완료', exact: true })).toBeDisabled();
+  await page.getByRole('switch', { name: '주의 항목 일괄 확인', exact: true }).click();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  expect((await readStock(page))[0].quantity).toMatchObject({
+    status: 'unknown',
+    value: null,
+    ai: { possibleDuplicate: true },
+  });
+});
+
+test('existing stock is never merged or duplicated silently and canceling review writes nothing', async ({
+  page,
+}) => {
+  await mockRecognition(page, [aiCount('달걀', 2)]);
+  await page.goto('/');
+  await addManual(page, '달걀', '4', '개');
+  const before = await readStock(page);
+  await page.getByRole('button', { name: '식재료 추가', exact: true }).click();
+  await recognizeMockPhoto(page);
+  await expect(page.getByRole('button', { name: '전체 확인 완료', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '뒤로 가기', exact: true }).click();
+  expect(await readStock(page)).toEqual(before);
+  await recognizeMockPhoto(page);
+  await page.getByRole('switch', { name: '주의 항목 일괄 확인', exact: true }).click();
+  await page.getByRole('button', { name: '전체 확인 완료', exact: true }).click();
+  await page.getByRole('button', { name: '재고에 추가', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '냉장고 식재료' })).toBeVisible();
+  const after = await readStock(page);
+  expect(after).toHaveLength(2);
+  expect(after[0]).toEqual(before[0]);
+  expect(after[1].quantity).toMatchObject({ value: 2, status: 'estimated', source: 'ai' });
 });

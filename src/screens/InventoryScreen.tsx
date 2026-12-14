@@ -89,6 +89,15 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
                 }}
               />
             </View>
+            {item.quantity.ai && (
+              <Text style={s.muted}>
+                AI 제안 이력 ·{' '}
+                {item.quantity.source === 'ai' ? 'AI 제안 검토 후 저장' : '직접 수정/사용 반영'}
+                {item.quantity.ai.uncertain ? ' · 인식 불확실' : ''}
+                {item.quantity.ai.overlapping ? ' · 겹침' : ''}
+                {item.quantity.ai.possibleDuplicate ? ' · 중복 가능' : ''}
+              </Text>
+            )}
             <View style={s.row}>
               <Text style={s.text}>{quantityLabel(item.quantity)}</Text>
               <Text

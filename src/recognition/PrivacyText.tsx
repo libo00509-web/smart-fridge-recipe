@@ -6,7 +6,8 @@ export function PrivacyText() {
     <>
       <Text style={s.text}>
         동의하면 선택한 사진을 이 Mac의 로컬 서버를 거쳐 Google Gemini로 전송해 식재료 이름을
-        인식해요. 얼굴·주소·신분증 등 개인정보가 없는 식재료 사진만 선택해 주세요.
+        인식하고 보이는 개수와 단위를 제안해요. 얼굴·주소·신분증 등 개인정보가 없는 식재료 사진만
+        선택해 주세요.
       </Text>
       <Text style={s.text}>
         Google 무료 서비스는 사진·입력·결과를 제품 개선에 사용할 수 있고 사람이 검토할 수 있어요.
@@ -19,8 +20,9 @@ export function PrivacyText() {
         원본이나 운영체제 임시 파일은 남을 수 있어요.
       </Text>
       <Text style={s.text}>
-        AI는 수량·무게·유통기한·신선도를 추정하지 않아요. 결과를 직접 수정하고 확인한 뒤 저장해
-        주세요. 동의하지 않아도 직접 입력과 샘플 체험을 사용할 수 있어요.
+        AI 개수는 틀릴 수 있어요. 겹침·중복 가능성을 확인해 주세요. 정확한
+        무게·부피·유통기한·신선도는 추정하지 않아요. 결과를 직접 수정하고 확인한 뒤 저장해 주세요.
+        동의하지 않아도 직접 입력과 샘플 체험을 사용할 수 있어요.
       </Text>
       <Link onPress={() => void Linking.openURL('https://ai.google.dev/gemini-api/terms')}>
         Google 데이터 이용 약관

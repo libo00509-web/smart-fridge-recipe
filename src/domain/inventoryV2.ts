@@ -99,7 +99,13 @@ export function toLegacyInventory(inventory: InventoryItemV2[]): Ingredient[] {
           : q.unitId === 'milliliter'
             ? 'ml'
             : null;
-    if (q.status !== 'confirmed' || q.basisId !== null || !unit)
+    if (
+      q.status !== 'confirmed' ||
+      q.basisId !== null ||
+      q.ai !== undefined ||
+      q.source === 'ai' ||
+      !unit
+    )
       throw new Error('현재 화면에서 처리할 수 없는 재고가 있어요. 기존 데이터는 보존했어요.');
     return {
       id: item.id,

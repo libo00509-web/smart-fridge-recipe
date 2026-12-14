@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 import {
   blankDraft,
-  upgradeDraft,
   type InventoryDraft as Draft,
   type UsageDraft,
 } from '../domain/inventoryWorkflow';
@@ -86,7 +85,7 @@ export function useFridge() {
         throw new Error(
           '사진에서 식재료를 찾지 못했어요. 다른 사진을 선택하거나 직접 입력해 주세요.',
         );
-      setDrafts(proposalDrafts(proposals).map(upgradeDraft));
+      setDrafts(proposalDrafts(proposals));
       navigate('entry');
     } catch (e) {
       if (recognitionRequest.current === controller) {

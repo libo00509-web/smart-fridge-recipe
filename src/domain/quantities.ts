@@ -1,5 +1,6 @@
+import { validateEvidence, type AiEvidence } from './aiSuggestions';
 import { isUnitId, unitsCompatible, type UnitId, type UnitReference } from './units';
-export type QuantitySource = 'manual' | 'legacy';
+export type QuantitySource = 'manual' | 'legacy' | 'ai';
 export type Quantity =
   | {
       status: 'confirmed' | 'estimated';
@@ -7,6 +8,7 @@ export type Quantity =
       unitId: UnitId;
       basisId: string | null;
       source: QuantitySource;
+      ai?: AiEvidence;
     }
   | {
       status: 'unknown';
@@ -14,6 +16,7 @@ export type Quantity =
       unitId: UnitId | null;
       basisId: string | null;
       source: QuantitySource;
+      ai?: AiEvidence;
     };
 /** Review/consent is separate: accepting an estimate never changes its precision. */
 export function validateQuantity(value: unknown): Quantity {
@@ -21,8 +24,10 @@ export function validateQuantity(value: unknown): Quantity {
     throw new Error('수량 정보를 확인해 주세요.');
   const q = value as Record<string, unknown>;
   if (
-    Object.keys(q).some((k) => !['status', 'value', 'unitId', 'basisId', 'source'].includes(k)) ||
-    !['manual', 'legacy'].includes(q.source as string) ||
+    Object.keys(q).some(
+      (k) => !['status', 'value', 'unitId', 'basisId', 'source', 'ai'].includes(k),
+    ) ||
+    !['manual', 'legacy', 'ai'].includes(q.source as string) ||
     !(q.basisId === null || (typeof q.basisId === 'string' && !!q.basisId.trim()))
   )
     throw new Error('수량 정보를 확인해 주세요.');
@@ -41,7 +46,10 @@ export function validateQuantity(value: unknown): Quantity {
     q.value <= 0
   )
     throw new Error('수량은 0보다 큰 유한한 숫자여야 해요.');
+  const ai = q.ai === undefined ? undefined : validateEvidence(q.ai);
+  if (q.source === 'ai' && !ai) throw new Error('AI 수량 출처를 확인해 주세요.');
   return {
+    ...(ai ? { ai } : {}),
     status: q.status,
     value: q.value,
     unitId: q.unitId,

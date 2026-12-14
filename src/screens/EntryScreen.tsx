@@ -1,5 +1,12 @@
-import { Text, View } from 'react-native';
-import { blankDraft, draftError, fromDraft } from '../domain/inventoryWorkflow';
+import { useState } from 'react';
+import { Switch, Text, View } from 'react-native';
+import {
+  blankDraft,
+  draftError,
+  fromDraft,
+  confirmDrafts,
+  reviewRisk,
+} from '../domain/inventoryWorkflow';
 import { Button, Screen } from '../ui/components';
 import { IngredientForm } from '../ui/IngredientForm';
 import { colors, styles as s } from '../ui/theme';
@@ -17,6 +24,13 @@ export function EntryScreen({ app }: { app: FridgeController }) {
     back,
     persist,
   } = app;
+  const [acknowledgedSnapshot, setAcknowledgedSnapshot] = useState('');
+  const snapshot = JSON.stringify(drafts);
+  const acknowledgeRisks = acknowledgedSnapshot === snapshot;
+  const hasRisk = drafts.some((d) => reviewRisk(d, drafts, inventory));
+  const ready =
+    drafts.length > 0 &&
+    drafts.every((d) => !draftError(d) && (!reviewRisk(d, drafts, inventory) || d.riskReviewed));
   const errorNode = error ? (
     <Text accessibilityRole="alert" style={s.error}>
       {error}
@@ -32,7 +46,7 @@ export function EntryScreen({ app }: { app: FridgeController }) {
         isSample
           ? '샘플 데이터예요. 이름과 수량을 확인해 주세요.'
           : isAI
-            ? '실제 AI 인식 결과예요. 이름을 확인하고 수량과 단위를 직접 입력해 주세요.'
+            ? '실제 AI 인식 결과예요. 제안을 검토하고 수정한 뒤 한 번에 확인할 수 있어요.'
             : '등록할 식재료의 정보를 입력해 주세요.'
       }
       onBack={back}
@@ -41,9 +55,10 @@ export function EntryScreen({ app }: { app: FridgeController }) {
           {errorNode}
           <Button
             busy={busy}
-            disabled={!drafts.length || drafts.some((d) => !!draftError(d))}
+            disabled={!ready}
             onPress={() => {
               try {
+                if (!ready) throw new Error('식재료와 중복 가능성을 먼저 확인해 주세요.');
                 const added = drafts.map(fromDraft);
                 void persist([...inventory, ...added], () => {
                   setDrafts([]);
@@ -69,15 +84,82 @@ export function EntryScreen({ app }: { app: FridgeController }) {
       )}
       {isAI && (
         <Text style={s.muted}>
-          AI는 틀릴 수 있어요. 수량·무게·유통기한·신선도는 추정하지 않았어요. 단위도 직접 확인해
+          AI 개수는 확인 전 제안이며 기본적으로 약으로 저장돼요. 가려지거나 여러 사진에 반복된
+          재료는 양을 모름으로 표시해요. 무게·부피·유통기한·신선도는 추정하지 않아요. 직접 수정해
           주세요.
         </Text>
+      )}
+      {(isAI || isSample) && (
+        <View style={s.notice}>
+          <Text style={s.text}>
+            전체 확인은 표시된 이름·양·단위를 검토했다는 뜻이에요. 약/모름 상태는 유지되며 아직
+            재고에 저장하지 않아요.
+          </Text>
+          {hasRisk && (
+            <>
+              <Text style={s.error}>
+                불확실하거나 겹침·중복 가능성이 있어요. 같은 식재료는 합산하지 않아요. 기존 재고와
+                같은 물건이면 삭제하고, 별도 재고이면 직접 확인해 주세요.
+              </Text>
+              <View style={s.between}>
+                <Text style={[s.label, s.flex]}>주의 항목과 중복 가능성을 직접 확인했어요</Text>
+                <Switch
+                  accessibilityLabel="주의 항목 일괄 확인"
+                  value={acknowledgeRisks}
+                  onValueChange={(v) => setAcknowledgedSnapshot(v ? snapshot : '')}
+                />
+              </View>
+            </>
+          )}
+          <Button
+            outline
+            disabled={
+              !drafts.length ||
+              drafts.some((d) => !!draftError({ ...d, needsReview: false })) ||
+              (hasRisk && !acknowledgeRisks)
+            }
+            onPress={() => {
+              try {
+                setDrafts(confirmDrafts(drafts, inventory, acknowledgeRisks));
+                setError('');
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            전체 확인 완료
+          </Button>
+        </View>
       )}
       {drafts.map((draft) => (
         <IngredientForm
           key={draft.id}
           draft={draft}
-          onChange={(next) => setDrafts(drafts.map((d) => (d.id === draft.id ? next : d)))}
+          risk={reviewRisk(draft, drafts, inventory)}
+          onChange={(next) => {
+            const unchanged = ['name', 'quantity', 'unit', 'quantityStatus', 'expiresOn'].every(
+              (key) => next[key as keyof typeof next] === draft[key as keyof typeof draft],
+            );
+            const confirming =
+              unchanged && next.riskReviewed === true && next.needsReview === false;
+            setDrafts(
+              drafts.map((d) =>
+                d.id === draft.id
+                  ? {
+                      ...next,
+                      needsReview: confirming
+                        ? false
+                        : next.origin === 'ai'
+                          ? true
+                          : next.needsReview,
+                      riskReviewed: confirming ? true : false,
+                    }
+                  : confirming
+                    ? d
+                    : { ...d, riskReviewed: false },
+              ),
+            );
+          }}
           onRemove={() => setDrafts(drafts.filter((d) => d.id !== draft.id))}
         />
       ))}

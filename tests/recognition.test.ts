@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { createRecognitionServer } from '../server/app';
 import { MAX_BODY, parseProposals, prepareImages, recognize } from '../server/recognition';
 import { proposalDrafts, requestRecognition, validateProposals } from '../src/recognition/client';
-import { draftError, fromDraft } from '../src/domain/inventory';
+import { draftError, fromDraft } from '../src/domain/inventoryWorkflow';
 
 const response = (value: unknown, finishReason = 'STOP') =>
   new Response(
@@ -85,12 +85,12 @@ describe('recognition trust boundary', () => {
     expect(draftError({ ...drafts[0]!, quantity: '4' })).toContain('확인');
     expect(fromDraft({ ...drafts[0]!, quantity: '4', needsReview: false })).toMatchObject({
       name: '달걀',
-      quantity: 4,
+      quantity: { value: 4, status: 'confirmed', source: 'manual' },
       expiresOn: null,
     });
     expect(() => validateProposals([{ name: '달걀', uncertain: false, quantity: 4 }])).toThrow();
   });
-  it('fixes the free model, uses a header secret, and never asks for quantities', async () => {
+  it('fixes the free model and header secret while requesting only supported visible counts', async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(response(valid));
     const result = await recognize(
       [Buffer.from('synthetic')],

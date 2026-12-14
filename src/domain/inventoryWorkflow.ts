@@ -1,3 +1,4 @@
+import type { AiEvidence } from './aiSuggestions';
 import { blankDraft as legacyBlank, normalizeName, validDate, type Draft } from './inventory';
 import { ingredientIdForName, recommendedUnitIds } from './ingredients';
 import { validateInventoryV2, type InventoryItemV2 } from './inventoryV2';
@@ -9,6 +10,9 @@ export type InventoryDraft = Omit<Draft, 'unit'> & {
   quantityStatus: QuantityStatus;
   unitTouched?: boolean;
   original?: InventoryItemV2;
+  ai?: AiEvidence;
+  aiInitial?: { name: string; quantityStatus: QuantityStatus; quantity: string; unit: string };
+  riskReviewed?: boolean;
 };
 export const statusLabels = {
   confirmed: '직접 입력',
@@ -43,6 +47,7 @@ export function itemDraft(item: InventoryItemV2): InventoryDraft {
     quantityStatus: item.quantity.status,
     expiresOn: item.expiresOn ?? '',
     original: item,
+    ai: item.quantity.ai,
     unitTouched: item.quantity.unitId !== null,
   };
 }
@@ -74,6 +79,13 @@ export function fromDraft(d: InventoryDraft): InventoryItemV2 {
     old.quantity.status === d.quantityStatus &&
     old.quantity.value === value &&
     old.quantity.unitId === unitId;
+  const ai = d.ai ?? old?.quantity.ai;
+  const unchangedAi =
+    d.aiInitial &&
+    d.aiInitial.name === d.name &&
+    d.aiInitial.quantity === d.quantity &&
+    d.aiInitial.unit === d.unit &&
+    d.aiInitial.quantityStatus === d.quantityStatus;
   const quantity = sameQuantity
     ? old.quantity
     : ({
@@ -81,7 +93,8 @@ export function fromDraft(d: InventoryDraft): InventoryItemV2 {
         value,
         unitId,
         basisId: sameName && old.quantity.unitId === unitId ? old.quantity.basisId : null,
-        source: 'manual',
+        source: unchangedAi ? 'ai' : 'manual',
+        ...(ai ? { ai } : {}),
       } as Quantity);
   return validateInventoryV2([
     {
@@ -158,6 +171,7 @@ export function applyUsage(inventory: InventoryItemV2[], usage: UsageDraft[]): I
             unitId: item.quantity.unitId,
             basisId: item.quantity.basisId,
             source: 'manual',
+            ...(item.quantity.ai ? { ai: item.quantity.ai } : {}),
           } as Quantity,
         },
       ];
@@ -181,4 +195,39 @@ export function usageError(inventory: InventoryItemV2[], usage: UsageDraft[]): s
   } catch (e) {
     return (e as Error).message;
   }
+}
+
+export function reviewRisk(
+  d: InventoryDraft,
+  all: InventoryDraft[],
+  inventory: InventoryItemV2[],
+): boolean {
+  if (!d.name.trim()) return false;
+  const id = ingredientIdForName(d.name);
+  return !!(
+    d.uncertain ||
+    d.ai?.uncertain ||
+    d.ai?.overlapping ||
+    d.ai?.possibleDuplicate ||
+    all.some(
+      (other) => other.id !== d.id && other.name.trim() && ingredientIdForName(other.name) === id,
+    ) ||
+    (d.origin === 'ai' && inventory.some((item) => item.ingredientId === id))
+  );
+}
+export function confirmDrafts(
+  drafts: InventoryDraft[],
+  inventory: InventoryItemV2[],
+  acknowledgeRisks: boolean,
+): InventoryDraft[] {
+  if (!drafts.length) throw new Error('확인할 식재료가 없어요.');
+  for (const d of drafts) {
+    const error = draftError({ ...d, needsReview: false });
+    if (error) throw new Error(error);
+    if (reviewRisk(d, drafts, inventory) && !acknowledgeRisks)
+      throw new Error('불확실·겹침·중복 가능 항목을 직접 확인해 주세요.');
+  }
+  const reviewed = drafts.map((d) => ({ ...d, needsReview: false, riskReviewed: true }));
+  validateInventoryV2(reviewed.map(fromDraft)); // Validate the full batch without writing it.
+  return reviewed;
 }
