@@ -349,4 +349,8 @@ Pending separate authorization. Verify Linux, Sharp, Vercel, database locking an
 
 ### MVP-50 — Stage 10.5 deployment lockfile compatibility
 
-Done locally — Root Codex, 2026-12-16. Reproduced the three missing @emnapi paths with temporary npm 11.21.3. Repaired optional resolution without changing existing package versions. Clean Mac install, Sharp, typecheck, export and Linux x64 dry-run passed. Real Vercel Linux acceptance pending.
+Done locally — Root Codex, 2026-12-16. Reproduced the three missing @emnapi paths with temporary npm 11.21.3. Repaired optional resolution without changing existing package versions. Clean Mac install, Sharp, typecheck, export and Linux x64 dry-run passed. Owner confirmed the Vercel build reached Ready. See MVP-51 for runtime checks.
+
+### MVP-51 — Stage 10.5 function loading
+
+Done locally — Root Codex, 2026-12-16. Reproduced missing cloudConfig.ts and cloudRecognition.ts with the Vercel Node builder. Fixed emitted JS paths and verified packaged handlers, Linux binary inclusion, typecheck, Web export and 51 targeted checks. Pending approval to publish and verify production config and cloud inventory. Keep AI disabled.

@@ -1,8 +1,14 @@
 # Current project status
 
+## Stage 10.5 — Vercel function imports, 2026-12-16
+
+Root Codex on mobile/stage-10-2 from 8c775a1. Owner reports Production Ready, CAPTCHA and limits configured, AI off, but GET /api/config returns 500. In an isolated Mac arm64 copy, @vercel/node 41.0.0 with TypeScript 6.0.3 emitted .js files while both handlers still required .ts paths. Enabling rewriteRelativeImportExtensions corrected the emitted imports throughout both dependency chains. No changes to runtime code, secrets, RLS, CAPTCHA, quota or grants.
+
+Node 24.11.1 loaded both packaged handlers. Synthetic GET config returned 200 with cloud storage and AI off, POST config 405, and recognition 503 DISABLED. npm run typecheck, npm run build and 51 targeted Vitest checks passed. A separate package trace included integrity-verified Linux x64 Sharp and libvips binaries. No Linux execution or live provider calls. Uncommitted, no persistent server started. Await approval to publish and rebuild. Then check Production config, anonymous inventory and logs before any AI authorization.
+
 ## Stage 10.5 — local deployment fix, 2026-12-16
 
-Uncommitted on mobile/stage-10-2 from 050af91. First Vercel install failed with EUSAGE. Set Node 24.x and corrected Sharp and Rolldown WASM lock paths. Temporary npm 11.21.3 reproduced all three errors before repair and passed npm ci --dry-run --os=linux --cpu=x64 --libc=glibc afterward. This was a resolver simulation on macOS. Clean npm ci --offline, Sharp 0.35.6, npm run typecheck and npm run build passed on Mac arm64 with Node 24.11.1 and npm 11.6.2. No server started. Await approval to publish and verify real Linux installation and build. Cloud services remain disabled.
+Resolved in 8c775a1 on mobile/stage-10-2 from 050af91. First Vercel install failed with EUSAGE. Set Node 24.x and corrected Sharp and Rolldown WASM lock paths. Temporary npm 11.21.3 reproduced all three errors before repair and passed npm ci --dry-run --os=linux --cpu=x64 --libc=glibc afterward. This was a resolver simulation on macOS. Clean npm ci --offline, Sharp 0.35.6, npm run typecheck and npm run build passed on Mac arm64 with Node 24.11.1 and npm 11.6.2. No server started. The owner subsequently confirmed Production Ready. See the function loading issue above.
 
 ## Stage 10.4 — local preparation, 2026-12-16
 
