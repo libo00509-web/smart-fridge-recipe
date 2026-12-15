@@ -75,3 +75,6 @@ id_rsa
 id_ed25519
 !credentials.example.json
 !service-account.example.json
+
+# Vercel CLI project linkage
+/.vercel/

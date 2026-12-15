@@ -4,7 +4,7 @@
 
 **用冰箱里现有的食材，看看今天能做什么菜。**
 
-A bilingual course MVP for one person's fridge. Review ingredients, find meals that fit the available time and dietary restrictions, then confirm what was actually used. The browser MVP has passed Stage 6 visual acceptance. The required phone home-screen deliverable is pending the professor's instructions.
+A bilingual course MVP for one person's fridge. Review ingredients, find meals that fit the available time and dietary restrictions, then confirm what was actually used. The browser MVP has passed Stage 6 visual acceptance. The [home-screen web build](docs/WEB_APP.md) is ready for local review. Hosting, cloud inventory, phone recognition and iPhone installation are still pending.
 
 [课堂演示操作卡](docs/CLASS_DEMO.md) · [Verification and open work](docs/STATUS.md) · [Original PRD](PRD.md) · [Recognition and privacy](docs/RECOGNITION.md)
 
@@ -54,6 +54,10 @@ Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters
 | 番茄炒土豆 · 토마토 감자볶음      | 韩式煎土豆片 · 감자부침        |
 
 **家常菜 · 가정식** — 牛奶炒蛋 · 우유 스크램블에그
+
+## Web app build
+
+Run `npm run build` to export Expo Web and inject the manifest, safe-area metadata and [original fridge icon](public/icons/fridge-512.png). Deployable output is `dist/`. The planned Vercel configuration also exposes a separate read-only configuration function. A static file server alone does not run it. Away from the two approved local origins the app uses browser storage, manual input, sample data and photo preview only. No registration, cloud calls or service worker are required for this stage.
 
 ## Run locally
 

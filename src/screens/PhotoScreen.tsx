@@ -1,3 +1,4 @@
+import { localRecognitionAvailable } from '../recognition/client';
 import { useI18n } from '../i18n/context';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -9,6 +10,7 @@ import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function PhotoScreen({ app }: { app: FridgeController }) {
   const { t } = useI18n();
+  const localAI = localRecognitionAvailable();
 
   const {
     error,
@@ -34,9 +36,15 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
       onBack={back}
       footer={
         <>
-          <Button onPress={() => setConsentOpen(true)} busy={recognizing} disabled={!photos.length}>
-            {t('AI 식재료 인식 시작')}
-          </Button>
+          {localAI && (
+            <Button
+              onPress={() => setConsentOpen(true)}
+              busy={recognizing}
+              disabled={!photos.length}
+            >
+              {t('AI 식재료 인식 시작')}
+            </Button>
+          )}
           <Button outline onPress={manual}>
             {t('식재료 직접 입력')}
           </Button>
@@ -87,9 +95,11 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
       )}
       <View style={s.band}>
         <Text style={s.muted}>
-          {t(
-            '식재료가 사진에 잘 보이는지 확인해 주세요. 전송 안내를 읽고 동의한 뒤 Google AI 인식을 시작해요.',
-          )}
+          {localAI
+            ? t(
+                '식재료가 사진에 잘 보이는지 확인해 주세요. 전송 안내를 읽고 동의한 뒤 Google AI 인식을 시작해요.',
+              )
+            : t('사진은 미리보기로만 사용하며 전송하지 않아요. 식재료를 직접 입력해 주세요.')}
         </Text>
       </View>
       {photoFailure && (

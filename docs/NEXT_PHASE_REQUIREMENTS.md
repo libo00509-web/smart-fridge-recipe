@@ -4,7 +4,7 @@ Recorded 2026-12-07 (Asia/Seoul), from the user's explicit request after success
 
 ## Course delivery update — 2026-12-15
 
-The stage records below supersede the original planning assumptions. Stage 5 was accepted at `f60bd07`. Stage 6 visual acceptance passed on 2026-12-15. **MVP-24 is a required course deliverable** for the phone home-screen version (手机桌面版小程序). Await the professor’s exact platform, installation, connectivity and assessment instructions before choosing an implementation. No phone delivery or deployment has occurred. Review actual build and runtime risks, including unresolved dependency advisories, before mobile deployment. See [open work](STATUS.md#open-work).
+The stage records below supersede the original planning assumptions. Stage 5 was accepted at `f60bd07`. Stage 6 visual acceptance passed on 2026-12-15. **MVP-24 is a required course deliverable** for the phone home-screen version (手机桌面版小程序). The approved route is Vercel Hobby, Supabase Free anonymous identity with isolated inventory per user, and Safari Add to Home Screen. No cross-device sync or offline support. Real phone recognition remains required for eligible, explicitly approved classroom users only. See [Stage 10](WEB_APP.md). No phone delivery or deployment has occurred. Review actual build and runtime risks, including unresolved dependency advisories, before mobile deployment. See [open work](STATUS.md#open-work).
 
 ## Historical baseline and boundaries
 

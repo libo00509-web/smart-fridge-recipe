@@ -227,7 +227,7 @@ Next-phase additions to existing tasks: MVP-11 supplied attributed local illustr
 
 ### MVP-24
 
-Required course work, awaiting the professor's instructions for 手机桌面版小程序. Record the required platform, delivery method and acceptance evidence once supplied. Reassess dependency and backend security for the actual target before deployment. No mobile installation, hosting or public release has been performed.
+Required course work. The approved target is a Vercel-hosted web app with Supabase anonymous inventory and iPhone Safari Add to Home Screen. See MVP-44 for local preparation and [remaining gates](WEB_APP.md). Reassess dependency and backend security for the actual target before deployment. No mobile installation, hosting or public release has been performed.
 
 ### MVP-25
 
@@ -322,3 +322,7 @@ Implementation and automated checks complete — Root Codex, 2026-12-15. Two com
 ### MVP-43 — Stage 8 real-use fixes
 
 Implementation and automatic verification done — Root Codex, 2026-12-15. D-019 and the Stage 8 evidence in MANUAL_TESTING cover relevance, strict-mode guidance, look-alike prompt, AI identity review, two bilingual illustrated recipes and 276 passing checks. User accepted the recommendation fixes (MAN-S8-01–03). The original saved inventory was not inspected. Real-photo verification of the revised prompt and the three-minute timing check (MVP-08) remain open.
+
+### MVP-44 — Stage 10.2 web build and home screen preparation
+
+Done locally — Root Codex, 2026-12-15. Manifest, original icons, safe areas, public configuration allowlist, web export and key isolation checked. All 34 targeted cases passed (29 Vitest, 5 Chrome). User accepted the enlarged icon (MAN-S10-02). Focused checks passed for four PNGs including the separate 512 px maskable asset, references, safe zone and final web export. [Evidence and remaining gates](WEB_APP.md). MVP-24 remains open for Linux, Vercel, anonymous inventory, restricted real AI and physical phone acceptance.

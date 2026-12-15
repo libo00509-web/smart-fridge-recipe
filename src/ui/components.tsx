@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   useWindowDimensions,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   View,
@@ -12,7 +13,9 @@ import {
 } from 'react-native';
 import { Text, TextInput } from './Typography';
 import { Image } from 'expo-image';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, styles as s } from './theme';
+const Backdrop = Platform.OS === 'web' ? SafeAreaView : View;
 const icons = {
   camera: require('../../assets/figma/c2823.svg'),
   gallery: require('../../assets/figma/18ad2.svg'),
@@ -264,7 +267,7 @@ export function Sheet({
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.backdrop}>
+      <Backdrop style={s.backdrop}>
         <View style={s.modal} accessibilityViewIsModal>
           <LanguageSwitcher />
           <View style={s.between}>
@@ -278,7 +281,7 @@ export function Sheet({
           </ScrollView>
           {footer}
         </View>
-      </View>
+      </Backdrop>
     </Modal>
   );
 }

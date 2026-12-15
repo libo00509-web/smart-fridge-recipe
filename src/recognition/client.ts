@@ -58,10 +58,18 @@ export function proposalDrafts(proposals: Proposal[]): InventoryDraft[] {
     };
   });
 }
+// Keep in sync with the loopback allowlist in server/app.ts. Never send hosted photos to a device listener.
+export function localRecognitionAvailable() {
+  return (
+    typeof location !== 'undefined' &&
+    (location.origin === 'http://localhost:8081' || location.origin === 'http://127.0.0.1:8081')
+  );
+}
 export async function requestRecognition(
   images: { data: string; mimeType: string }[],
   signal: AbortSignal,
 ): Promise<Proposal[]> {
+  if (!localRecognitionAvailable()) throw new Error(recognitionMessages.UNAVAILABLE);
   let response: Response;
   try {
     response = await fetch('http://127.0.0.1:8787/api/recognize', {

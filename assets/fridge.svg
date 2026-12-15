@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paper" x2=".42" y2="1">
+      <stop stop-color="#F7DFC5"/><stop offset="1" stop-color="#E8C7A8"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2=".85" y2="1">
+      <stop stop-color="#FFFCF7"/><stop offset=".76" stop-color="#FFF6E7"/><stop offset="1" stop-color="#F4E5CD"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H512V512H0Z"/>
+  <g id="fridge" transform="translate(256 256) scale(1.33) translate(-256 -254)">
+    <ellipse cx="258" cy="426" rx="134" ry="12" fill="#B37A51" opacity=".22"/>
+    <path fill="#513B2F" d="M161 391h39v29q0 8-8 8h-23q-8 0-8-8zm151 0h39v29q0 8-8 8h-23q-8 0-8-8z"/>
+    <rect x="149" y="92" width="238" height="327" rx="47" fill="#AA704C" opacity=".29"/>
+    <g stroke="#4B382D" stroke-width="13" stroke-linejoin="round">
+      <rect x="137" y="81" width="238" height="326" rx="47" fill="#DFC2A1"/>
+      <rect x="137" y="81" width="222" height="326" rx="45" fill="url(#enamel)"/>
+      <path d="M137 214H375"/>
+    </g>
+    <path d="M175 144v35m0 72v55" stroke="#4B382D" stroke-linecap="round" stroke-width="16"/>
+    <path d="M177 142v29m0 78v45" stroke="#AC7953" stroke-linecap="round" stroke-width="5"/>
+    <path d="M276 141q-19-10-18-28 23 0 24 24 8-27 39-23-5 28-39 29" fill="#65714B"/>
+    <path d="M280 142c-22-13-45 7-34 30 11 24 57 26 68 0 9-24-13-42-34-30" fill="#D87041"/>
+    <path d="M258 159q2-8 10-8" fill="none" stroke="#FFCA90" stroke-linecap="round" stroke-width="6"/>
+  </g>
+</svg>

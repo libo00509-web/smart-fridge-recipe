@@ -1,5 +1,9 @@
 /** Korean source keys keep existing domain error codes/copy separate from translated presentation. */
 export const messages: Readonly<Record<string, string>> = {
+  '기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.':
+    '当前仅保存在本机。AI 识别未开启，请手动输入或使用样本。',
+  '사진은 미리보기로만 사용하며 전송하지 않아요. 식재료를 직접 입력해 주세요.':
+    '照片仅供预览，不会上传。请手动输入食材。',
   '토마토 감자볶음': '番茄炒土豆',
   감자부침: '韩式煎土豆片',
   '감자는 껍질을 벗겨 얇게 반달 모양으로 썰고 토마토는 한입 크기로 썰어 주세요.':

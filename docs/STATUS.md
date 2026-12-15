@@ -1,5 +1,11 @@
 # Current project status
 
+## Stage 10.2 — local preparation, 2026-12-15
+
+Root Codex · local checkpoint on `mobile/stage-10-2` from the published Stage 9 release `a5a2f43`. Keep private main separate. Expo web build, Vercel configuration, original app icons, safe areas and a public config handler are prepared. Typecheck, lint, formatting, 29 targeted Vitest and 5 Chrome cases passed (34 total). The [user approved the enlarged icon](MANUAL_TESTING.md#stage-102-icon-acceptance). The separate maskable icon, dimensions, manifest, Apple link and final export passed focused checks. The 37-file export passed the credential scan. No Linux environment found. No services started by this stage. No hosting, cloud credentials, true phone AI or installation verified. See [build evidence and next steps](WEB_APP.md). Next, after separate authorization, implement anonymous inventory and RLS. Earlier checkpoint IDs below reflect the original development record.
+
+## Earlier milestones
+
 2026-12-15 (Asia/Seoul) — Root Codex. Stage 8 recommendations [accepted by the user](MANUAL_TESTING.md#stage-8-real-use-follow-up) on main over 8d56c4e. No live Gemini call, personal inventory access, dependency changes, deployment or push.
 
 ## Stage 8 real-use fixes
@@ -7,7 +13,7 @@
 - MAN-S8-01–03 passed. Strict g/ml mode explained the unit mismatch. Household mode returned both new dishes with no additional purchases needed. Images, details, amounts and steps were verified. The revised AI prompt still needs separate real-photo verification. The three-minute first-use check remains open.
 - Changes cover recommendation relevance and bilingual guidance, AI prompt and correction review, two local illustrations and recipes, tests and documentation. See D-019 and [comparison](MANUAL_TESTING.md#stage-8-real-use-follow-up). Existing 15 recipe definitions, IDs, household portions, step translations and illustration bytes checked against 8d56c4e. Current total 17.
 - npm run typecheck, npm run lint, npm run format:check, npm run build, npm test (237/237 in 11 files) and npm run test:e2e (39/39 Chrome journeys) passed. Isolated data and mocked recognition. The non-blocking Vitest loader warning remains. Real look-alike accuracy is unverified.
-- Static frontend on 127.0.0.1:8081 uses dist. The existing loopback backend was not restarted. Restart via npm run server before any separately authorized live prompt check. Stage 7 security limits and unresolved risks remain. Stage 6 gallery documents the earlier visual acceptance.
+- Static frontend on 127.0.0.1:8081 uses dist. The existing loopback backend was not restarted. Restart via npm run server before any separately authorized live prompt check. Stage 7 security limits and unresolved risks remain. The current gallery was regenerated with Feather Icons in Stage 9.
 
 ## Stage 7 acceptance
 
@@ -49,7 +55,7 @@ D-017 supersedes the initial palette. Rechecked type, lint, formatting, web buil
 ## Open work
 
 1. **MVP-08** — The demo guide is ready. Record a first-time user's actual photo-to-recipe duration against the approximate three-minute PRD goal. Separate a real run from a sample rehearsal. No previous request authorization remains.
-2. **MVP-24 (required)** — Obtain the professor's phone home-screen requirements before deciding the implementation. No installation or deployment yet. MVP-09 physical iOS/Android checks, permissions, storage and recognition transport are unverified. A phone cannot use the Mac service through its own loopback address.
+2. **MVP-24 (required)** — Finish the Vercel, Supabase and Safari home-screen gates in [Stage 10](WEB_APP.md). No installation or deployment yet. MVP-09 physical iOS/Android checks, permissions, storage and recognition transport are unverified. A phone cannot use the Mac service through its own loopback address.
 3. **MVP-10** — Before mobile deployment, reassess the locked dependency tree against current advisories and the actual OS, build, CI and runtime paths. Review compatible fixes and verify changes separately. Historical findings include [Windows cross-spawn 7.0.6](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and [minimatch 10.2.6 under Expo fingerprint](https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249). Mac browser acceptance does not clear those findings.
 
 ## Open risks

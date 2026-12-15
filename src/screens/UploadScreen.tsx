@@ -1,3 +1,4 @@
+import { localRecognitionAvailable } from '../recognition/client';
 import { useI18n } from '../i18n/context';
 import { recipes } from '../domain/recipes';
 import { RecipeImage } from '../ui/RecipeImage';
@@ -10,6 +11,7 @@ import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function UploadScreen({ app }: { app: FridgeController }) {
   const { t } = useI18n();
+  const localAI = localRecognitionAvailable();
 
   const { inventory, error, setDrafts, setPrivacy, navigate, back, manual, pickPhoto } = app;
   const errorNode = error ? (
@@ -127,11 +129,19 @@ export function UploadScreen({ app }: { app: FridgeController }) {
       </View>
       <View style={[s.stack, { borderTopWidth: 1, borderColor: colors.border, paddingTop: 12 }]}>
         <Text style={s.label}>{t('사진 인식 안내')}</Text>
-        <Text style={s.muted}>
-          {t('사진 속 재료만 인식해요. 결과를 직접 확인해 주세요.')}{' '}
-          {t('Mac 웹에서 동의 후에만 사진을 Google Gemini로 보내요.')}
-        </Text>
-        <Link onPress={() => setPrivacy(true)}>{t('사진 처리 및 보관 안내')}</Link>
+        {localAI ? (
+          <>
+            <Text style={s.muted}>
+              {t('사진 속 재료만 인식해요. 결과를 직접 확인해 주세요.')}{' '}
+              {t('Mac 웹에서 동의 후에만 사진을 Google Gemini로 보내요.')}
+            </Text>
+            <Link onPress={() => setPrivacy(true)}>{t('사진 처리 및 보관 안내')}</Link>
+          </>
+        ) : (
+          <Text style={s.muted}>
+            {t('기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.')}
+          </Text>
+        )}
         <Text style={s.muted}>
           {t('재고는 현재 기기에만 저장돼요. 앱 또는 브라우저 데이터를 지우면 사라질 수 있어요.')}
         </Text>

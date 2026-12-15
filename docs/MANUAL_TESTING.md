@@ -247,3 +247,9 @@ The original empty-stock recommendation assertions now require zero matches. Lib
 - MAN-S8-03. The user verified both new dish images, recipe details, ingredient quantities and cooking instructions.
 
 The 276 automated passes were retained without rerunning them at closeout. The updated Gemini prompt has not been validated on real photos. A timed first-use photo-to-recipe run against the three-minute goal remains outstanding.
+
+## Stage 10.2 icon acceptance
+
+**MAN-S10-02 — Passed, user-confirmed.** The user reviewed and accepted the revised cream and apricot fridge icon with less surrounding space. No further design changes requested. This approval covers the artwork only. Installation, system cropping and standalone behavior on a physical iPhone remain unverified.
+
+The 34 earlier targeted checks (29 Vitest and 5 Chrome) were retained without rerunning them. Separate icon checks after enlargement passed for PNG dimensions, opacity, rendered preview, maskable safe zone, manifest and Apple references, and the Web build. See [technical evidence](WEB_APP.md).

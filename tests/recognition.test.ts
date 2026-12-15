@@ -162,6 +162,7 @@ describe('recognition trust boundary', () => {
     ).rejects.toThrow('TIMEOUT');
   });
   it('maps browser network, quota and malformed responses to Korean messages', async () => {
+    vi.stubGlobal('location', { origin: 'http://127.0.0.1:8081' });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('private')));
     await expect(requestRecognition([], new AbortController().signal)).rejects.toThrow('연결');
     vi.stubGlobal(
