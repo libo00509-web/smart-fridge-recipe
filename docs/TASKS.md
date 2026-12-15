@@ -2,6 +2,8 @@
 
 Use `todo`, `in progress`, `blocked`, or `done`. Completion requires the listed checks and evidence; record actual commands/results in `STATUS.md`. Claims are session-specific, not permanent ownership.
 
+**Current handoff, 2026-12-15.** Stage 5 was accepted locally as `f60bd07`. The dated evidence below records earlier scopes. MVP-08 timing and the required MVP-24 phone home-screen deliverable are still open. See [STATUS](STATUS.md) and the [demo card](CLASS_DEMO.md).
+
 Manual browser results recorded 2026-12-04 are user-reported passes, separate from automated checks. See [the full manual testing report](MANUAL_TESTING.md). That report was a documentation-only update. The subsequent MVP-15 scope authorizes ignore/provenance cleanup and verification, without application/design changes, paid-service connections, staging, commits, or GitHub pushes. The later 2026-12-06 authorization covers real AI integration for the local Mac browser; its verified evidence is recorded under MVP-07. Historical manual passes alone do not close AI integration, image, UX, intermittent-icon, or physical-device work.
 
 | ID     | Work                                                       | Status | Depends on                                                     | Owner                  |
@@ -16,7 +18,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-07 | Photo selection, recognition and failure recovery          | done   | MVP-04                                                         | Root Codex, 2026-12-06 |
 | MVP-08 | End-to-end validation and demonstration handoff            | todo   | MVP-06, MVP-07                                                 | —                      |
 | MVP-09 | Physical iOS/Android verification                          | todo   | MVP-06                                                         | —                      |
-| MVP-10 | Review Expo fingerprint/minimatch advisory                 | todo   | MVP-01                                                         | —                      |
+| MVP-10 | Review cross-spawn and Expo fingerprint/minimatch risks    | todo   | MVP-01                                                         | —                      |
 | MVP-11 | Actual recipe images                                       | done   | MVP-05                                                         | Root Codex, 2026-12-15 |
 | MVP-12 | UI and UX improvements                                     | todo   | MVP-04, MVP-05                                                 | —                      |
 | MVP-13 | Investigate intermittent missing icons                     | todo   | MVP-01                                                         | —                      |
@@ -30,7 +32,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-21 | New-unit recipe matching and inventory deductions          | done   | MVP-19                                                         | —                      |
 | MVP-22 | Browse the existing bilingual recipe library               | done   | MVP-21, MVP-23                                                 | Root Codex, 2026-12-15 |
 | MVP-23 | Korean/Simplified Chinese localization and stable identity | done   | MVP-02                                                         | Root Codex, 2026-12-14 |
-| MVP-24 | Final-phase home-screen installation and deployment        | todo   | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
+| MVP-24 | Required phone home-screen version and deployment          | todo   | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
 | MVP-25 | Validate and create local AI checkpoint                    | done   | MVP-07, MVP-17                                                 | Root Codex, 2026-12-07 |
 | MVP-26 | Stage 1 quantity/unit/identity foundation and v2 migration | done   | MVP-02, MVP-25                                                 | Root Codex, 2026-12-07 |
 | MVP-27 | Validate and save Stage 1 local checkpoint                 | done   | MVP-26                                                         | Root Codex, 2026-12-07 |
@@ -133,6 +135,8 @@ Evidence (Root Codex, 2026-12-06): local-browser scope complete. Loopback Node/T
 
 ### MVP-08
 
+Current — Browser regression passed at Stage 5 (221 unit/backend plus 35 Chrome tests). Nine current sample screenshots and a [presentation guide](CLASS_DEMO.md) are available. Record the measured first-time photo-to-recipe journey and distinguish the sample fallback. This task remains open.
+
 Additional user evidence recorded 2026-12-07: six real-AI browser checks passed (MAN-AI-01–06). This adds photo-to-inventory persistence coverage; full photo-to-cooking acceptance, measured three-minute target and physical-device checks remain open. Historical evidence below refers to its original testing round.
 
 Manual browser scope: the user reports MAN-01 through MAN-10 passed; recorded 2026-12-04. This is not new agent-executed testing, does not cover the real AI photo journey or physical phones, and does not resolve intermittent icon behavior. Final acceptance stays todo.
@@ -211,9 +215,13 @@ Original task scope: Record six user-confirmed AI passes with their evidence lim
 
 ### MVP-18 through MVP-24
 
-All are todo; no implementation performed. Acceptance checks are defined in [NEXT_PHASE_REQUIREMENTS.md](NEXT_PHASE_REQUIREMENTS.md). Quantity proposals must remain evidence-based and editable; new units require explicit compatibility/migration semantics; batch confirmation must preserve validation and no premature writes; localization must preserve data and identical domain results. Recipe/menu scope and Figma template choices remain to be agreed. MVP-24 must wait for earlier acceptance, security and mobile gates plus separate authorization.
+MVP-18 through MVP-23 are complete within the accepted scope, including the 15-dish Stage 5 library. MVP-24 remains open. Acceptance checks are defined in [NEXT_PHASE_REQUIREMENTS.md](NEXT_PHASE_REQUIREMENTS.md). Quantity proposals must remain evidence-based and editable; new units require explicit compatibility/migration semantics; batch confirmation must preserve validation and no premature writes; localization must preserve data and identical domain results. The menu was limited to browsing. Broader template work remains separate. MVP-24 must wait for earlier acceptance, security and mobile gates plus separate authorization.
 
-Next-phase additions to existing tasks: MVP-11 supplies actual attributed recipe images for expanded recipes; MVP-12 evaluates suitable licensed Figma templates and improves the agreed flows; MVP-09 covers real-device camera and recognition with separately reviewed secure transport, not just browser viewport testing.
+Next-phase additions to existing tasks: MVP-11 supplied attributed local illustrations for the 15 retained recipes; MVP-12 evaluates suitable licensed Figma templates and improves the agreed flows; MVP-09 covers real-device camera and recognition with separately reviewed secure transport, not just browser viewport testing.
+
+### MVP-24
+
+Required course work, awaiting the professor's instructions for 手机桌面版小程序. Record the required platform, delivery method and acceptance evidence once supplied. Reassess dependency and backend security for the actual target before deployment. No mobile installation, hosting or public release has been performed.
 
 ### MVP-25
 
@@ -287,4 +295,8 @@ Done — Root Codex, 2026-12-15. MVP-11 and MVP-22 completed under the narrowed 
 
 ### MVP-38 — Stage 5 acceptance and checkpoint preparation
 
-Done — Root Codex, 2026-12-15. Recorded MAN-S5-01–06, verified the unchanged 34-file scope and reused the previous 256 automated passes. See [checkpoint review](STATUS.md#stage-5-checkpoint-review). Staging and local commit await separate authorization.
+Done — Root Codex, 2026-12-15. Recorded MAN-S5-01–06, verified the unchanged 34-file scope and reused the previous 256 automated passes. See [checkpoint review](STATUS.md#stage-5-checkpoint-review). The user later authorized the local checkpoint, completed as `f60bd07`.
+
+### MVP-39 — Course documentation and presentation materials
+
+Done — Root Codex, 2026-12-15. Refreshed the README, startup and recognition notes, [classroom guide](CLASS_DEMO.md), and nine browser screenshots for f60bd07. Reused the unchanged 256 automated results and six Stage 5 user passes. No new timed, live or physical-device acceptance. MVP-08 and MVP-24 remain open.

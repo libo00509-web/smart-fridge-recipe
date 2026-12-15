@@ -1,5 +1,7 @@
 # Stage 3 — Reviewed AI count suggestions and batch confirmation
 
+> Historical Stage 3 record. The two live trials closed on 2026-12-14. Stage 4 later delivered bilingual switching and Stage 5 added the illustrated library. See [current status](STATUS.md) for present scope.
+
 Implemented scope: MVP-18/MVP-20, based on local checkpoint `03cba6e`. No Stage 4, full bilingual UI, design/template changes, recipe expansion, deployment or new dependencies. No live Gemini call or paid service was used during development. Original PRD and earlier history remain unchanged.
 
 ## Quantity contract and conservative behavior
@@ -88,7 +90,7 @@ Actual command results are maintained in STATUS.md and agent evidence in MANUAL_
 
 MAN-S3-01–14 in [MANUAL_TESTING](MANUAL_TESTING.md) record completed normal/risk/edit-validation/cancel/quota-fallback user tests, distinct from the earlier 198/23 automated results. The safe console interceptor above now explicitly permits local blob/data and same-origin resources while blocking other fetch calls, avoiding the earlier overbroad test-script failure. Refresh removes it; install only once after refresh, not repeatedly over an existing wrapper. No product code changed to resolve that failure.
 
-Live Stage 3 accuracy/protocol testing remains unauthorized and unperformed. The [minimal two-request plan](STAGE3_LIVE_TEST_PLAN.md) documents current frontend/backend versions, safe restart, guest-profile isolation, expected usage and explicit approval scope. Household unit recommendations are app registry behavior; do not attribute them to image-based weight measurement. Korean/Simplified Chinese requirements remain unchanged future work.
+At the mock-only checkpoint, live Stage 3 accuracy/protocol testing had not yet been authorized or performed. The [minimal two-request plan](STAGE3_LIVE_TEST_PLAN.md) documents current frontend/backend versions, safe restart, guest-profile isolation, expected usage and explicit approval scope. Household unit recommendations are app registry behavior; do not attribute them to image-based weight measurement. Korean/Simplified Chinese requirements remain unchanged future work.
 
 ## Limited live evidence — 2026-12-14
 

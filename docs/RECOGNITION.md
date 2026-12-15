@@ -1,8 +1,8 @@
 # Local AI recognition
 
-Stage 3 current behavior: reviewed Korean count/unit suggestions and batch confirmation; see [mock-only instructions](STAGE3.md). No live new-schema test is authorized yet. The startup/live-check instructions below apply only after separate authorization to contact Google.
+Browser checkpoint `f60bd07`. Two authorized Stage 3 single-photo trials reached review. Core safeguards passed and real counts partially passed. Both requests were used. No further live call is authorized by this guide. Use the [class demonstration card](CLASS_DEMO.md) for startup and a no-network alternative.
 
-Scope: Mac desktop browser only, existing Expo UI, fixed `gemini-3.5-flash-lite`. No hosted server, billing setup, recipe expansion, visual redesign, or home-screen installation. Checkpoint `f627a2b` remains intact. Native camera/gallery/manual/sample flows remain; native AI recognition is deliberately unavailable because this backend is loopback-only.
+Scope: Mac desktop browser only, existing Expo UI, fixed `gemini-3.5-flash-lite`. The required phone home-screen version is pending professor instructions. No hosted AI service or mobile deployment has been set up. Native camera/gallery/manual/sample flows remain; native AI recognition is deliberately unavailable because this backend is loopback-only.
 
 ## Start
 
@@ -15,7 +15,7 @@ Scope: Mac desktop browser only, existing Expo UI, fixed `gemini-3.5-flash-lite`
 
 Expo dotenv loading is disabled for dev/web/build so server configuration is not loaded into the Expo process. No server module is imported by client code. Frontend requests go only to the fixed loopback endpoint; the browser never contacts Google with a key. The Google project tier is not independently queryable by this service and is not changed by it.
 
-## Browser manual check
+## Browser manual check for a separately authorized live run
 
 - Select a non-sensitive JPG/PNG/WebP food photo (prefer a few clearly visible foods). Selection and preview alone must not upload anything.
 - Press **AI 식재료 인식 시작**, read the Korean notice. **전송 취소** returns to preview without an upload; **동의하고 Google로 전송** starts exactly one request for the selected group (up to four photos).
@@ -35,13 +35,13 @@ Desktop **사진 촬영** still delegates to the existing system/browser picker;
 - JSON body at most 12 MiB; one to four input images, each decoded file at most 2 MiB; JPEG/PNG/WebP only; at most 24 million pixels/image. Web inputs above 12 MiB are refused; supported inputs are resized/reencoded to JPEG at most 1280×1280 before upload. Server decodes/reencodes again, strips EXIF/XMP/IPTC, rejects corrupt or animated images, and never enables keepMetadata.
 - One active request globally; at most five attempts per rolling minute and forty per UTC day **per running process**. Invalid authenticated-shape attempts count too. Restart resets local counters: these are conservative protections, not a durable account-wide quota. Google enforces the real shared project quota (user dashboard previously reported 15 RPM, 250,000 TPM, 500 RPD; subject to change).
 - Provider timeout 30 seconds; request/upload bound 40 seconds; client abort 45 seconds. Back/manual aborts, late responses cannot overwrite drafts. A canceled upstream request may already have been processed/retained by Google. No retries, paid models, search tools, caching API, Files API, or paid fallback.
-- Structured provider output permits only ingredient/uncertain Korean-name arrays. Runtime validation rejects malformed fields, non-Hangul names, extra fields, overlong lists, and incomplete/blocked responses. Duplicate names retain uncertainty conservatively. It cannot prove a valid-looking name actually matches pixels: all proposals need user review.
-- Quota/local rate limit, missing/invalid credentials, bad/oversize images, empty or malformed results, network outage, cancellation, and timeouts have Korean fallback messages. Raw provider errors are never sent to clients or logs.
+- The active schema requests Korean names, uncertainty flags and structured evidence for visible counts, units and photo indices. A compatibility parser also accepts legacy names-only arrays. Runtime validation rejects malformed fields, non-Hangul names, extra fields, overlong lists, and incomplete/blocked responses. Duplicate names retain uncertainty conservatively. It cannot prove a valid-looking name actually matches pixels: all proposals need user review.
+- Quota/local rate limit, missing/invalid credentials, bad/oversize images, empty or malformed results, network outage, cancellation, and timeouts have localized Korean and Simplified Chinese fallback messages. Raw provider errors are never sent to clients or logs.
 - Sharp operation caching is disabled. Photos exist in transient memory only: no application disk writes, request/access logs, photo persistence, result-history database, or analytics. Memory is released by normal garbage collection, not certified secure erasure. Inventory contains only explicitly saved fields.
 
 ## Google privacy and official references
 
-The Korean consent screen explains external Google processing, unpaid-service product improvement and possible human review, and 55-day abuse-monitoring retention. That period is **not** a promise that all provider data is deleted. The app cannot guarantee external deletion. Do not submit faces, IDs, addresses, or sensitive photos.
+The bilingual consent screen explains external Google processing, unpaid-service product improvement and possible human review, and 55-day abuse-monitoring retention. That period is **not** a promise that all provider data is deleted. The app cannot guarantee external deletion. Do not submit faces, IDs, addresses, or sensitive photos.
 
 Official references checked 2026-12-06:
 
@@ -53,10 +53,12 @@ Official references checked 2026-12-06:
 
 ## Verification boundaries
 
-Automated tests use generated synthetic images and mocked provider responses. They must never read `.env.local`, use personal photos, or call Google. Real-provider checks are separate, explicitly authorized, use isolated browser storage and public sample photos, and must not be described as comprehensive accuracy validation. Current results and remaining limitations are in STATUS.md.
+Automated tests use generated synthetic images and mocked provider responses. They must never read `.env.local`, use personal photos, or call Google. Real-provider checks are separate, explicitly authorized, use isolated browser storage and approved non-sensitive photos, and must not be described as comprehensive accuracy validation. Current results and remaining limitations are in STATUS.md.
 
-## Stage 3 supersession — 2026-12-08
+## Structured review and live evidence
 
-The former names-only response/prompt boundary is superseded. Stage 3 now requests structured count suggestions; see [STAGE3](STAGE3.md) for the exact evidence contract, conservative multi-photo policy, explicit batch review and mock-only manual instructions. Allowlisted single-photo separated counts default to estimated; other/ambiguous amounts remain unknown. No weight/volume/date/freshness inference is allowed. Server model/key handling, consent, metadata stripping, limits and loopback transport remain unchanged; output token cap is now 4096 to accommodate structured evidence. No live Gemini request verified the new schema/prompt. Restarting the backend and making a live test requires separate authorization; earlier running backend processes may still return the supported old names-only format. New AI source/history is stored without photos or credentials. Privacy copy now describes count suggestions and duplicate risks; earlier names-only copy no longer describes the current frontend.
+The backend requests up to 4096 output tokens. Allowlisted, clearly separated whole foods can receive count or scallion stalk suggestions. AI amounts start as estimates. Overlap, uncertainty, repeated views and multiple photos force unknown amounts rather than sums. The app can offer a household unit separately. No inferred weights, volumes, expiry dates or freshness. Known names display in the selected language and unknown names retain their source text. Corrections trigger renewed review. Individual or batch review precedes a separate inventory save. Saved evidence excludes photos and keys.
 
-Stage 3 user-confirmed local mock outcomes are now MAN-S3-01–14; they do not validate live counts. See [minimal live plan](STAGE3_LIVE_TEST_PLAN.md) for the two-request ceiling, required backend restart and authorization, guest-profile isolation and measurement limits. No real call is authorized by documenting this plan.
+- [Stage 3 contract and mocks](STAGE3.md) and [MAN-S3-01–14](MANUAL_TESTING.md) describe local checks.
+- [LIVE-S3-01–02](MANUAL_TESTING.md) and the [closed test plan](STAGE3_LIVE_TEST_PLAN.md) record the two real trials. Both reached confirmation without saving stock. The second prefilled two eggs and one tomato, but a visible potato flagged as overlapping stayed unknown. The cause of the flag is unverified. No broad accuracy or specialized household-unit claim follows.
+- These are historical results. A configured startup message does not prove current provider availability, quota or free-tier status. Use [STATUS](STATUS.md) for remaining work.

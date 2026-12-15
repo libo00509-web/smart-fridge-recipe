@@ -1,87 +1,88 @@
 # Smart Fridge Recipe
 
-A Korean and Simplified Chinese ingredient inventory and recipe app based on the existing Figma prototype. The first release focuses on one person's inventory and a complete add → review → recommend → cook → update journey.
+**냉장고에 있는 식재료로 오늘 만들 수 있는 요리를 찾아보세요.**
 
-Use 한국어 or 简体中文 on any screen or sheet. The app defaults to Korean and remembers the language separately from stock. Known ingredient names support either language. Custom and unrecognized names retain their original text. No backend is needed to try the sample flow.
+**用冰箱里现有的食材，看看今天能做什么菜。**
 
-## Project map
+A bilingual course MVP for one person's fridge. Review ingredients, find meals that fit the available time and dietary restrictions, then confirm what was actually used. The accepted browser checkpoint is **`f60bd07`**. The required phone home-screen deliverable is pending the professor's instructions.
 
-| File                                   | Purpose                                                 |
-| -------------------------------------- | ------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)                 | Instructions for every agent working in this repository |
-| [docs/STATUS.md](docs/STATUS.md)       | Current progress, blockers, validation, and next action |
-| [PRD.md](PRD.md)                       | Product requirements, rules, and acceptance criteria    |
-| [docs/TASKS.md](docs/TASKS.md)         | Work items and completion criteria                      |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture and product decisions                      |
+[课堂演示操作卡](docs/CLASS_DEMO.md) · [Verification and open work](docs/STATUS.md) · [Original PRD](PRD.md) · [Recognition and privacy](docs/RECOGNITION.md)
 
-## Design
+## Try the browser demo
 
-Source prototype: **AI Smart Fridge Web Service**, designed in Figma. Feather SVG attribution is recorded in `assets/figma/manifest.json`. Private design links, file/node identifiers, and temporary download URLs are intentionally omitted from this public repository.
+Use the local sample flow without a key, Google request or account. In a fresh Chrome guest window, choose **샘플 식재료로 체험하기 / 使用样本食材体验**. Review the three rows, choose **전체 확인 완료 / 全部确认完成**, then **재고에 추가 / 添加到库存**. Request recommendations with the default metric portions and open **대파 두부볶음 / 大葱炒豆腐**. Review usage before saving a deduction. To explore without adding anything, choose **전체 레시피 보기 / 浏览全部菜谱** from Home.
 
-The design contains photo selection, ingredient review/manual entry, inventory/editing, recipe recommendations/diet settings, recipe details, and post-cooking confirmation, including failure and empty states. Preserve the Korean copy, mint accents, and form/card structure when implementing responsive layouts.
+Earlier screenshots are omitted from the public release history.
 
-See [Code structure](docs/ARCHITECTURE.md) for module responsibilities and data flow.
+## What works
 
-## Implementation
+- **Input and review.** Enter food manually, use the sample or preview up to four images. On the Mac browser, explicit consent sends photos through a loopback Node service to Gemini. Correct, remove or add rows and review individually or together. Saving is a separate action.
+- **Quantities.** Confirmed, estimated and unknown amounts support 개, 모, 대, 봉, 팩, 줌, 조각, 컵, 큰술, 작은술, g and ml. The model may suggest counts for separated foods. Obscured or repeated views stay unknown. No inferred weights, dates or freshness. Household recipe portions are independently authored.
+- **Inventory.** Edit batches, record partial use or disposal and track optional dates. Today through three days ahead gets priority. Past-date stock stays visible but is excluded from matching. Dates cannot guarantee food safety.
+- **Recommendations.** Allergies, avoided foods, diet and time filter candidates before ranking. Choose servings and metric or household portions. See up to three results with missing items and quantities. Water, salt and cooking oil are the only assumed staples. Verify uncertain amounts before cooking. Review deductions before stock changes.
+- **한국어 / 简体中文.** Korean is the default. Switch languages on screens and sheets. Labels, privacy and errors, catalog ingredients, units, recipes and instructions follow the preference. Known bilingual inputs share IDs. Custom names and unknown names retain their text. Language and inventory persist separately in the same browser profile and origin. Diet settings last for the session. No login or cloud sync. Clearing browser data can remove inventory.
 
-React Native, Expo, and TypeScript, with browser support for the class demonstration and native configuration for iOS/Android. Inventory uses local device storage without login. Cloud synchronization and Supabase are deferred.
+## The 15 illustrated recipes
 
-Working paths include manual entry, review of explicitly labeled sample data, inventory editing/use/disposal, 15 bilingual home recipes, dietary settings, recipe details, and confirmed post-cooking deductions.
+Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters still apply. The categories are for navigation. Milk scrambled eggs appear only under All. The [15 local WebP illustrations and source record](assets/recipes/manifest.json) use AI-generated examples, each 800 × 600. The cards and details use the same assets without a remote image host.
 
-Real Google Gemini ingredient recognition is integrated for the Mac browser through a loopback-only backend. Each submission requires explicit consent; results contain Korean names and reviewed count suggestions for allowlisted visible ingredients. Counts default to estimated; uncertain/overlapping/multi-photo amounts remain unknown, with dates blank. Explicit batch or individual review precedes a separate save. Manual input and labeled samples remain available. Physical phones and native recognition are not verified or enabled for this local-only stage. See [recognition setup and boundaries](docs/RECOGNITION.md).
+| 中餐 · 중식                       | 韩餐 · 한식                    |
+| --------------------------------- | ------------------------------ |
+| 大葱炒豆腐 · 대파 두부볶음        | 豆腐鸡蛋汤 · 두부 달걀국       |
+| 大葱炒鸡蛋 · 대파 달걀볶음        | 土豆炒洋葱 · 감자 양파볶음     |
+| 番茄炒鸡蛋 · 토마토 달걀볶음      | 蘑菇炒豆腐 · 두부 버섯볶음     |
+| 鸡蛋炒饭 · 달걀 볶음밥            | 西葫芦炒洋葱 · 애호박 양파볶음 |
+| 胡萝卜洋葱炒饭 · 당근 양파 볶음밥 | 圆白菜鸡蛋饼 · 양배추 달걀전   |
+| 蒜香西兰花 · 브로콜리 마늘볶음    | 土豆大葱汤 · 감자 대파국       |
+| 鸡肉炒圆白菜 · 닭고기 양배추볶음  | 黄瓜拌豆腐 · 오이 두부무침     |
 
-## Setup and validation
+**家常菜 · 가정식** — 牛奶炒蛋 · 우유 스크램블에그
 
-Use Node.js 24 and npm 11 (the versions used for validation):
+## Run locally
+
+The classroom setup uses macOS, Node.js 24 (verified with 24.11.1), npm 11 (11.6.2), Python 3 and Google Chrome. The app uses Expo, React Native and TypeScript. Run commands from the repository root. Install and build in advance while online for a fresh checkout. The ignored `dist/` directory is generated locally.
 
 ```sh
 npm ci
+npm run build
+```
+
+**Frontend.** With the current export ready, start only the static server.
+
+```sh
+python3 -m http.server 8081 --bind 127.0.0.1 --directory dist
+```
+
+Open [http://127.0.0.1:8081](http://127.0.0.1:8081). Keep the same address for stored data. For development instead, run `npm run web -- --port 8081` and open [http://localhost:8081](http://localhost:8081). Use one frontend at a time. Stop an owned process with Ctrl+C. Rebuild after application changes.
+
+**Real recognition only.** In the project root, provide `GEMINI_API_KEY` privately in `.env.local` using the variable name in [.env.example](.env.example). Use a verified unbilled project. Never publish the file, print the value, embed it in the browser or use an `EXPO_PUBLIC_` variable. In a separate terminal at the same root run:
+
+```sh
 npm run server
 ```
 
-Keep that terminal open. In a second terminal in the same project:
+The local backend binds to `127.0.0.1:8787` and reads the key on startup. Restart it after changing the file. A configured message does not verify credentials or billing. The web client requires port 8081 on localhost or 127.0.0.1. Use only non-sensitive images with consent and a separate authorization for live requests. Network or quota failure leaves manual entry and samples available. See [privacy, limits and fallback](docs/RECOGNITION.md).
 
-```sh
-npm run web -- --port 8081
-```
+## Verification and remaining work
 
-Open `http://localhost:8081` in the Mac browser. If port 8081 already serves an exported `dist/`, stop that server yourself before starting Expo, or use the static-build procedure in the recognition guide. Do not accept a different Expo port: the backend allows only localhost/127.0.0.1 on port 8081. Expo prints the browser address. For a phone, run `npm run dev` and open the project in a compatible Expo Go installation on the same network. `npm run ios` and `npm run android` require local platform tools and simulators/emulators. These native paths are configured but not device-tested.
+The final Stage 5 run passed **256 automated checks**. These are prior results for the unchanged application at `f60bd07`. Documentation and screenshot refreshes are separate from acceptance tests.
 
-| Command                | Purpose                                           |
-| ---------------------- | ------------------------------------------------- |
-| `npm run server`       | Start local recognition service on 127.0.0.1:8787 |
-| `npm run typecheck`    | Check TypeScript                                  |
-| `npm run lint`         | Check code conventions                            |
-| `npm run format`       | Format source and documentation                   |
-| `npm run format:check` | Check formatting without rewriting                |
-| `npm test`             | Run deterministic domain/storage tests            |
-| `npm run build`        | Export browser app into `dist/`                   |
-| `npm run test:e2e`     | Run mobile browser journeys against `dist/`       |
+| Command                                                     | Recorded result                                  |
+| ----------------------------------------------------------- | ------------------------------------------------ |
+| `npm run typecheck`, `npm run lint`, `npm run format:check` | Passed                                           |
+| `npm test`                                                  | 221 unit, storage and backend checks in 9 files  |
+| `npm run build`                                             | Web export passed                                |
+| `npm run test:e2e`                                          | 35 Playwright Chrome journeys against the export |
+| **Total automated cases**                                   | **256 / 256**                                    |
 
-Run `npm run check` for type, lint, formatting, and unit checks together. Build before browser tests. Playwright uses locally installed Google Chrome and starts a Python 3 server on `127.0.0.1:8081` when needed. If Chrome is unavailable, install Playwright Chromium with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`. Build artifacts and test reports are ignored by Git. Early review screenshots are omitted from this release history.
+`npm run check` combines type checking, lint, formatting and unit tests. Build before browser tests. Playwright uses local Chrome, synthetic or sample data and mocked AI. [User acceptance](docs/MANUAL_TESTING.md) includes five Stage 4 and six Stage 5 checks. Two separately authorized Stage 3 photo trials showed working review and safety controls with partial count accuracy. A visible potato flagged as overlapping was left unknown.
 
-Manual and sample modes need no key or backend. Real recognition requires a free-tier Google AI Studio key in root `.env.local` as `GEMINI_API_KEY` (see sanitized `.env.example`). Never put it in an `EXPO_PUBLIC_` variable. Do not enable billing. Only the server reads this file; web/dev/build scripts disable Expo dotenv loading. Restart the backend after changing the key. This service cannot inspect or change your Google billing tier: keep the project unbilled/free. No paid fallback or automatic retry exists.
+Still open: measured first-use photo-to-recipe timing, physical-device checks, the required phone home-screen version, intermittent icons and dependency risk review before deployment. The historical audit recorded three moderate findings and one critical finding. See [current status](docs/STATUS.md) for scope and limitations. No mobile deployment is claimed.
 
-## Quick demonstration
+## Project records
 
-For a no-stock classroom tour, choose **전체 레시피 보기 / 浏览全部菜谱** on the home screen. Select all, Chinese or Korean dishes and open a card. The 15 bundled [AI-generated dish illustrations](assets/recipes/manifest.json) need no external image host or recognition API. Diet and allergy exclusions still apply. Category selection survives the return from details. Browsing does not write inventory.
+- [Original requirements](PRD.md), [subsequent scope](docs/NEXT_PHASE_REQUIREMENTS.md), [task board](docs/TASKS.md) and [decisions](docs/DECISIONS.md)
+- [Architecture](docs/ARCHITECTURE.md), [inventory migration](docs/INVENTORY_V2.md), [matching and deductions](docs/STAGE2.md) and [AI review](docs/STAGE3.md)
+- [Agent handoff](AGENTS.md) and [Feather Icons](assets/figma/manifest.json) ([MIT license](assets/figma/LICENSE.txt)). The release retains legacy filenames for compatibility.
 
-The user has confirmed ten manual browser scenarios passed, including inventory, recommendations, dietary filters, quantity handling, cooking deductions, and refresh persistence. See the [manual testing report](docs/MANUAL_TESTING.md), recorded 2026-12-04. The local-browser AI integration is now implemented; wider real-photo accuracy testing, UI/UX improvements, investigation of intermittent missing icons, and physical-device testing remain outstanding; see [the task board](docs/TASKS.md).
-
-1. Open the app and choose **샘플 식재료로 체험하기**.
-2. Press **확인 완료** for each sample ingredient, then **재고에 추가**.
-3. Choose **레시피 추천받기**, set preferences, and request recommendations.
-4. Open a recipe, follow the steps, and press **조리 완료**.
-5. Review quantities and press **재고 업데이트**. Refreshing retains the updated inventory.
-
-Stage 2 now uses inventory v2 directly: all twelve household/metric units, approximate/unknown quantities, conservative matching, independent household serving expressions and state-preserving usage/disposal. The original v1 snapshot is retained. Current recipe count remains fifteen; Stage 3 adds editable AI count/unit suggestions, uncertainty/provenance and batch review while preserving individual confirmation. The user accepted core/safety behavior as passed and real counting as partially passed for this MVP; the conservative potato missed-prefill remains a tracked limitation. See [Stage 3 evidence and limits](docs/STAGE3.md). See [Stage 2 behavior and manual checks](docs/STAGE2.md) and [migration/rollback boundaries](docs/INVENTORY_V2.md). Household expressions are not gram conversions; changing recipe mode does not change inventory quantities.
-
-Manual entry is available from **식재료 직접 입력**. Dates use `YYYY-MM-DD` and are optional. Clearing app/browser data removes inventory; each device/browser has its own inventory.
-
-## Picking up work
-
-Read `AGENTS.md`, then the current status, requirements, tasks, and decisions. Claim the next task before editing. At handoff, update the status and task evidence so the next person or agent can continue without the original conversation.
-
-Local agent/editor tooling, private configuration, credentials, caches, and generated output are excluded from Git. Shared source, tests, root `AGENTS.md`, and project configurations remain eligible and checked. Local agent directories are also excluded from Prettier/ESLint; do not vendor those directories into the MVP commit. Environment/credential examples must contain placeholders only, and secrets must never be embedded in source files.
-
-The public asset manifest retains attribution and local asset hashes/dimensions without private Figma links or temporary download URLs. Staging, committing, pushing to GitHub, and connecting paid services require the user's approval.
+Keep personal photos, local tooling, keys, inventory exports, caches and build outputs out of Git. Staging, commits, publishing, paid services and further live tests require explicit approval.

@@ -2,7 +2,11 @@
 
 Recorded 2026-12-07 (Asia/Seoul), from the user's explicit request after successful manual browser AI testing. These are accepted product requirements for future work, **not authorization to implement now**. Original [PRD](../PRD.md) remains unchanged; this addendum documents the requested evolution. Current implementation and verification are in [STATUS](STATUS.md), [TASKS](TASKS.md), and [MANUAL_TESTING](MANUAL_TESTING.md).
 
-## Baseline and boundaries
+## Course delivery update — 2026-12-15
+
+The stage records below supersede the original planning assumptions. The browser MVP through Stage 5 is accepted at `f60bd07`. **MVP-24 is a required course deliverable** for the phone home-screen version (手机桌面版小程序). Await the professor’s exact platform, installation, connectivity and assessment instructions before choosing an implementation. No phone delivery or deployment has occurred. Review actual build and runtime risks, including unresolved dependency advisories, before mobile deployment. See [open work](STATUS.md#open-work).
+
+## Historical baseline and boundaries
 
 The current browser implementation recognizes Korean ingredient names only; users enter quantities/units, can leave expiration dates blank, confirm and save, and retain inventory after refresh. The user reported six passes on 2026-12-07. Those results do not establish quantity inference, new units, batch confirmation, multilingual behavior, or physical-device compatibility.
 
@@ -22,7 +26,7 @@ Preserve checkpoint f627a2b and Git history, existing inventory, manual input, l
 | Real mobile camera and recognition testing                                | MVP-09         | Establish a separately reviewed secure mobile-to-backend transport; current loopback service is not phone access. Test on real devices and record actual device/OS/browser or native runtime. Cover camera/gallery permissions, capture/preview, consent, recognition, corrections/units, save/refresh, cancellation, poor connectivity and manual fallback. Report platforms not exercised. Do not simply bind the service to the LAN.                                                                                               |
 | Home-screen installation and final deployment last                        | MVP-24         | Explicitly deferred until the final phase, after core workflow, unit/localization, privacy/security and mobile testing gates. Obtain separate authorization and agree deployment target/costs before implementation or publishing. No manifest/service worker/install prompt/hosting deployment in this documentation task.                                                                                                                                                                                                           |
 
-## Implementation decisions still to make
+## Original planning questions (2026-12-07)
 
 Examples such as an item, bunch, package, piece or spoon illustrate everyday use; they are **not an approved final unit set**, equivalent sizes, or default conversion factors. Define ingredient-specific relationships and behavior when conversion is impossible. Grams/ml remain usable rather than being removed.
 
