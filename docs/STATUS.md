@@ -1,6 +1,12 @@
 # Current project status
 
-2026-12-15 (Asia/Seoul) — Root Codex. Stage 6 complete on main, based on 2cfa817. The user [approved the final browser design](MANUAL_TESTING.md#stage-6-visual-review) including colors, type, layout and overall style. Await explicit authorization for Stage 7 security review. No push, deployment, dependency changes or live AI requests.
+2026-12-15 (Asia/Seoul) — Root Codex. Stage 7 [accepted for the local Mac classroom demo](MANUAL_TESTING.md#stage-7-local-security-acceptance) on main over 25b6e20. Owner confirmed the service-account binding, Gemini-only API restriction and free tier. Publication and mobile deployment remain separate decisions. No live calls, account changes, deployment, history rewrites or push. [Stage 6 visual acceptance](MANUAL_TESTING.md#stage-6-visual-review) retained.
+
+## Stage 7 targeted hardening
+
+- [Audit, fixes and residual risk](SECURITY.md). Both npm audits went from 1 critical and 3 moderate to 3 moderate only. Two lock entries changed. Image handling, frontend startup scripts, tests and docs updated. No UI, recipe or inventory rule changes.
+- npm run typecheck, npm run lint, npm run format:check, npm run build, npm test (230/230) and npm run test:e2e (37/37) passed. Isolated offline iOS/Android JS exports inspected, no device install. Existing Vitest native config loader warning.
+- Existing static server on 127.0.0.1:8081 serves dist. The owner restarted the hardened backend (`npm run server`) and reported `configured`. The listener was verified on 127.0.0.1:8787. A non-blocking Node.js module-type warning remains. No live authentication or recognition was verified. Regression tests used isolated mock servers.
 
 ## Final styling pass
 
@@ -38,4 +44,4 @@ D-017 supersedes the initial palette. Rechecked type, lint, formatting, web buil
 ## Open risks
 
 - D-013 and MVP-32 remain unchanged. Stage 3 core and safety passed, live counts partially passed. A potato on cabbage was marked overlapping and left unknown. Possible conservative overlap, wider count coverage and real specialized household units remain open. Both authorized live calls were used in Stage 3.
-- MVP-10 remains open. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. No fresh online audit or upgrades. MVP-13 has a fallback but no verified root cause. MVP-12 passed visual acceptance. Further menu expansion is outside the accepted classroom scope.
+- MVP-10 review completed. Residual risk tracked for MVP-24. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. See the newer Stage 7 audit above. MVP-13 has a fallback but no verified root cause. MVP-12 passed visual acceptance. Further menu expansion is outside the accepted classroom scope.

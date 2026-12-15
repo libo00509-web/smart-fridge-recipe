@@ -89,7 +89,7 @@ export function createRecognitionServer(options: {
     res.on('close', disconnected);
     try {
       const body = await readBody(req);
-      const images = await prepareImages(body);
+      const images = await prepareImages(body, controller.signal);
       if (controller.signal.aborted) throw new RecognitionError('TIMEOUT', 504);
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]);
       const proposals = await recognize(images, options.apiKey, signal, options.request);
@@ -136,7 +136,9 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
     const onEnd = () => {
       cleanup();
       try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+        const raw = Buffer.concat(chunks, length);
+        chunks = [];
+        resolve(JSON.parse(raw.toString('utf8')));
       } catch {
         reject(new RecognitionError('INVALID_REQUEST'));
       } finally {

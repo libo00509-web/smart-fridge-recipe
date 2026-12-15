@@ -1,24 +1,35 @@
+import {
+  exceedsPhotoLimits,
+  imageMime,
+  MAX_FILE_BYTES,
+  MAX_PIXELS,
+  MAX_UPLOAD_BYTES,
+} from './imageLimits';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { recognitionMessages } from './client';
 export async function preparePhoto(
   photo: ImagePickerAsset,
+  signal?: AbortSignal,
 ): Promise<{ data: string; mimeType: string }> {
-  if ((photo.fileSize ?? 0) > 12 * 1024 * 1024)
-    throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
-  let bitmap: ImageBitmap;
+  if (exceedsPhotoLimits(photo)) throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
+  let bitmap: ImageBitmap | undefined;
+  let canvas: HTMLCanvasElement | undefined;
   try {
-    const blob = await (await fetch(photo.uri)).blob();
-    if (blob.size > 12 * 1024 * 1024) throw new Error('size');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) throw new Error('type');
+    signal?.throwIfAborted();
+    if (!photo.file && !/^(blob:|data:image\/(jpeg|png|webp);base64,)/i.test(photo.uri))
+      throw new Error();
+    const blob = photo.file ?? (await (await fetch(photo.uri, { signal })).blob());
+    if (blob.size > MAX_FILE_BYTES) throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
+    const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    if (!blob.type || imageMime(header) !== blob.type) throw new Error();
+    signal?.throwIfAborted();
     bitmap = await createImageBitmap(blob);
-  } catch {
-    throw new Error(recognitionMessages.INVALID_IMAGE);
-  }
-  try {
-    if (bitmap.width * bitmap.height > 24_000_000)
+    signal?.throwIfAborted();
+    if (!bitmap.width || !bitmap.height) throw new Error();
+    if (bitmap.width * bitmap.height > MAX_PIXELS)
       throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
     const ratio = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
     canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
     const ctx = canvas.getContext('2d');
@@ -26,11 +37,24 @@ export async function preparePhoto(
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    bitmap = undefined;
     const data = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
-    canvas.width = canvas.height = 0;
+    if (
+      data &&
+      (data.length * 3) / 4 - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0) >
+        MAX_UPLOAD_BYTES
+    )
+      throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
     if (!data) throw new Error(recognitionMessages.INVALID_IMAGE);
     return { data, mimeType: 'image/jpeg' };
+  } catch (error) {
+    if (signal?.aborted) throw new Error(recognitionMessages.TIMEOUT);
+    if (error instanceof Error && error.message === recognitionMessages.IMAGE_TOO_LARGE)
+      throw error;
+    throw new Error(recognitionMessages.INVALID_IMAGE);
   } finally {
-    bitmap.close();
+    bitmap?.close();
+    if (canvas) canvas.width = canvas.height = 0;
   }
 }

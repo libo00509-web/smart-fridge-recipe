@@ -147,3 +147,7 @@ Preserve the existing navigation, dietary checks, quantity verification and dedu
 ## D-017 — Cream and apricot styling (2026-12-15)
 
 The user retained D-016's layout and photos and replaced its palette and heavy weights. Use cream pages, warm neutral cards, apricot controls and dark brown text. Keep warning and expiry colors distinct. Use local PingFang SC or Apple SD Gothic Neo by locale, with installed Noto and platform fallbacks. No font files or network fonts. Body 400, buttons 500, headings 500–600. The user approved the final look in the running browser app on 2026-12-15.
+
+## D-018 — Targeted local hardening (2026-12-15)
+
+Keep Expo 58 and its supported fingerprint range. Apply two compatible lock updates and defer the remaining matcher chain rather than force an incompatible override. Share image signatures and size limits across the local client and server. Validate actual decoded format on the server, preserve explicit consent and require manual inventory review. Use a single macOS client launcher with dotenv and client-variable inlining disabled. Keep server configuration separate. See [evidence and deployment gates](SECURITY.md).

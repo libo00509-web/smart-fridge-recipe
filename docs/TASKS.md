@@ -18,7 +18,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-07 | Photo selection, recognition and failure recovery          | done   | MVP-04                                                         | Root Codex, 2026-12-06 |
 | MVP-08 | End-to-end validation and demonstration handoff            | todo   | MVP-06, MVP-07                                                 | —                      |
 | MVP-09 | Physical iOS/Android verification                          | todo   | MVP-06                                                         | —                      |
-| MVP-10 | Review cross-spawn and Expo fingerprint/minimatch risks    | todo   | MVP-01                                                         | —                      |
+| MVP-10 | Review cross-spawn and Expo fingerprint/minimatch risks    | done   | MVP-01                                                         | —                      |
 | MVP-11 | Actual recipe images                                       | done   | MVP-05                                                         | Root Codex, 2026-12-15 |
 | MVP-12 | UI and UX improvements                                     | done   | MVP-04, MVP-05                                                 | —                      |
 | MVP-13 | Investigate intermittent missing icons                     | todo   | MVP-01                                                         | —                      |
@@ -156,6 +156,8 @@ Still unverified as of this report: manual browser passes are not physical-devic
 - Record device/OS/runtime versions and limitations separately from browser results.
 
 ### MVP-10
+
+Review completed 2026-12-15. See [MVP-42 evidence](SECURITY.md). Reassess the remaining Expo chain before deployment under MVP-24.
 
 Updated evidence (2026-12-06): online npm audit reports three moderate findings plus one critical finding in existing cross-spawn 7.0.6 (Windows process-spawning advisories). The checkpoint already contains that same version; no existing dependency versions changed when adding Sharp. New recognition code does not use cross-spawn. Do not report the repository audit clean or blindly downgrade Expo. Assess compatible targeted updates separately.
 
@@ -312,3 +314,7 @@ Done — Root Codex, 2026-12-15. Implemented D-016 across eight screens. 221 uni
 ### MVP-41 — Stage 6 final styling
 
 Done — Root Codex, 2026-12-15. D-017 applied across eight screens. 64 responsive states, 37 browser passes and 12 updated screenshots. Final visual approval recorded under MVP-12 and MAN-S6-01.
+
+### MVP-42 — Stage 7 targeted hardening
+
+Implementation and automated checks complete — Root Codex, 2026-12-15. Two compatible lock changes, stricter image processing and shared client environment isolation. See [security notes](SECURITY.md) for 267 checks, remaining three moderate findings and deferred mobile requirements. Done for the local Mac demo. The owner confirmed restrictions, free tier and successful backend restart (MAN-S7-01/02). No live provider verification. No publication.

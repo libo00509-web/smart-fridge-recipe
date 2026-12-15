@@ -18,7 +18,8 @@ import {
   saveInventoryV2 as saveInventory,
 } from '../storage/inventoryStorage';
 import * as ImagePicker from 'expo-image-picker';
-import { proposalDrafts, requestRecognition } from '../recognition/client';
+import { exceedsPhotoLimits } from '../recognition/imageLimits';
+import { proposalDrafts, requestRecognition, recognitionMessages } from '../recognition/client';
 import { preparePhoto } from '../recognition/photos';
 import type { Category } from '../domain/recipeLibrary';
 export type Page =
@@ -80,7 +81,7 @@ export function useFridge() {
       const images = [];
       for (const photo of photos) {
         if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
-        images.push(await preparePhoto(photo));
+        images.push(await preparePhoto(photo, controller.signal));
       }
       if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
       const proposals = await requestRecognition(images, controller.signal);
@@ -257,7 +258,19 @@ export function useFridge() {
         ? await ImagePicker.launchCameraAsync(options)
         : await ImagePicker.launchImageLibraryAsync(options);
       if (result.canceled) return;
-      setPhotos((current) => [...current, ...result.assets].slice(0, 4));
+      const remaining = Math.max(0, 4 - photos.length);
+      const picked = result.assets.slice(0, remaining);
+      if (Platform.OS === 'web') {
+        const oversized = picked.some(exceedsPhotoLimits);
+        for (const asset of oversized ? result.assets : result.assets.slice(remaining)) {
+          if (asset.uri.startsWith('blob:')) URL.revokeObjectURL(asset.uri);
+        }
+        if (oversized) {
+          setError(recognitionMessages.IMAGE_TOO_LARGE!);
+          return;
+        }
+      }
+      setPhotos((current) => [...current, ...picked].slice(0, 4));
       setPhotoFailure(false);
       navigate('photos');
     } catch {

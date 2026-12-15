@@ -214,3 +214,12 @@ These are user observations. The [automated results](STATUS.md#stage-5-verificat
 **MAN-S6-01 — Passed, user-confirmed on 2026-12-15.** The user reviewed the running browser application and approved the cream and apricot palette, typography, overall layout and visual style. Earlier feedback retained the food illustrations and layout. This review preceded the Feather icon replacement. The original screenshots are omitted from the public history.
 
 The 64 viewport and language states and 37 browser journeys are automated evidence. This approval does not establish physical-device compatibility or a new live AI or timed result.
+
+## Stage 7 local security acceptance
+
+**Passed for the Mac classroom demo only, 2026-12-15.**
+
+- MAN-S7-01. The owner confirmed in Google Cloud that the Smart Fridge Recipe key is bound to a service account, restricted to the Gemini API and on a free-tier project. Permissions were unchanged and billing was not enabled.
+- MAN-S7-02. The owner verified and stopped the previous project backend, started the hardened service and observed `configured` on `127.0.0.1:8787`. A Node.js module-type warning did not prevent startup. No module changes were requested. A separate local socket check confirmed the loopback listener.
+
+The startup message indicates local configuration was loaded. No Google authentication, quota check, photo upload or live recognition was attempted in Stage 7. The 267 automated passes include simulated provider responses. Earlier Stage 3 live results retain their original scope. See [residual risks and deployment requirements](SECURITY.md).

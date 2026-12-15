@@ -1,3 +1,4 @@
+import { imageMime, MAX_PIXELS, MAX_UPLOAD_BYTES } from '../src/recognition/imageLimits.ts';
 import { safeProposals, type Proposal } from '../src/domain/aiSuggestions.ts';
 import sharp from 'sharp';
 
@@ -50,7 +51,7 @@ export function parseProposals(value: unknown, imageCount = 1): Proposal[] {
   return safeProposals([...found.values()], imageCount);
 }
 
-export async function prepareImages(body: unknown): Promise<Buffer[]> {
+export async function prepareImages(body: unknown, signal?: AbortSignal): Promise<Buffer[]> {
   if (!body || typeof body !== 'object') throw new RecognitionError('INVALID_REQUEST');
   const { consent, images } = body as { consent?: unknown; images?: unknown };
   if (consent !== true) throw new RecognitionError('CONSENT_REQUIRED');
@@ -58,9 +59,11 @@ export async function prepareImages(body: unknown): Promise<Buffer[]> {
     throw new RecognitionError('INVALID_IMAGE');
   const output: Buffer[] = [];
   for (const image of images) {
+    if (signal?.aborted) throw new RecognitionError('TIMEOUT', 504);
     if (!image || typeof image !== 'object') throw new RecognitionError('INVALID_IMAGE');
     const { data, mimeType } = image;
     if (
+      typeof mimeType !== 'string' ||
       !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType) ||
       typeof data !== 'string' ||
       data.length > 2.8 * 1024 * 1024 ||
@@ -69,28 +72,41 @@ export async function prepareImages(body: unknown): Promise<Buffer[]> {
     )
       throw new RecognitionError('INVALID_IMAGE');
     const buffer = Buffer.from(data, 'base64');
-    if (!buffer.length || buffer.length > 2 * 1024 * 1024)
+    if (!buffer.length || buffer.length > MAX_UPLOAD_BYTES)
       throw new RecognitionError('IMAGE_TOO_LARGE', 413);
+    if (imageMime(buffer) !== mimeType) throw new RecognitionError('INVALID_IMAGE');
+    let input: ReturnType<typeof sharp> | undefined;
     try {
-      const input = sharp(buffer, {
-        limitInputPixels: 24_000_000,
+      input = sharp(buffer, {
+        limitInputPixels: MAX_PIXELS,
         failOn: 'warning',
         animated: false,
       });
       const metadata = await input.metadata();
-      if (!['jpeg', 'png', 'webp'].includes(metadata.format ?? '') || (metadata.pages ?? 1) > 1)
+      if (
+        mimeType !== 'image/' + metadata.format ||
+        !metadata.width ||
+        !metadata.height ||
+        metadata.width * metadata.height > MAX_PIXELS ||
+        (metadata.pages ?? 1) > 1
+      )
         throw new Error('Unsupported image');
+      if (signal?.aborted) throw new RecognitionError('TIMEOUT', 504);
       // Sharp removes EXIF/XMP/IPTC by default. Never call withMetadata/keepMetadata.
       output.push(
         await input
+          .timeout({ seconds: 8 })
           .rotate()
           .resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true })
           .flatten({ background: '#ffffff' })
           .jpeg({ quality: 80 })
           .toBuffer(),
       );
-    } catch {
+    } catch (error) {
+      if (error instanceof RecognitionError) throw error;
       throw new RecognitionError('INVALID_IMAGE');
+    } finally {
+      input?.destroy();
     }
   }
   return output;

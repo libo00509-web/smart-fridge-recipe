@@ -55,6 +55,8 @@ python3 -m http.server 8081 --bind 127.0.0.1 --directory dist
 
 Open [http://127.0.0.1:8081](http://127.0.0.1:8081). Keep the same address for stored data. For development instead, run `npm run web -- --port 8081` and open [http://localhost:8081](http://localhost:8081). Use one frontend at a time. Stop an owned process with Ctrl+C. Rebuild after application changes.
 
+Use the documented npm commands on macOS. They route Expo through `npm run client --` to remove inherited Gemini credentials, disable automatic dotenv loading and disable public client variable inlining. Direct Expo commands and outside build services bypass this wrapper.
+
 **Real recognition only.** In the project root, provide `GEMINI_API_KEY` privately in `.env.local` using the variable name in [.env.example](.env.example). Use a verified unbilled project. Never publish the file, print the value, embed it in the browser or use an `EXPO_PUBLIC_` variable. In a separate terminal at the same root run:
 
 ```sh
@@ -65,19 +67,19 @@ The local backend binds to `127.0.0.1:8787` and reads the key on startup. Restar
 
 ## Verification and remaining work
 
-Stage 6 passed **258 automated checks**, retaining the 256 Stage 5 cases and adding two browser cases. [Visual acceptance](docs/MANUAL_TESTING.md#stage-6-visual-review) passed on 2026-12-15.
+Stage 7 passed [local Mac security acceptance](docs/MANUAL_TESTING.md#stage-7-local-security-acceptance) and **267 automated checks**, retaining all 258 Stage 6 cases and adding nine image security checks. [Visual acceptance](docs/MANUAL_TESTING.md#stage-6-visual-review) passed on 2026-12-15.
 
 | Command                                                     | Recorded result                                  |
 | ----------------------------------------------------------- | ------------------------------------------------ |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | Passed                                           |
-| `npm test`                                                  | 221 unit, storage and backend checks in 9 files  |
+| `npm test`                                                  | 230 unit, storage and backend checks in 10 files |
 | `npm run build`                                             | Web export passed                                |
 | `npm run test:e2e`                                          | 37 Playwright Chrome journeys against the export |
-| **Total automated cases**                                   | **258 / 258**                                    |
+| **Total automated cases**                                   | **267 / 267**                                    |
 
 `npm run check` combines type checking, lint, formatting and unit tests. Build before browser tests. Playwright uses local Chrome, synthetic or sample data and mocked AI. [User acceptance](docs/MANUAL_TESTING.md) includes five Stage 4 and six Stage 5 checks. Two separately authorized Stage 3 photo trials showed working review and safety controls with partial count accuracy. A visible potato flagged as overlapping was left unknown.
 
-Still open: measured first-use photo-to-recipe timing, physical-device checks, the required phone home-screen version, intermittent icons and dependency risk review before deployment. The historical audit recorded three moderate findings and one critical finding. See [current status](docs/STATUS.md) for scope and limitations. No mobile deployment is claimed.
+Still open: measured first-use photo-to-recipe timing, physical-device checks, the required phone home-screen version, intermittent icons and dependency risk review before deployment. Stage 7 cleared the critical finding. Three moderate findings remain on the Expo fingerprint path. See [security and deployment notes](docs/SECURITY.md). See [current status](docs/STATUS.md) for scope and limitations. No mobile deployment is claimed.
 
 ## Project records
 
