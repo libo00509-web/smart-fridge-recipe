@@ -1,22 +1,22 @@
 # Current project status
 
-2026-12-14 (Asia/Seoul) — Root Codex. Stage 4 implementation, automated checks and user browser acceptance complete on main, based on e2f31b3. Changes remain unstaged and uncommitted. No push, deployment, dependency change or live API call.
+2026-12-15 (Asia/Seoul) — Root Codex. Stage 5 classroom scope implemented, automatically verified and accepted by the user on main, based on 95095e9. All changes are unstaged. No commit, push, deployment, new paid API, Gemini call or dependency change.
 
-## Stage 4 verification
+## Stage 5 verification
 
-- [MVP-23/35 scope](NEXT_PHASE_REQUIREMENTS.md#stage-4) and D-014 cover Korean-default language persistence, bilingual entry and presentation, 12 units, 15 recipes and inventory invariance. Original PRD, recipe rules, inventory storage and recognition protocol remain unchanged.
-- Rebuilt web export with npm run build. The browser previously rendered a selected allergy without aria-checked. Added that attribute alongside native accessibilityState. The original npm run test:e2e -- tests/e2e/localization.spec.ts:193 passed individually, including retained serving sufficiency, allergy selection and exclusion of the egg recipe. No assertion changes.
-- npm run typecheck, npm run lint and npm run format:check passed after task-board formatting. npm test passed 218 tests in eight files including 20 localization tests. npm run test:e2e passed 32 journeys including nine bilingual journeys on Chrome at 390 × 844. Mocked AI and isolated stock only. The targeted case is included in the 32. Existing Vite loader and terminal color warnings remain.
-- User confirmed [MAN-S4-01–05](MANUAL_TESTING.md#stage-4-bilingual-acceptance). Sample quantities, review state and expiry dates were consistent. Physical-device verification remains open. Existing local commands are python3 -m http.server 8081 --bind 127.0.0.1 --directory dist and npm run server on 8787. The sample review only needs the frontend. No persistent server was added.
+- See D-015 and MVP-37. Home opens a bilingual library with no stock required. Seven Chinese-style dishes, seven Korean-style dishes and one general dish under All. The shared diet predicate enforces allergy and avoidance settings. Returning from details retains category. Library cooking requires sufficient and verified stock. Recommendation and deduction paths retain their prior rules.
+- All 15 original recipes and authored portions preserved. [Local AI illustrations](../assets/recipes/manifest.json) total 1,348,400 bytes, 800 × 600 WebP each. Visually inspected all 15 and Chinese library/detail screenshots. No stock photos or private photos used.
+- npm run typecheck, npm run lint, npm run format:check and npm run build passed. npm test passed 221 tests in nine files. npm run test:e2e passed 35 Chrome journeys on the final export. Six new tests cover catalog/asset completeness, category browsing, dietary exclusions, image fallback, navigation and unchanged stock. Existing 250 tests retained. AI mocked throughout. Existing Vite loader and terminal color warnings remain.
+- Stage 4 user acceptance MAN-S4-01–05 and Stage 3 evidence remain historical. The user confirmed all six [Stage 5 classroom checks](MANUAL_TESTING.md#stage-5-classroom-acceptance). Existing frontend uses python3 -m http.server 8081 --bind 127.0.0.1 --directory dist. The existing npm run server on 8787 is unnecessary for this demonstration. No new persistent services.
 
-## Checkpoint review
+## Stage 5 checkpoint review
 
-- Reviewed 29 paths against e2f31b3 (21 modified, eight new). Six docs, 21 application files and two localization suites. No new photo, personal inventory export, private configuration, generated output or dependency change in scope.
-- This acceptance update touched only MANUAL_TESTING, STATUS and TASKS. No source or test file was newer than the tested export. Reused the 250 passes above without another full run.
-- Checked 27 ignored paths and found no tracked ignored files. Exact local key and common credential patterns had zero matches across 101 eligible project files and 15 web export files. Pattern checks cannot guarantee detection of every secret.
-- Await explicit user approval before staging or committing. Recheck paths and sensitive content before the proposed local commit `Add Korean and Simplified Chinese support and verify inventory consistency`. No push or next-phase work authorized.
+- Reviewed the same 34 paths against 95095e9. The 13 modified files and 21 new files comprise six documents, ten application files, two test files, 15 original AI illustrations and one provenance manifest.
+- Only MANUAL_TESTING, STATUS and TASKS changed during acceptance recording. The non-document digest matched the verified build session, so the 221 unit/backend and 35 browser passes were reused without rerunning tests. The PRD matches dd6e4e7 byte for byte. All seven previous commits remain in history.
+- Exact local key and common credential scans found zero matches across 122 eligible project files and 30 web export files. All 27 ignore probes passed. No tracked ignored files, personal inventory exports, test photos or generated build files in scope. Pattern scans cannot rule out every possible secret.
+- Await explicit approval before staging or committing. Recheck the same paths and staged content at that time. No push authorized.
 
 ## Open risks
 
 - D-013 and MVP-32 remain unchanged. Stage 3 core and safety passed, live counts partially passed. A potato on cabbage was marked overlapping and left unknown. Possible conservative overlap, wider count coverage and real specialized household units remain open. Both authorized live calls were used in Stage 3.
-- MVP-10 remains open. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. No fresh online audit or upgrades. Physical-device testing, intermittent icons, recipe images, menu expansion, redesign and final installation/deployment remain separate work.
+- MVP-10 remains open. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. No fresh online audit or upgrades. Physical-device testing, intermittent icons, deferred menu expansion, redesign and final installation/deployment remain separate work.

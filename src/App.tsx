@@ -10,6 +10,7 @@ import { PhotoScreen } from './screens/PhotoScreen';
 import { EntryScreen } from './screens/EntryScreen';
 import { InventoryScreen } from './screens/InventoryScreen';
 import { RecommendScreen } from './screens/RecommendScreen';
+import { RecipeLibraryScreen } from './screens/RecipeLibraryScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { CookingScreen } from './screens/CookingScreen';
 import { AppModals } from './screens/AppModals';
@@ -40,6 +41,7 @@ function FridgeApp() {
     entry: EntryScreen,
     inventory: InventoryScreen,
     recommend: RecommendScreen,
+    library: RecipeLibraryScreen,
     detail: DetailScreen,
     cook: CookingScreen,
   };

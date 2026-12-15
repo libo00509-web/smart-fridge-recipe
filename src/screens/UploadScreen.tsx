@@ -74,6 +74,7 @@ export function UploadScreen({ app }: { app: FridgeController }) {
         >
           {t('샘플 식재료로 체험하기')}
         </Link>
+        <Link onPress={() => navigate('library')}>{t('전체 레시피 보기')}</Link>
         {inventory.length > 0 && (
           <Link onPress={() => navigate('inventory')}>{t('내 냉장고 보기')}</Link>
         )}

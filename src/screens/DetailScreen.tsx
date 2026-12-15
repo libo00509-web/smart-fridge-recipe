@@ -1,7 +1,8 @@
+import { RecipeImage } from '../ui/RecipeImage';
 import { useI18n } from '../i18n/context';
 import { Switch, Text, View } from 'react-native';
 import { availabilityLabels, planUsage } from '../domain/recipesV2';
-import { Button, Icon, Screen } from '../ui/components';
+import { Button, Screen } from '../ui/components';
 import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function DetailScreen({ app }: { app: FridgeController }) {
@@ -33,7 +34,10 @@ export function DetailScreen({ app }: { app: FridgeController }) {
       onBack={back}
       footer={
         <Button
-          disabled={match.verificationCount > 0}
+          disabled={
+            match.verificationCount > 0 ||
+            (app.detailOrigin === 'library' && match.missingCount > 0)
+          }
           onPress={() => {
             setDeductions(planUsage(match, inventory));
             navigate('cook');
@@ -43,17 +47,12 @@ export function DetailScreen({ app }: { app: FridgeController }) {
         </Button>
       }
     >
-      <View
-        style={{
-          height: 160,
-          backgroundColor: colors.gray,
-          borderRadius: 16,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <Icon name="heroPlaceholder" />
-      </View>
+      <RecipeImage recipe={match.recipe} variant="hero" />
+      {app.detailOrigin === 'library' && match.missingCount > 0 && (
+        <Text style={s.muted}>
+          {t('재료가 부족해요. 레시피를 보고 필요한 재료를 먼저 등록해 주세요.')}
+        </Text>
+      )}
       <View style={s.stack}>
         <Text style={s.large}>{t(match.recipe.name)}</Text>
         <Text style={s.muted}>
@@ -63,18 +62,21 @@ export function DetailScreen({ app }: { app: FridgeController }) {
           {t('인분')}
         </Text>
       </View>
-      <View style={[s.notice, match.soonNames.length ? s.warning : {}]}>
-        <Text style={s.label}>{t('추천 이유')}</Text>
-        <Text style={s.text}>
-          {match.soonNames.length
-            ? t('유통기한이 얼마 남지 않은 {0}를 우선 사용할 수 있어요.', [
-                match.soonNames.map(ingredientName).join(', '),
-              ])
-            : match.verificationCount
-              ? t('보유 재료의 양과 단위를 직접 확인해 주세요.')
-              : t('선택한 조건과 확인된 재고에 맞는 요리예요.')}
-        </Text>
-      </View>
+      {app.detailOrigin === 'recommend' && (
+        <View style={[s.notice, match.soonNames.length ? s.warning : {}]}>
+          <Text style={s.label}>{t('추천 이유')}</Text>
+          <Text style={s.text}>
+            {match.soonNames.length
+              ? t('유통기한이 얼마 남지 않은 {0}를 우선 사용할 수 있어요.', [
+                  match.soonNames.map(ingredientName).join(', '),
+                ])
+              : match.verificationCount
+                ? t('보유 재료의 양과 단위를 직접 확인해 주세요.')
+                : t('선택한 조건과 확인된 재고에 맞는 요리예요.')}
+          </Text>
+        </View>
+      )}
+      <Text style={s.muted}>{t('AI로 만든 요리 예시 이미지예요.')}</Text>
       {preferences.quantityMode === 'household' && (
         <Text style={s.muted}>
           {t(

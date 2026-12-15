@@ -26,7 +26,7 @@ See [Code structure](docs/ARCHITECTURE.md) for module responsibilities and data 
 
 React Native, Expo, and TypeScript, with browser support for the class demonstration and native configuration for iOS/Android. Inventory uses local device storage without login. Cloud synchronization and Supabase are deferred.
 
-Working paths include manual entry, review of explicitly labeled sample data, inventory editing/use/disposal, 15 curated Korean recipes, dietary settings, recipe details, and confirmed post-cooking deductions.
+Working paths include manual entry, review of explicitly labeled sample data, inventory editing/use/disposal, 15 bilingual home recipes, dietary settings, recipe details, and confirmed post-cooking deductions.
 
 Real Google Gemini ingredient recognition is integrated for the Mac browser through a loopback-only backend. Each submission requires explicit consent; results contain Korean names and reviewed count suggestions for allowlisted visible ingredients. Counts default to estimated; uncertain/overlapping/multi-photo amounts remain unknown, with dates blank. Explicit batch or individual review precedes a separate save. Manual input and labeled samples remain available. Physical phones and native recognition are not verified or enabled for this local-only stage. See [recognition setup and boundaries](docs/RECOGNITION.md).
 
@@ -64,7 +64,9 @@ Manual and sample modes need no key or backend. Real recognition requires a free
 
 ## Quick demonstration
 
-The user has confirmed ten manual browser scenarios passed, including inventory, recommendations, dietary filters, quantity handling, cooking deductions, and refresh persistence. See the [manual testing report](docs/MANUAL_TESTING.md), recorded 2026-12-04. The local-browser AI integration is now implemented; wider real-photo accuracy testing, actual recipe images, UI/UX improvements, investigation of intermittent missing icons, and physical-device testing remain outstanding; see [the task board](docs/TASKS.md).
+For a no-stock classroom tour, choose **전체 레시피 보기 / 浏览全部菜谱** on the home screen. Select all, Chinese or Korean dishes and open a card. The 15 bundled [AI-generated dish illustrations](assets/recipes/manifest.json) need no external image host or recognition API. Diet and allergy exclusions still apply. Category selection survives the return from details. Browsing does not write inventory.
+
+The user has confirmed ten manual browser scenarios passed, including inventory, recommendations, dietary filters, quantity handling, cooking deductions, and refresh persistence. See the [manual testing report](docs/MANUAL_TESTING.md), recorded 2026-12-04. The local-browser AI integration is now implemented; wider real-photo accuracy testing, UI/UX improvements, investigation of intermittent missing icons, and physical-device testing remain outstanding; see [the task board](docs/TASKS.md).
 
 1. Open the app and choose **샘플 식재료로 체험하기**.
 2. Press **확인 완료** for each sample ingredient, then **재고에 추가**.

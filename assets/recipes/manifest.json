@@ -1,0 +1,23 @@
+{
+  "source": "OpenAI built-in image generation in Codex, 2026-12-15. Original text prompts based on the project's recipe ingredients. No input photos or third-party stock assets.",
+  "usage": "AI-generated recipe illustrations for classroom demonstration and inclusion in this public project. Under OpenAI Terms of Use (Content), the user owns output as between the user and OpenAI to the extent permitted by law. Outputs may be similar to others. No exclusive copyright or third-party license asserted.",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "processing": "Local sharp resize to 800 x 600 and WebP compression at quality 82. Metadata stripped.",
+  "files": {
+    "tofu-leek": "tofu-leek.webp",
+    "egg-leek": "egg-leek.webp",
+    "tofu-egg-soup": "tofu-egg-soup.webp",
+    "potato-onion": "potato-onion.webp",
+    "tomato-egg": "tomato-egg.webp",
+    "mushroom-tofu": "mushroom-tofu.webp",
+    "zucchini": "zucchini.webp",
+    "cabbage-egg": "cabbage-egg.webp",
+    "egg-rice": "egg-rice.webp",
+    "carrot-rice": "carrot-rice.webp",
+    "potato-soup": "potato-soup.webp",
+    "cucumber-tofu": "cucumber-tofu.webp",
+    "broccoli": "broccoli.webp",
+    "milk-egg": "milk-egg.webp",
+    "chicken-cabbage": "chicken-cabbage.webp"
+  }
+}

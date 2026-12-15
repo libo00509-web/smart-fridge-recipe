@@ -20,10 +20,14 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { proposalDrafts, requestRecognition } from '../recognition/client';
 import { preparePhoto } from '../recognition/photos';
-export type Page = 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
+import type { Category } from '../domain/recipeLibrary';
+export type Page =
+  'library' | 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
 type Consumption = UsageDraft;
 export function useFridge() {
   const [page, setPage] = useState<Page>('upload');
+  const [category, setCategory] = useState<Category>('전체');
+  const [detailOrigin, setDetailOrigin] = useState<'library' | 'recommend'>('recommend');
   const [inventory, setInventory] = useState<Ingredient[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -173,6 +177,8 @@ export function useFridge() {
   }, []);
 
   function navigate(next: Page) {
+    if (next === 'detail' && (page === 'library' || page === 'recommend')) setDetailOrigin(page);
+    if (next === 'library' && page === 'upload') setCategory('전체');
     setError('');
     setMessage('');
     setPage(next);
@@ -180,7 +186,7 @@ export function useFridge() {
   function back() {
     cancelRecognition();
     if (page === 'cook') navigate('detail');
-    else if (page === 'detail') navigate('recommend');
+    else if (page === 'detail') navigate(detailOrigin);
     else if (page === 'entry' || page === 'photos') {
       setDrafts([]);
       setPhotos([]);
@@ -295,6 +301,9 @@ export function useFridge() {
     setPhotoFailure,
     privacy,
     setPrivacy,
+    category,
+    setCategory,
+    detailOrigin,
     showDiet,
     setShowDiet,
     preferences,

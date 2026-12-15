@@ -67,3 +67,7 @@ Accepted scope on 2026-12-14 (MVP-23/35). This supersedes earlier scheduling of 
 - Accept both languages for catalog ingredients and known restrictions. Render recognized catalog names locally and retain unknown names and custom identities. Preserve the original provider evidence.
 - Switching must preserve draft review, quantity status, inventory bytes, restrictions, matching, serving adjustments, sufficiency confirmations and deductions. Browser and native checkbox states must use the same selection.
 - Use mocked AI and isolated storage for regressions. Reuse Stage 3 evidence. No change to the Gemini protocol, safety rules, recipes, dependencies or deployment.
+
+## Stage 5
+
+The 2026-12-15 classroom scope supersedes the previous expansion proposal for MVP-11 and MVP-22. Retain all 15 IDs, ingredients, both portion sets and instructions. Require a distinct local, documented realistic illustration per recipe on browse cards, recommendations and details. Home must open a bilingual library without stock. Offer All, Chinese and Korean filters and preserve the category on return. Retain dietary exclusions, quantity review and explicit stock updates. Verify image failure recovery and read-only browsing. No additional recipes, search, favorites, menu planning, AI feature changes, dependency upgrades or deployment.

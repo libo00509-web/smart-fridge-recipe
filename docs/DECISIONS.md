@@ -127,3 +127,11 @@ Record material decisions here with date, status, reason, and consequences. Add 
 ## D-014 — Separate language from inventory identity (accepted 2026-12-14)
 
 Use Korean source strings and parameterized Simplified Chinese resources in `src/i18n/messages.ts`. Keep display formatting in `format.ts` and normalize known bilingual inputs in `input.ts` before existing domain validation. Preserve existing custom identities. Persist only the locale in `smart-fridge.language.v1`. Rewriting stored names on switch would risk changing matching and AI evidence. Source copy edits require corresponding resource and placeholder checks. Expose the same allergy selection through both web aria-checked and native accessibilityState.
+
+## D-015 — Classroom recipe library (accepted 2026-12-15)
+
+The user reduced Stage 5 to the existing 15 dishes. Keep recipe and portion definitions untouched. Separate browsing labels and local image references use stable IDs. Seven Chinese-style and seven Korean-style dishes are editorial groups. Milk scrambled eggs appear only under All as general home cooking.
+
+Reuse the diet, allergy and avoidance predicate from recommendations. Browsing ignores ranking, available-only, time and top-three restrictions. The library opens the existing detail view, omits recommendation claims, and blocks cooking with missing items or outstanding quantity checks. Recommendation behavior and the final explicit deduction step are unchanged.
+
+Original AI illustrations replace external image hosting. See the [asset record](../assets/recipes/manifest.json) for generation, processing and rights basis. The shared renderer uses a local icon if loading fails. Images illustrate appearance only. Use the ingredient list for restrictions and portions.

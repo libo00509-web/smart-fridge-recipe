@@ -217,12 +217,11 @@ export function matchRecipeV2(
   };
 }
 export function eligibleRecipe(recipe: Recipe, preferences: RuntimePreferences): boolean {
-  if (
-    recipe.minutes > preferences.minutes ||
-    !recipe.allergens ||
-    !recipe.diets?.includes(preferences.diet)
-  )
-    return false;
+  if (recipe.minutes > preferences.minutes) return false;
+  return fitsDiet(recipe, preferences);
+}
+export function fitsDiet(recipe: Recipe, preferences: RuntimePreferences): boolean {
+  if (!recipe.allergens || !recipe.diets?.includes(preferences.diet)) return false;
   const names = [...recipe.ingredients.map((r) => r.name), ...recipe.staples];
   const same = (a: string, b: string) => ingredientIdForName(a) === ingredientIdForName(b);
   return (

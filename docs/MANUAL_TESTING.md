@@ -195,3 +195,16 @@ User-confirmed browser results, 2026-12-14. All five checks passed.
 Separate read-only code check: `demoInventory()` in [inventory.ts](../src/domain/inventory.ts) assigns green onion the next local calendar day when the sample is opened. The observed date matches a 2026-12-14 start. Eggs and tofu have null expiry, displayed as blank by [UploadScreen](../src/screens/UploadScreen.tsx). This is preset sample behavior, independent of AI and language.
 
 Automated results are recorded separately in [STATUS](STATUS.md). Stage 3 MAN-S3-01–14 and LIVE-S3-01–02 remain historical evidence. No fresh live call. Physical-device accessibility and camera behavior remain unverified.
+
+## Stage 5 classroom acceptance
+
+The user formally accepted Stage 5 on 2026-12-15. All six browser checks passed.
+
+- MAN-S5-01. All 15 illustrations loaded, matched the dish names and met the user's visual expectations.
+- MAN-S5-02. Switching between All, Chinese and Korean categories worked.
+- MAN-S5-03. The tomato and scrambled egg detail page correctly displayed its image, ingredients, quantities, staple seasonings and cooking steps.
+- MAN-S5-04. Korean and Simplified Chinese switching preserved ingredient quantities and units.
+- MAN-S5-05. Returning from the detail view preserved the selected category.
+- MAN-S5-06. No obvious clipping, overlapping text or translation errors were found in the reviewed screens.
+
+These are user observations. The [automated results](STATUS.md#stage-5-verification) and developer image inspection are separate evidence. No new live recognition or physical-device verification is claimed.

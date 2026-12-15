@@ -1,3 +1,4 @@
+import { RecipeImage } from '../ui/RecipeImage';
 import { useI18n } from '../i18n/context';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { recommendV2 } from '../domain/recipesV2';
@@ -145,18 +146,7 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
                     {t('위')}
                   </Text>
                   <View style={s.row}>
-                    <View
-                      style={{
-                        width: 64,
-                        height: 64,
-                        borderRadius: 10,
-                        backgroundColor: index === 0 ? '#e2f8ed' : colors.gray,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Icon name="placeholder" />
-                    </View>
+                    <RecipeImage recipe={match.recipe} />
                     <View style={[s.stack, s.flex]}>
                       <View style={s.between}>
                         <Text style={[s.label, s.flex, { fontSize: 16 }]}>

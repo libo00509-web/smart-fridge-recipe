@@ -17,7 +17,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-08 | End-to-end validation and demonstration handoff            | todo   | MVP-06, MVP-07                                                 | —                      |
 | MVP-09 | Physical iOS/Android verification                          | todo   | MVP-06                                                         | —                      |
 | MVP-10 | Review Expo fingerprint/minimatch advisory                 | todo   | MVP-01                                                         | —                      |
-| MVP-11 | Actual recipe images                                       | todo   | MVP-05                                                         | —                      |
+| MVP-11 | Actual recipe images                                       | done   | MVP-05                                                         | Root Codex, 2026-12-15 |
 | MVP-12 | UI and UX improvements                                     | todo   | MVP-04, MVP-05                                                 | —                      |
 | MVP-13 | Investigate intermittent missing icons                     | todo   | MVP-01                                                         | —                      |
 | MVP-14 | Record user-reported manual browser test results           | done   | —                                                              | Root Codex, 2026-12-04 |
@@ -28,7 +28,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-19 | Everyday units, compatibility and safe storage migration   | done   | MVP-02                                                         | Root Codex, 2026-12-07 |
 | MVP-20 | Simplified review and explicit batch confirmation          | done   | MVP-18, MVP-19                                                 | —                      |
 | MVP-21 | New-unit recipe matching and inventory deductions          | done   | MVP-19                                                         | —                      |
-| MVP-22 | Expand recipes and agreed menu functionality               | todo   | MVP-21, MVP-23                                                 | —                      |
+| MVP-22 | Browse the existing bilingual recipe library               | done   | MVP-21, MVP-23                                                 | Root Codex, 2026-12-15 |
 | MVP-23 | Korean/Simplified Chinese localization and stable identity | done   | MVP-02                                                         | Root Codex, 2026-12-14 |
 | MVP-24 | Final-phase home-screen installation and deployment        | todo   | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
 | MVP-25 | Validate and create local AI checkpoint                    | done   | MVP-07, MVP-17                                                 | Root Codex, 2026-12-07 |
@@ -279,4 +279,12 @@ Done — Root Codex, 2026-12-14. MVP-23 implementation and automated verificatio
 
 ### MVP-36 — Stage 4 checkpoint preparation
 
-Done — Root Codex, 2026-12-14. Recorded user acceptance and verified sample presets. Reviewed 29 paths and reused 218 unit/backend and 32 browser passes. See [checkpoint review](STATUS.md#checkpoint-review). Staging and commit await separate user approval. No push.
+Done — Root Codex, 2026-12-14. Recorded user acceptance and verified sample presets. Reviewed 29 paths and reused 218 unit/backend and 32 browser passes. The subsequent Stage 4 local checkpoint is 95095e9.
+
+### MVP-37 — Stage 5 classroom recipe library
+
+Done — Root Codex, 2026-12-15. MVP-11 and MVP-22 completed under the narrowed classroom scope (D-015). All 15 original recipes retained. Local images, bilingual category navigation, safe filtering, missing stock and image fallback covered by [verification](STATUS.md). No expansion, search, favorites or planner. The user formally accepted all six [Stage 5 manual checks](MANUAL_TESTING.md#stage-5-classroom-acceptance).
+
+### MVP-38 — Stage 5 acceptance and checkpoint preparation
+
+Done — Root Codex, 2026-12-15. Recorded MAN-S5-01–06, verified the unchanged 34-file scope and reused the previous 256 automated passes. See [checkpoint review](STATUS.md#stage-5-checkpoint-review). Staging and local commit await separate authorization.
