@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { browse, categories, cuisine } from '../domain/recipeLibrary';
 import { useI18n } from '../i18n/context';
 import type { FridgeController } from '../state/useFridge';
@@ -29,12 +30,14 @@ export function RecipeLibraryScreen({ app }: { app: FridgeController }) {
               setSelected(currentMatch(recipe));
               navigate('detail');
             }}
-            style={[s.card, s.row, { padding: 10, backgroundColor: 'white' }]}
+            style={[s.row, { paddingBottom: 12, borderBottomWidth: 1, borderColor: colors.border }]}
           >
             <RecipeImage recipe={recipe} variant="library" />
             <View style={[s.stack, s.flex]}>
-              <Text style={[s.label, { color: colors.green }]}>{t(cuisine[recipe.id])}</Text>
               <Text style={[s.section, { fontSize: 16 }]}>{t(recipe.name)}</Text>
+              <Text style={[s.label, { color: colors.title, fontSize: 13 }]}>
+                {t(cuisine[recipe.id])}
+              </Text>
               <Text style={s.muted}>{t('{0}분', [recipe.minutes])}</Text>
             </View>
             <Icon name="right" />

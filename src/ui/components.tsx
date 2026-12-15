@@ -1,16 +1,16 @@
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { useI18n } from '../i18n/context';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
+  useWindowDimensions,
   Modal,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
   type TextInputProps,
 } from 'react-native';
+import { Text, TextInput } from './Typography';
 import { Image } from 'expo-image';
 import { colors, styles as s } from './theme';
 const icons = {
@@ -28,7 +28,33 @@ const icons = {
   close: require('../../assets/figma/43aba.svg'),
 };
 export type IconName = keyof typeof icons;
+const fallback: Record<IconName, string> = {
+  camera: '사진 찍기',
+  gallery: '사진 선택',
+  trash: '지우기',
+  down: '펼치기',
+  calendar: '달력',
+  plus: '추가하기',
+  edit: '편집',
+  right: '다음',
+  back: '이전',
+  placeholder: '그림',
+  heroPlaceholder: '그림',
+  close: '닫기',
+};
 export function Icon({ name }: { name: IconName }) {
+  const [failed, setFailed] = useState<IconName>();
+  const { t } = useI18n();
+  if (failed === name)
+    return (
+      <Text
+        aria-hidden
+        testID={'icon-fallback-' + name}
+        style={[s.label, { fontSize: 12, color: colors.title, textAlign: 'center', flexShrink: 1 }]}
+      >
+        {t(fallback[name])}
+      </Text>
+    );
   const size =
     name === 'edit'
       ? 18
@@ -42,6 +68,7 @@ export function Icon({ name }: { name: IconName }) {
   return (
     <Image
       source={icons[name]}
+      onError={() => setFailed(name)}
       style={{ width: size, height: size }}
       contentFit="contain"
       loading="eager"
@@ -65,7 +92,7 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={t(label)}
       onPress={onPress}
-      style={s.iconButton}
+      style={[s.iconButton, name === 'back' && { marginLeft: -10 }]}
     >
       <Icon name={name} />
     </Pressable>
@@ -89,6 +116,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={typeof children === 'string' ? children : undefined}
       accessibilityState={{ disabled: !!disabled || !!busy }}
       disabled={disabled || busy}
       onPress={onPress}
@@ -99,14 +127,18 @@ export function Button({
         pressed && { opacity: 0.7 },
       ]}
     >
-      {busy ? <ActivityIndicator color={colors.green} /> : icon && <Icon name={icon} />}
-      <Text style={s.buttonText}>{children}</Text>
+      {busy ? <ActivityIndicator color={colors.accent} /> : icon && <Icon name={icon} />}
+      <Text style={[s.buttonText, (disabled || busy) && s.disabledText]}>{children}</Text>
     </Pressable>
   );
 }
 export function Link({ children, onPress }: { children: ReactNode; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ paddingVertical: 8 }}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{ minHeight: 44, justifyContent: 'center' }}
+    >
       <Text style={s.link}>{children}</Text>
     </Pressable>
   );
@@ -123,7 +155,7 @@ export function Field({
       <Text style={s.label}>{t(label)}</Text>
       <TextInput
         accessibilityLabel={t(label)}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor={colors.muted}
         {...props}
         placeholder={props.placeholder ? t(props.placeholder) : undefined}
         style={[s.input, props.style]}
@@ -152,11 +184,14 @@ export function Chips<T extends string | number>({
             key={option}
             accessibilityRole="radio"
             accessibilityLabel={`${t(label)} ${t(option)}`}
+            aria-checked={option === value}
             accessibilityState={{ selected: option === value }}
             onPress={() => onChange(option)}
             style={[s.chip, option === value && s.selectedChip]}
           >
-            <Text style={s.text}>{t(option)}</Text>
+            <Text style={option === value ? [s.label, { color: colors.title }] : s.text}>
+              {t(option)}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -197,6 +232,7 @@ export function Select<T extends string | number>({
             <Pressable
               key={option}
               accessibilityRole="radio"
+              aria-checked={option === value}
               accessibilityState={{ selected: option === value }}
               accessibilityLabel={t(format(option))}
               style={[s.chip, value === option && s.selectedChip]}
@@ -252,28 +288,43 @@ export function Screen({
   onBack,
   children,
   footer,
+  edge = false,
+  scrollRef,
 }: {
   title: string;
   subtitle?: string;
   onBack?: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  edge?: boolean;
+  scrollRef?: Ref<React.ComponentRef<typeof ScrollView>>;
 }) {
   const { t } = useI18n();
-
+  const { width } = useWindowDimensions();
   return (
     <>
       <View style={s.header}>
-        <LanguageSwitcher />
         <View style={s.headingRow}>
           {onBack && <IconButton name="back" label={t('뒤로 가기')} onPress={onBack} />}
-          <Text accessibilityRole="header" style={[s.title, onBack && { fontSize: 22 }]}>
+          <Text
+            accessibilityRole="header"
+            style={[s.title, width < 365 && { fontSize: 17, lineHeight: 22 }]}
+          >
             {t(title)}
           </Text>
+          <LanguageSwitcher />
         </View>
-        {subtitle && <Text style={s.subtitle}>{t(subtitle)}</Text>}
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+      <ScrollView
+        ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          s.content,
+          width < 365 && { paddingHorizontal: 14, gap: 12 },
+          edge && { paddingHorizontal: 0, paddingVertical: 0, gap: 0 },
+        ]}
+      >
+        {subtitle && <Text style={s.subtitle}>{t(subtitle)}</Text>}
         {children}
       </ScrollView>
       {footer && <View style={s.footer}>{footer}</View>}

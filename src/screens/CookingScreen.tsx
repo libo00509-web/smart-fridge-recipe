@@ -1,5 +1,7 @@
+import { RecipeImage } from '../ui/RecipeImage';
 import { useI18n } from '../i18n/context';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { applyUsage, usageError } from '../domain/inventoryWorkflow';
 import { Button, Screen } from '../ui/components';
 import { UsageForm } from '../ui/UsageForm';
@@ -61,15 +63,18 @@ export function CookingScreen({ app }: { app: FridgeController }) {
         </>
       }
     >
-      <View style={s.mintPanel}>
-        <Text style={[s.label, { color: colors.green }]}>{t('조리한 메뉴')}</Text>
-        <Text style={s.large}>{t(match.recipe.name)}</Text>
-        <Text style={s.muted}>
-          {match.recipe.minutes}
-          {t('분 · ')}
-          {preferences.servings}
-          {t('인분')}
-        </Text>
+      <View style={[s.band, s.row]}>
+        <RecipeImage recipe={match.recipe} />
+        <View style={[s.stack, s.flex]}>
+          <Text style={[s.label, { color: colors.title }]}>{t('조리한 메뉴')}</Text>
+          <Text style={s.large}>{t(match.recipe.name)}</Text>
+          <Text style={s.muted}>
+            {match.recipe.minutes}
+            {t('분 · ')}
+            {preferences.servings}
+            {t('인분')}
+          </Text>
+        </View>
       </View>
       {!deductions.length && (
         <Text style={s.muted}>
@@ -87,8 +92,8 @@ export function CookingScreen({ app }: { app: FridgeController }) {
         return (
           <View key={edit.id} style={s.card}>
             <View style={s.between}>
-              <Text style={s.section}>{displayName(item)}</Text>
-              <Text style={s.muted}>{dateLabel(item.expiresOn)}</Text>
+              <Text style={[s.section, s.flex]}>{displayName(item)}</Text>
+              <Text style={[s.muted, { flexShrink: 1 }]}>{dateLabel(item.expiresOn)}</Text>
             </View>
             <UsageForm
               item={item}

@@ -1,7 +1,8 @@
 import { fromDraft, entryName } from '../i18n/input';
 import { useI18n } from '../i18n/context';
 import { PrivacyText } from '../recognition/PrivacyText';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { applyUsage, draftError, usageDraft, usageError } from '../domain/inventoryWorkflow';
 import { UsageForm } from '../ui/UsageForm';
 import { Button, Link, Sheet } from '../ui/components';

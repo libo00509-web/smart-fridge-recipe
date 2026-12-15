@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import type { Recipe } from '../domain/recipes';
 import { useI18n } from '../i18n/context';
 import { Icon } from './components';
@@ -29,10 +29,11 @@ export function RecipeImage({
   variant = 'thumb',
 }: {
   recipe: Recipe;
-  variant?: 'thumb' | 'library' | 'hero';
+  variant?: 'thumb' | 'library' | 'hero' | 'cover';
 }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState<string>();
+  const { width } = useWindowDimensions();
   const hero = variant === 'hero';
   const source = images[recipe.id];
   return (
@@ -42,14 +43,16 @@ export function RecipeImage({
           overflow: 'hidden',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.gray,
-          borderRadius: hero ? 16 : 10,
+          backgroundColor: hero ? colors.selected : colors.card,
+          borderRadius: hero || variant === 'cover' ? 0 : 10,
         },
         hero
-          ? { height: 180 }
-          : variant === 'library'
-            ? { width: 108, height: 90 }
-            : { width: 64, height: 64 },
+          ? { height: Math.min(280, width * 0.69) }
+          : variant === 'cover'
+            ? { width: '100%', height: '100%' }
+            : variant === 'library'
+              ? { width: width < 360 ? 98 : 126, height: 84 }
+              : { width: width < 360 ? 82 : 104, height: 88 },
       ]}
     >
       {source && failed !== recipe.id ? (

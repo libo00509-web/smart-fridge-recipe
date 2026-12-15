@@ -208,3 +208,9 @@ The user formally accepted Stage 5 on 2026-12-15. All six browser checks passed.
 - MAN-S5-06. No obvious clipping, overlapping text or translation errors were found in the reviewed screens.
 
 These are user observations. The [automated results](STATUS.md#stage-5-verification) and developer image inspection are separate evidence. No new live recognition or physical-device verification is claimed.
+
+## Stage 6 visual review
+
+**MAN-S6-01 — Passed, user-confirmed on 2026-12-15.** The user reviewed the running browser application and approved the cream and apricot palette, typography, overall layout and visual style. Earlier feedback retained the food illustrations and layout. This review preceded the Feather icon replacement. The original screenshots are omitted from the public history.
+
+The 64 viewport and language states and 37 browser journeys are automated evidence. This approval does not establish physical-device compatibility or a new live AI or timed result.

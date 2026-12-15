@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/context';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { Button, Screen } from '../ui/components';
 import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
@@ -42,7 +43,7 @@ export function LoadingScreen({ app }: { app: FridgeController }) {
           {errorNode}
         </>
       ) : (
-        <ActivityIndicator color={colors.green} accessibilityLabel={t('재고 불러오는 중')} />
+        <ActivityIndicator color={colors.accent} accessibilityLabel={t('재고 불러오는 중')} />
       )}
     </Screen>
   );

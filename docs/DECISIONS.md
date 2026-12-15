@@ -135,3 +135,15 @@ The user reduced Stage 5 to the existing 15 dishes. Keep recipe and portion defi
 Reuse the diet, allergy and avoidance predicate from recommendations. Browsing ignores ranking, available-only, time and top-three restrictions. The library opens the existing detail view, omits recommendation claims, and blocks cooking with missing items or outstanding quantity checks. Recommendation behavior and the final explicit deduction step are unchanged.
 
 Original AI illustrations replace external image hosting. See the [asset record](../assets/recipes/manifest.json) for generation, processing and rights basis. The shared renderer uses a local icon if loading fails. Images illustrate appearance only. Use the ingredient list for restrictions and portions.
+
+## D-016 — Recipe-led visual refresh (accepted 2026-12-15)
+
+The selected Figma reference is Recipe Food App (Community), cover credit @designdri.id. Reviewed Home 1:147, category 1:826 and detail 1:571. Reference only. No template artwork, icons or font binaries imported. Use system Korean and Chinese fonts, existing attributed SVGs and the 15 locally illustrated dishes.
+
+A spacing-only pass would leave the reference's image hierarchy absent. Use paprika titles (#AA3623), sage cards, gold ranks and numbered steps, peach image backgrounds and mint actions. Home highlights a dish and two shortcuts. Photo review emphasizes the preview. Ingredient review keeps a compact pending badge, explicit risk checks and separate saving. Inventory and usage review group quantities around their actions. Recommendations scroll to results. Library rows place images on the left. Details use a large photo, curved white panel and responsive ingredient layout.
+
+Preserve the existing navigation, dietary checks, quantity verification and deduction rules. No template-only features. On SVG load errors use localized text with accessible button labels retained. Silent rendering faults may still need device-specific investigation.
+
+## D-017 — Cream and apricot styling (2026-12-15)
+
+The user retained D-016's layout and photos and replaced its palette and heavy weights. Use cream pages, warm neutral cards, apricot controls and dark brown text. Keep warning and expiry colors distinct. Use local PingFang SC or Apple SD Gothic Neo by locale, with installed Noto and platform fallbacks. No font files or network fonts. Body 400, buttons 500, headings 500–600. The user approved the final look in the running browser app on 2026-12-15.

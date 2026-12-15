@@ -20,7 +20,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-09 | Physical iOS/Android verification                          | todo   | MVP-06                                                         | —                      |
 | MVP-10 | Review cross-spawn and Expo fingerprint/minimatch risks    | todo   | MVP-01                                                         | —                      |
 | MVP-11 | Actual recipe images                                       | done   | MVP-05                                                         | Root Codex, 2026-12-15 |
-| MVP-12 | UI and UX improvements                                     | todo   | MVP-04, MVP-05                                                 | —                      |
+| MVP-12 | UI and UX improvements                                     | done   | MVP-04, MVP-05                                                 | —                      |
 | MVP-13 | Investigate intermittent missing icons                     | todo   | MVP-01                                                         | —                      |
 | MVP-14 | Record user-reported manual browser test results           | done   | —                                                              | Root Codex, 2026-12-04 |
 | MVP-15 | Resolve pre-commit ignore rules and public metadata        | done   | MVP-14                                                         | Root Codex, 2026-12-04 |
@@ -135,7 +135,7 @@ Evidence (Root Codex, 2026-12-06): local-browser scope complete. Loopback Node/T
 
 ### MVP-08
 
-Current — Browser regression passed at Stage 5 (221 unit/backend plus 35 Chrome tests). Nine current sample screenshots and a [presentation guide](CLASS_DEMO.md) are available. Record the measured first-time photo-to-recipe journey and distinguish the sample fallback. This task remains open.
+Current — Browser regression passed at Stage 5 (221 unit/backend plus 35 Chrome tests). Nine Stage 5 sample screenshots and a [presentation guide](CLASS_DEMO.md) are available. Record the measured first-time photo-to-recipe journey and distinguish the sample fallback. This task remains open.
 
 Additional user evidence recorded 2026-12-07: six real-AI browser checks passed (MAN-AI-01–06). This adds photo-to-inventory persistence coverage; full photo-to-cooking acceptance, measured three-minute target and physical-device checks remain open. Historical evidence below refers to its original testing round.
 
@@ -170,11 +170,15 @@ Updated evidence (2026-12-06): online npm audit reports three moderate findings 
 
 ### MVP-12
 
+Stage 6 implemented by Root Codex on 2026-12-15. See MVP-40 and D-016. User approved the D-017 refinement on 2026-12-15 (MAN-S6-01).
+
 - Collect and prioritize UI/UX feedback for the existing workflows; agree on the next scope before modifying the interface.
 - Verify authorized improvements at mobile-sized layouts, including accessible controls, clear errors/empty states, and quantity/date explanations.
 - Record screenshots and relevant workflow checks when changes are implemented. Current functional passes do not imply UX work is complete.
 
 ### MVP-13
+
+2026-12-15 — Localized SVG error fallback verified in Chrome, including back navigation. See STATUS for reload evidence. Root cause and device coverage still open.
 
 - Investigate previously observed intermittent missing icons. Current frequency, affected environments, reproduction steps, and root cause are unknown.
 - Capture screen/browser/device/build details and asset-loading/rendering evidence. Distinguish timing/loading symptoms from confirmed causes.
@@ -300,3 +304,11 @@ Done — Root Codex, 2026-12-15. Recorded MAN-S5-01–06, verified the unchanged
 ### MVP-39 — Course documentation and presentation materials
 
 Done — Root Codex, 2026-12-15. Refreshed the README, startup and recognition notes, [classroom guide](CLASS_DEMO.md), and nine browser screenshots for f60bd07. Reused the unchanged 256 automated results and six Stage 5 user passes. No new timed, live or physical-device acceptance. MVP-08 and MVP-24 remain open.
+
+### MVP-40 — Stage 6 visual redesign
+
+Done — Root Codex, 2026-12-15. Implemented D-016 across eight screens. 221 unit/backend and 37 browser cases passed. Four widths × two languages × eight screens checked. See STATUS. Original screenshots omitted from the public history. User acceptance tracked separately under MVP-12.
+
+### MVP-41 — Stage 6 final styling
+
+Done — Root Codex, 2026-12-15. D-017 applied across eight screens. 64 responsive states, 37 browser passes and 12 updated screenshots. Final visual approval recorded under MVP-12 and MAN-S6-01.

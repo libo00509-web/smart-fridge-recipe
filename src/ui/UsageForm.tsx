@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/context';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Typography';
 import type { InventoryItemV2 } from '../domain/inventoryV2';
 import { applyUsage, usageError, type UsageDraft } from '../domain/inventoryWorkflow';
 import { Field, Select } from './components';
@@ -53,7 +54,7 @@ export function UsageForm({
         />
       )}
       {edit.action === 'subtract' && !error && (
-        <Text style={s.success}>
+        <Text style={[s.success, s.balancePanel, { fontWeight: '500', padding: 10 }]}>
           {t('예상 남은 재고: ')}
           {remaining ? quantityLabel(remaining.quantity) : t('모두 사용')}
         </Text>

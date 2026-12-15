@@ -1,9 +1,10 @@
 import { useI18n } from '../i18n/context';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { itemDraft } from '../domain/inventoryWorkflow';
 import { dateStatus } from '../domain/inventory';
 import { Button, IconButton, Screen } from '../ui/components';
-import { styles as s } from '../ui/theme';
+import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function InventoryScreen({ app }: { app: FridgeController }) {
   const { t, itemName: displayName, quantityText: quantityLabel, dateText: dateLabel } = useI18n();
@@ -39,24 +40,28 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
       title={t('냉장고 식재료')}
       subtitle={t('보유 중인 식재료와 유통기한을 확인해 보세요.')}
       footer={
-        <>
-          <Button outline onPress={() => navigate('upload')}>
-            {t('식재료 추가')}
-          </Button>
-          <Button
-            onPress={() => {
-              setResults(null);
-              navigate('recommend');
-            }}
-          >
-            {t('레시피 추천받기')}
-          </Button>
-        </>
+        <View style={[s.row, { gap: 8 }]}>
+          <View style={s.flex}>
+            <Button outline onPress={() => navigate('upload')}>
+              {t('식재료 추가')}
+            </Button>
+          </View>
+          <View style={s.flex}>
+            <Button
+              onPress={() => {
+                setResults(null);
+                navigate('recommend');
+              }}
+            >
+              {t('레시피 추천받기')}
+            </Button>
+          </View>
+        </View>
       }
     >
       {noticeNode}
       {errorNode}
-      <View style={[s.mintPanel, s.row]}>
+      <View style={[s.band, s.row]}>
         <View style={s.flex}>
           <Text style={s.muted}>{t('보유 식재료')}</Text>
           <Text style={s.large}>
@@ -66,7 +71,7 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
         </View>
         <View style={s.flex}>
           <Text style={s.muted}>{t('유통기한 임박')}</Text>
-          <Text style={[s.large, { color: '#b45309' }]}>
+          <Text style={[s.large, { color: colors.orange }]}>
             {new Set(soon.map((i) => i.ingredientId)).size}
             {t('종')}
           </Text>
@@ -106,15 +111,19 @@ export function InventoryScreen({ app }: { app: FridgeController }) {
                 {item.quantity.ai.possibleDuplicate ? t(' · 중복 가능') : ''}
               </Text>
             )}
-            <View style={s.row}>
-              <Text style={s.text}>{quantityLabel(item.quantity)}</Text>
+            <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
+              <Text style={[s.label, { color: colors.accent, fontSize: 16, flexShrink: 1 }]}>
+                {quantityLabel(item.quantity)}
+              </Text>
               <Text
                 style={[
                   s.muted,
+                  dateStatus(item.expiresOn) === 'past' && s.error,
                   { flexShrink: 1 },
                   dateStatus(item.expiresOn) === 'soon' && {
-                    color: '#b45309',
-                    fontWeight: '700',
+                    ...s.badge,
+                    color: colors.orange,
+                    fontWeight: '500',
                   },
                 ]}
               >

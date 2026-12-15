@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/context';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { Image } from 'expo-image';
 import { Button, IconButton, Screen, Sheet } from '../ui/components';
 import { PrivacyText } from '../recognition/PrivacyText';
@@ -44,7 +45,7 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
     >
       <View style={s.between}>
         <Text style={s.section}>{t('선택한 사진')}</Text>
-        <Text style={s.muted}>
+        <Text style={s.badge}>
           {photos.length}
           {t('장 / 최대 4장')}
         </Text>
@@ -54,17 +55,17 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
           <View
             key={`${photo.uri}-${index}`}
             style={{
-              width: '47%',
-              height: 176,
-              borderRadius: 12,
+              width: photos.length === 1 ? '100%' : '48%',
+              aspectRatio: photos.length === 1 ? 1.35 : 1,
+              borderRadius: 15,
               overflow: 'hidden',
-              backgroundColor: colors.gray,
+              backgroundColor: colors.card,
             }}
           >
             <Image
               source={{ uri: photo.uri }}
               style={{ width: '100%', height: '100%' }}
-              contentFit="cover"
+              contentFit="contain"
               accessibilityLabel={t('선택한 식재료 사진 {0}', [index + 1])}
             />
             <View style={{ position: 'absolute', right: 4, top: 4 }}>
@@ -80,11 +81,11 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
         ))}
       </View>
       {photos.length < 4 && (
-        <Button outline disabled={recognizing} onPress={() => void pickPhoto(false)}>
+        <Button outline icon="plus" disabled={recognizing} onPress={() => void pickPhoto(false)}>
           {t('사진 추가')}
         </Button>
       )}
-      <View style={s.mintPanel}>
+      <View style={s.band}>
         <Text style={s.muted}>
           {t(
             '식재료가 사진에 잘 보이는지 확인해 주세요. 전송 안내를 읽고 동의한 뒤 Google AI 인식을 시작해요.',

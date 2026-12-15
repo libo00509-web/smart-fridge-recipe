@@ -1,12 +1,18 @@
 # Current project status
 
-2026-12-15 (Asia/Seoul) — Root Codex. The accepted browser MVP is on `main` at `f60bd07`, the Stage 5 local checkpoint. The phone home-screen version and timed first-use acceptance remain outstanding. This follow-up changes documentation and screenshots only. No staging, commit, push, deployment, live request or dependency change.
+2026-12-15 (Asia/Seoul) — Root Codex. Stage 6 complete on main, based on 2cfa817. The user [approved the final browser design](MANUAL_TESTING.md#stage-6-visual-review) including colors, type, layout and overall style. Await explicit authorization for Stage 7 security review. No push, deployment, dependency changes or live AI requests.
 
-## Classroom handoff
+## Final styling pass
 
-Use the [Chinese demonstration card](CLASS_DEMO.md) for exact commands and timing. The existing static frontend on 127.0.0.1:8081 serves the verified export. The loopback backend on 127.0.0.1:8787 is needed only for separately authorized recognition. Both ports were listening at handoff. No services were started or restarted.
+D-017 supersedes the initial palette. Rechecked type, lint, formatting, web build and all 37 browser journeys. Reused the previous 221 unit/backend results. The repeated four-width bilingual check found no horizontal text overflow across 64 states and no failures among 456 SVG observations. Chrome computed the expected first-choice heading family in both locales. Primary button text contrast 8.75:1, expiry badge 5.22:1. Updated all 12 gallery images. At closeout the desktop styling report matched the recorded checks. Verified all 12 linked 780 × 1688 screenshots contain the final cream background. Only acceptance documentation changed after verification, so no repeat application tests. Other device font rendering remains unverified.
 
-Nine original screenshots (omitted from the public history) were captured from the final export in isolated Chrome with empty or built-in sample stock. The browser permitted only local frontend GET requests. The gallery illustrates the UI and does not establish a new live or timed result. The app and test sources are unchanged. The following checks are reused from Stage 5.
+## Initial Stage 6 verification
+
+- npm run typecheck, npm run lint, npm run format:check and npm run build passed. npm test passed 221 cases. npm run test:e2e passed 37 Chrome journeys on the final export, including forced SVG failure and small-screen result positioning. Providers mocked. Existing Vite loader warning remains.
+- Initial gallery fallback regression followed preloading tofu-leek on Home before the test intercepted the image. Home now previews the first sample recommendation (egg-leek) and cucumber-tofu. Original assertions retained.
+- Chrome 159.0.8154.59, touch emulation, Korean and Simplified Chinese at 320×568, 360×800, 390×844 and 430×932. Eight screens per locale and size, 64 states. No text bounds outside the viewport or horizontal text overflow detected. Compact home tile adjusted after visual review. Final run including three reloads per width observed 456 rendered SVG instances with no failed SVG requests or blank instances. Earlier run counted one failed request with no blank instance. Cause unknown.
+- Original gallery (omitted from the public history) captured from the local export with isolated sample storage and only same-origin GET traffic. The photo preview uses an existing recipe illustration. Physical devices remain unverified.
+- Existing services observed on loopback only. Frontend `python3 -m http.server 8081 --bind 127.0.0.1 --directory dist` and optional recognition backend on 8787 (see [class guide](CLASS_DEMO.md)). No restart needed.
 
 ## Stage 5 verification
 
@@ -20,7 +26,7 @@ Nine original screenshots (omitted from the public history) were captured from t
 - Reviewed the same 34 paths against 95095e9. The 13 modified files and 21 new files comprise six documents, ten application files, two test files, 15 original AI illustrations and one provenance manifest.
 - Only MANUAL_TESTING, STATUS and TASKS changed during acceptance recording. The non-document digest matched the verified build session, so the 221 unit/backend and 35 browser passes were reused without rerunning tests. The PRD matches dd6e4e7 byte for byte. All seven previous commits remain in history.
 - Exact local key and common credential scans found zero matches across 122 eligible project files and 30 web export files. All 27 ignore probes passed. No tracked ignored files, personal inventory exports, test photos or generated build files in scope. Pattern scans cannot rule out every possible secret.
-- The approved 34 files were committed locally as `f60bd07`. The tree was clean immediately after that commit. This documentation refresh remains uncommitted. The local remote-tracking reference is `dd6e4e7` (seven local commits ahead at review). No remote refresh or push.
+- The approved 34 files were committed locally as `f60bd07`. The tree was clean immediately after that commit. The subsequent documentation refresh was committed as `2cfa817`. No remote refresh or push.
 - The current guide uses a portable home-relative path. Earlier commits still include a local path and existing author metadata. Review publication privacy and rescan all outgoing commits before any separately authorized push. No history or email edits.
 
 ## Open work
@@ -32,4 +38,4 @@ Nine original screenshots (omitted from the public history) were captured from t
 ## Open risks
 
 - D-013 and MVP-32 remain unchanged. Stage 3 core and safety passed, live counts partially passed. A potato on cabbage was marked overlapping and left unknown. Possible conservative overlap, wider count coverage and real specialized household units remain open. Both authorized live calls were used in Stage 3.
-- MVP-10 remains open. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. No fresh online audit or upgrades. Intermittent icons (MVP-13) and broader UX work (MVP-12) remain unresolved. Further menu expansion is outside the accepted classroom scope.
+- MVP-10 remains open. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. No fresh online audit or upgrades. MVP-13 has a fallback but no verified root cause. MVP-12 passed visual acceptance. Further menu expansion is outside the accepted classroom scope.

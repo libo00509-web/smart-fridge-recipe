@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { RecipeImage } from '../ui/RecipeImage';
 import { useI18n } from '../i18n/context';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, View, type ScrollView } from 'react-native';
+import { Text } from '../ui/Typography';
 import { recommendV2 } from '../domain/recipesV2';
 import { Button, Select, Icon, Screen } from '../ui/components';
-import { colors, styles as s } from '../ui/theme';
+import { colors, switchTrack, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function RecommendScreen({ app }: { app: FridgeController }) {
   const { t, ingredientName } = useI18n();
@@ -20,8 +22,13 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
     navigate,
     back,
   } = app;
+  const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const resultY = useRef(0);
+  const revealResults = () =>
+    list.current?.scrollTo({ y: Math.max(0, resultY.current - 12), animated: false });
   return (
     <Screen
+      scrollRef={list}
       title={t('맞춤 레시피 추천')}
       subtitle={t('보유 식재료와 이용 조건에 맞는\n레시피를 추천해 드려요.')}
       onBack={back}
@@ -72,13 +79,14 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
         <View style={s.between}>
           <Text style={[s.label, s.flex]}>{t('보유 식재료만 사용')}</Text>
           <Switch
+            trackColor={switchTrack}
+            thumbColor={colors.page}
             accessibilityLabel={t('보유 식재료만 사용')}
             value={preferences.availableOnly}
             onValueChange={(availableOnly) => {
               setPreferences({ ...preferences, availableOnly });
               setResults(null);
             }}
-            trackColor={{ true: colors.mint, false: '#d1d5db' }}
           />
         </View>
       </View>
@@ -92,11 +100,23 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
           setResults(null);
         }}
       />
-      <Button onPress={() => setResults(recommendV2(inventory, preferences, getVerified))}>
+      <Button
+        onPress={() => {
+          setResults(recommendV2(inventory, preferences, getVerified));
+          if (results !== null) revealResults();
+        }}
+      >
         {t('레시피 추천받기')}
       </Button>
       {results !== null && (
-        <View style={{ gap: 12 }}>
+        <View
+          testID="recipe-results"
+          onLayout={(event) => {
+            resultY.current = event.nativeEvent.layout.y;
+            revealResults();
+          }}
+          style={{ gap: 12 }}
+        >
           <View style={s.between}>
             <Text style={s.section}>{t('추천 레시피')}</Text>
             <Text style={s.muted}>TOP {results.length}</Text>
@@ -127,26 +147,33 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
                   }}
                   style={[
                     s.card,
-                    { backgroundColor: 'white', padding: 12 },
-                    index === 0 && {
-                      backgroundColor: colors.mintLight,
-                      borderColor: colors.mint,
-                      borderWidth: 2,
+                    {
+                      backgroundColor: index === 0 ? colors.card : colors.page,
+                      paddingHorizontal: 10,
+                      paddingVertical: 14,
+                      borderBottomWidth: 1,
+                      borderColor: colors.border,
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      s.label,
-                      { color: index === 0 ? colors.green : colors.muted, fontSize: 13 },
-                    ]}
-                  >
-                    {t('추천 ')}
-                    {index + 1}
-                    {t('위')}
-                  </Text>
                   <View style={s.row}>
-                    <RecipeImage recipe={match.recipe} />
+                    <View>
+                      <RecipeImage recipe={match.recipe} />
+                      <View
+                        style={{
+                          position: 'absolute',
+                          left: 6,
+                          top: -8,
+                          backgroundColor: index === 0 ? colors.primary : colors.card,
+                          paddingHorizontal: 8,
+                          paddingVertical: 5,
+                          borderBottomLeftRadius: 10,
+                          borderBottomRightRadius: 10,
+                        }}
+                      >
+                        <Text style={s.label}>#{index + 1}</Text>
+                      </View>
+                    </View>
                     <View style={[s.stack, s.flex]}>
                       <View style={s.between}>
                         <Text style={[s.label, s.flex, { fontSize: 16 }]}>
@@ -161,12 +188,12 @@ export function RecommendScreen({ app }: { app: FridgeController }) {
                         {t('인분')}
                       </Text>
                       {match.soonNames.length > 0 && (
-                        <Text style={[s.muted, { color: '#b45309' }]}>
+                        <Text style={[s.muted, { color: colors.orange }]}>
                           {t('임박 식재료 활용: ')}
                           {match.soonNames.map(ingredientName).join(', ')}
                         </Text>
                       )}
-                      <Text style={[s.muted, { color: colors.green }]}>
+                      <Text style={[s.muted, { color: colors.accent }]}>
                         {match.verificationCount
                           ? t('분량 확인 필요 {0}종', [match.verificationCount])
                           : match.missingCount

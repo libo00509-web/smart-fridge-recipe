@@ -4,7 +4,7 @@
 
 **用冰箱里现有的食材，看看今天能做什么菜。**
 
-A bilingual course MVP for one person's fridge. Review ingredients, find meals that fit the available time and dietary restrictions, then confirm what was actually used. The accepted browser checkpoint is **`f60bd07`**. The required phone home-screen deliverable is pending the professor's instructions.
+A bilingual course MVP for one person's fridge. Review ingredients, find meals that fit the available time and dietary restrictions, then confirm what was actually used. The browser MVP has passed Stage 6 visual acceptance. The required phone home-screen deliverable is pending the professor's instructions.
 
 [课堂演示操作卡](docs/CLASS_DEMO.md) · [Verification and open work](docs/STATUS.md) · [Original PRD](PRD.md) · [Recognition and privacy](docs/RECOGNITION.md)
 
@@ -65,15 +65,15 @@ The local backend binds to `127.0.0.1:8787` and reads the key on startup. Restar
 
 ## Verification and remaining work
 
-The final Stage 5 run passed **256 automated checks**. These are prior results for the unchanged application at `f60bd07`. Documentation and screenshot refreshes are separate from acceptance tests.
+Stage 6 passed **258 automated checks**, retaining the 256 Stage 5 cases and adding two browser cases. [Visual acceptance](docs/MANUAL_TESTING.md#stage-6-visual-review) passed on 2026-12-15.
 
 | Command                                                     | Recorded result                                  |
 | ----------------------------------------------------------- | ------------------------------------------------ |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | Passed                                           |
 | `npm test`                                                  | 221 unit, storage and backend checks in 9 files  |
 | `npm run build`                                             | Web export passed                                |
-| `npm run test:e2e`                                          | 35 Playwright Chrome journeys against the export |
-| **Total automated cases**                                   | **256 / 256**                                    |
+| `npm run test:e2e`                                          | 37 Playwright Chrome journeys against the export |
+| **Total automated cases**                                   | **258 / 258**                                    |
 
 `npm run check` combines type checking, lint, formatting and unit tests. Build before browser tests. Playwright uses local Chrome, synthetic or sample data and mocked AI. [User acceptance](docs/MANUAL_TESTING.md) includes five Stage 4 and six Stage 5 checks. Two separately authorized Stage 3 photo trials showed working review and safety controls with partial count accuracy. A visible potato flagged as overlapping was left unknown.
 

@@ -1,5 +1,20 @@
 /** Korean source keys keep existing domain error codes/copy separate from translated presentation. */
 export const messages: Readonly<Record<string, string>> = {
+  '오늘 뭐 먹지?': '今天吃什么？',
+  '냉장고 속 재료로 한 끼를 만들어 보세요.': '用冰箱里的食材，做一顿家常饭。',
+  '사진 속 재료만 인식해요. 결과를 직접 확인해 주세요.': '只能识别照片中可见的食材，请核对结果。',
+  'Mac 웹에서 동의 후에만 사진을 Google Gemini로 보내요.':
+    '仅在 Mac 网页端经你同意后才会把照片发送给 Google Gemini。',
+  '사진 선택': '选图',
+  '사진 찍기': '拍照',
+  달력: '日期',
+  다음: '下页',
+  이전: '返回',
+  편집: '编辑',
+  추가하기: '添加',
+  지우기: '删除',
+  펼치기: '展开',
+  그림: '图片',
   '전체 레시피 보기': '浏览全部菜谱',
   '전체 레시피': '全部菜谱',
   '요리 분류': '菜品分类',

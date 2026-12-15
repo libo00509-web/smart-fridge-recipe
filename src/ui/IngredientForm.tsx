@@ -1,6 +1,7 @@
 import { preferredUnits, entryName } from '../i18n/input';
 import { useI18n } from '../i18n/context';
-import { Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Text, TextInput } from './Typography';
 import {
   draftError,
   statusLabels,
@@ -54,15 +55,10 @@ export function IngredientForm({
           {draft.ai.possibleDuplicate ? t(' · 중복 가능') : ''}
         </Text>
       )}
-      {draft.needsReview && (
-        <View style={[s.notice, s.warning]}>
-          <Text style={[s.label, { color: colors.orange }]}>{t('확인 필요')}</Text>
-          <Text style={s.text}>{t('식재료 이름, 수량 및 단위를 직접 확인해 주세요.')}</Text>
-        </View>
-      )}
       <View style={s.stack}>
         <View style={s.between}>
-          <Text style={s.label}>{t('식재료 이름')}</Text>
+          <Text style={[s.label, s.flex]}>{t('식재료 이름')}</Text>
+          {draft.needsReview && <Text style={s.badge}>{t('확인 필요')}</Text>}
           {onRemove && (
             <IconButton
               name="trash"
@@ -73,7 +69,7 @@ export function IngredientForm({
         </View>
         <TextInput
           accessibilityLabel={t('식재료 이름')}
-          style={[s.input, { borderColor: colors.mint }]}
+          style={s.input}
           value={entryName(draft, locale)}
           onChangeText={(name) =>
             onChange({
@@ -87,7 +83,7 @@ export function IngredientForm({
             })
           }
           placeholder={t('식재료 이름 입력')}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={colors.muted}
           maxLength={60}
         />
       </View>
@@ -151,7 +147,7 @@ export function IngredientForm({
         <Text style={s.muted}>{t('대략적인 양은 저장 후에도 약으로 표시돼요.')}</Text>
       )}
       <View style={s.stack}>
-        <View style={s.between}>
+        <View style={[s.between, { flexWrap: 'wrap', gap: 4 }]}>
           <Text style={s.label}>{t('유통기한 (선택 사항)')}</Text>
           {!!draft.expiresOn && (
             <Link onPress={() => onChange({ ...draft, expiresOn: '' })}>{t('날짜 지우기')}</Link>
@@ -163,7 +159,7 @@ export function IngredientForm({
             value={draft.expiresOn}
             onChangeText={(expiresOn) => onChange({ ...draft, expiresOn })}
             placeholder="YYYY-MM-DD"
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={colors.muted}
             style={[s.flex, { color: colors.ink, fontSize: 16, minHeight: 26 }]}
             maxLength={10}
           />

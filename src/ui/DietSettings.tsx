@@ -1,7 +1,8 @@
 import { canonicalRestriction } from '../i18n/input';
 import { useI18n } from '../i18n/context';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './Typography';
 import { allergyOptions, type Diet } from '../domain/recipes';
 import type { RuntimePreferences as Preferences } from '../domain/recipesV2';
 import { Button, Chips, Field, Sheet } from './components';

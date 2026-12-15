@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/context';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
+import { Text } from '../ui/Typography';
 import { Link } from '../ui/components';
 import { styles as s } from '../ui/theme';
 export function PrivacyText() {

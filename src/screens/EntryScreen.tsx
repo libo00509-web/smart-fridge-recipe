@@ -1,11 +1,12 @@
 import { fromDraft, reviewRisk, confirmDrafts } from '../i18n/input';
 import { useI18n } from '../i18n/context';
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '../ui/Typography';
 import { blankDraft, draftError } from '../domain/inventoryWorkflow';
 import { Button, Screen } from '../ui/components';
 import { IngredientForm } from '../ui/IngredientForm';
-import { colors, styles as s } from '../ui/theme';
+import { colors, switchTrack, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function EntryScreen({ app }: { app: FridgeController }) {
   const { t } = useI18n();
@@ -41,7 +42,7 @@ export function EntryScreen({ app }: { app: FridgeController }) {
       title={isSample || isAI ? t('식재료 정보 확인') : t('식재료 직접 입력')}
       subtitle={
         isSample
-          ? t('샘플 데이터예요. 이름과 수량을 확인해 주세요.')
+          ? undefined
           : isAI
             ? t('실제 AI 인식 결과예요. 제안을 검토하고 수정한 뒤 한 번에 확인할 수 있어요.')
             : t('등록할 식재료의 정보를 입력해 주세요.')
@@ -73,7 +74,7 @@ export function EntryScreen({ app }: { app: FridgeController }) {
       }
     >
       {isSample && (
-        <View style={[s.notice, s.warning]}>
+        <View style={[s.notice, { backgroundColor: colors.card }]}>
           <Text style={[s.label, { color: colors.orange }]}>
             {t('실제 사진 인식 결과가 아닌 체험용 식재료예요.')}
           </Text>
@@ -87,7 +88,7 @@ export function EntryScreen({ app }: { app: FridgeController }) {
         </Text>
       )}
       {(isAI || isSample) && (
-        <View style={s.notice}>
+        <View style={s.stack}>
           <Text style={s.text}>
             {t(
               '전체 확인은 표시된 이름·양·단위를 검토했다는 뜻이에요. 약/모름 상태는 유지되며 아직 재고에 저장하지 않아요.',
@@ -105,6 +106,8 @@ export function EntryScreen({ app }: { app: FridgeController }) {
                   {t('주의 항목과 중복 가능성을 직접 확인했어요')}
                 </Text>
                 <Switch
+                  trackColor={switchTrack}
+                  thumbColor={colors.page}
                   accessibilityLabel={t('주의 항목 일괄 확인')}
                   value={acknowledgeRisks}
                   onValueChange={(v) => setAcknowledgedSnapshot(v ? snapshot : '')}
