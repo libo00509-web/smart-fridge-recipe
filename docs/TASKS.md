@@ -326,3 +326,15 @@ Implementation and automatic verification done — Root Codex, 2026-12-15. D-019
 ### MVP-44 — Stage 10.2 web build and home screen preparation
 
 Done locally — Root Codex, 2026-12-15. Manifest, original icons, safe areas, public configuration allowlist, web export and key isolation checked. All 34 targeted cases passed (29 Vitest, 5 Chrome). User accepted the enlarged icon (MAN-S10-02). Focused checks passed for four PNGs including the separate 512 px maskable asset, references, safe zone and final web export. [Evidence and remaining gates](WEB_APP.md). MVP-24 remains open for Linux, Vercel, anonymous inventory, restricted real AI and physical phone acceptance.
+
+### MVP-45 — Stage 10.3 anonymous cloud inventory
+
+Done locally — Root Codex. Migration prepared, official SDK and explicit local/cloud separation integrated. 72 targeted Vitest checks and 7 mocked Chrome checks passed. See [evidence](SUPABASE.md). No remote acceptance claimed.
+
+### MVP-46 — Supabase live acceptance
+
+Done — Root Codex, 2026-12-16. Owner executed the migration and enabled anonymous Auth. Two isolated real anonymous identities passed refresh, access control, conditional writes, lost acknowledgment and read recovery. [Evidence](SUPABASE.md). Owner confirmed the dashboard settings without changes. No deployment or live AI.
+
+### MVP-47 — Required CAPTCHA gate before public deployment
+
+Todo. Prefer Cloudflare Turnstile Free. Integrate the challenge with anonymous sign-in, keep the secret out of the client, enable enforcement in Supabase and verify it in a controlled environment. Confirm valid signup works, missing or invalid tokens are rejected, expired challenges can be renewed, and cancellation leaves local inventory usable. Preserve existing sessions and the signup limit. Record evidence before public deployment. Await separate authorization.

@@ -36,7 +36,7 @@ These 12 screenshots were regenerated for the Stage 9 release at 390 × 844 CSS 
 - **Quantities.** Confirmed, estimated and unknown amounts support 개, 모, 대, 봉, 팩, 줌, 조각, 컵, 큰술, 작은술, g and ml. The model may suggest counts for separated foods. Obscured or repeated views stay unknown. No inferred weights, dates or freshness. Household recipe portions are independently authored.
 - **Inventory.** Edit batches, record partial use or disposal and track optional dates. Today through three days ahead gets priority. Past-date stock stays visible but is excluded from matching. Dates cannot guarantee food safety.
 - **Recommendations.** Allergies, avoided foods, diet and time filter candidates before ranking. Choose servings and metric or household portions. Only dishes sharing at least one usable main ingredient appear. Ready dishes rank first. Missing and unverified quantities are shown separately. Strict mode requires both counts to be zero. For count-based inventory try household portions. Browse the library for inspiration without stock. Water, salt and cooking oil are the only assumed staples. Verify uncertain amounts before cooking. Review deductions before stock changes.
-- **한국어 / 简体中文.** Korean is the default. Switch languages on screens and sheets. Labels, privacy and errors, catalog ingredients, units, recipes and instructions follow the preference. Known bilingual inputs share IDs. Custom names and unknown names retain their text. Language and inventory persist separately in the same browser profile and origin. Diet settings last for the session. No login or cloud sync. Clearing browser data can remove inventory.
+- **한국어 / 简体中文.** Korean is the default. Switch languages on screens and sheets. Labels, privacy and errors, catalog ingredients, units, recipes and instructions follow the preference. Known bilingual inputs share IDs. Custom names and unknown names retain their text. Language and inventory persist separately in the same browser profile and origin. Diet settings last for the session. Default storage is local. Optional [anonymous cloud inventory](docs/SUPABASE.md) requires explicit selection. No cross-device sync. Clearing browser data can remove local inventory or access to the anonymous session.
 
 ## The 17 illustrated recipes
 
@@ -57,7 +57,7 @@ Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters
 
 ## Web app build
 
-Run `npm run build` to export Expo Web and inject the manifest, safe-area metadata and [original fridge icon](public/icons/fridge-512.png). Deployable output is `dist/`. The planned Vercel configuration also exposes a separate read-only configuration function. A static file server alone does not run it. Away from the two approved local origins the app uses browser storage, manual input, sample data and photo preview only. No registration, cloud calls or service worker are required for this stage.
+Run `npm run build` to export Expo Web and inject the manifest, safe-area metadata and [original fridge icon](public/icons/fridge-512.png). Deployable output is `dist/`. The planned Vercel configuration also exposes a separate read-only configuration function. A static file server alone does not run it. Hosted HTTPS checks /api/config for optional anonymous inventory. Cloud recognition remains disabled. [Stage 10.3](docs/SUPABASE.md) passed two-user testing against real Supabase from the isolated local build. Public deployment requires [CAPTCHA integration, activation and verification](docs/SUPABASE.md#before-public-access).
 
 ## Run locally
 

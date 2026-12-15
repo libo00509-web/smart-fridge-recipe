@@ -1,3 +1,4 @@
+import type { CloudInventory } from '../storage/cloudInventory';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 import {
@@ -25,12 +26,12 @@ import type { Category } from '../domain/recipeLibrary';
 export type Page =
   'library' | 'upload' | 'entry' | 'photos' | 'inventory' | 'recommend' | 'detail' | 'cook';
 type Consumption = UsageDraft;
-export function useFridge() {
+export function useFridge(cloud?: CloudInventory, chooseStorage?: () => void) {
   const [page, setPage] = useState<Page>('upload');
   const [category, setCategory] = useState<Category>('전체');
   const [detailOrigin, setDetailOrigin] = useState<'library' | 'recommend'>('recommend');
-  const [inventory, setInventory] = useState<Ingredient[]>([]);
-  const [ready, setReady] = useState(false);
+  const [inventory, setInventory] = useState<Ingredient[]>(cloud?.items ?? []);
+  const [ready, setReady] = useState(!!cloud);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -151,6 +152,7 @@ export function useFridge() {
   }
 
   async function restore() {
+    if (cloud) return;
     setLoadError(false);
     setReady(false);
     try {
@@ -161,6 +163,7 @@ export function useFridge() {
     }
   }
   useEffect(() => {
+    if (cloud) return;
     let active = true;
     void loadInventory()
       .then((items) => {
@@ -175,7 +178,7 @@ export function useFridge() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [cloud]);
 
   function navigate(next: Page) {
     if (next === 'detail' && (page === 'library' || page === 'recommend')) setDetailOrigin(page);
@@ -212,7 +215,8 @@ export function useFridge() {
     setBusy(true);
     setError('');
     try {
-      if (reset) await resetInventory();
+      if (cloud) await cloud.save(next, inventory);
+      else if (reset) await resetInventory();
       else await saveInventory(next, inventory);
       setInventory(next);
       setVerifiedKeys([]);
@@ -220,9 +224,13 @@ export function useFridge() {
       after?.();
     } catch (e) {
       setError(
-        e instanceof Error && e.message.startsWith('재고가 변경')
-          ? e.message
-          : '재고를 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.',
+        cloud
+          ? e instanceof Error && e.name === 'InventoryConflict'
+            ? '다른 창에서 재고가 변경됐어요. 저장하지 않았어요. 새로고침 후 재고를 다시 확인해 주세요.'
+            : '클라우드 저장을 확인하지 못했어요. 중복 차감을 피하려면 새로고침 후 재고를 확인해 주세요.'
+          : e instanceof Error && e.message.startsWith('재고가 변경')
+            ? e.message
+            : '재고를 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.',
       );
     } finally {
       saveLock.current = false;
@@ -279,6 +287,8 @@ export function useFridge() {
   }
 
   return {
+    cloudMode: !!cloud,
+    chooseStorage,
     page,
     setPage,
     inventory,

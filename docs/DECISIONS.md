@@ -163,3 +163,11 @@ Show both pending and missing counts. Empty results can describe a nearby eligib
 ## D-020 — Web delivery from the public release (2026-12-15)
 
 Accepted. Develop from the sanitized release a5a2f43. Never merge private local main. Retain Expo Web and generate the home-screen metadata after export. Use Vercel Hobby and a future Supabase Free anonymous session with RLS instead of native packaging, registered accounts or shared inventory. This stage keeps storage local and disables recognition outside the approved loopback origins. A later authenticated, rate-limited cloud service must support real phone recognition for eligible classroom users. Public environment metadata cannot grant this permission. No service worker or offline guarantees.
+
+## D-021 — Separate opt-in inventory stores (Stage 10.3)
+
+Use the official Supabase JS client on configured HTTPS and anonymous Auth with owner-only RLS. Keep the existing local adapter independent. An owner-bound V2 snapshot with revision checks makes a full cooking deduction atomic without duplicating matching rules in SQL. Reject blind upserts, background imports, privileged client keys and automatic replay. The tradeoffs are a bounded row size, manual review after conflicts and no recovery after losing anonymous credentials. See [setup and evidence](SUPABASE.md).
+
+## D-022 — Require CAPTCHA before public deployment (2026-12-16)
+
+Accepted. Keep the existing signup limit and require a working CAPTCHA before public deployment. Prefer Cloudflare Turnstile Free. An IP limit alone cannot distinguish automated account creation from students on a shared network. Enabling enforcement before the client supplies a token would block new users. Implementation and activation remain pending under MVP-47.

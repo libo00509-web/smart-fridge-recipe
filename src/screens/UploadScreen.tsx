@@ -139,12 +139,23 @@ export function UploadScreen({ app }: { app: FridgeController }) {
           </>
         ) : (
           <Text style={s.muted}>
-            {t('기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.')}
+            {app.cloudMode
+              ? t('익명 클라우드 모드예요. AI 인식은 꺼져 있어요.')
+              : t(
+                  '기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.',
+                )}
           </Text>
         )}
         <Text style={s.muted}>
-          {t('재고는 현재 기기에만 저장돼요. 앱 또는 브라우저 데이터를 지우면 사라질 수 있어요.')}
+          {app.cloudMode
+            ? t('이 브라우저의 익명 재고에 저장돼요. 브라우저 데이터를 지우면 접근할 수 없어요.')
+            : t(
+                '재고는 현재 기기에만 저장돼요. 앱 또는 브라우저 데이터를 지우면 사라질 수 있어요.',
+              )}
         </Text>
+        {app.chooseStorage && !app.busy && (
+          <Link onPress={app.chooseStorage}>{t('재고 저장 방식')}</Link>
+        )}
       </View>
     </Screen>
   );

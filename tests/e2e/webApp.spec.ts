@@ -8,6 +8,8 @@ async function openExport(page: Page, origin: string) {
   const root = resolve('dist');
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
+    if (u.origin === origin && u.pathname === '/api/config' && route.request().method() === 'GET')
+      return route.fulfill({ json: { storage: 'local', cloudRecognition: false, supabase: null } });
     const file = resolve(root, '.' + (u.pathname === '/' ? '/index.html' : u.pathname));
     if (
       u.origin !== origin ||

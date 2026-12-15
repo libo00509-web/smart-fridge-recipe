@@ -14,6 +14,8 @@ import { RecipeLibraryScreen } from './screens/RecipeLibraryScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { CookingScreen } from './screens/CookingScreen';
 import { AppModals } from './screens/AppModals';
+import { StorageGate } from './storage/StorageGate';
+import type { CloudInventory } from './storage/cloudInventory';
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -24,7 +26,11 @@ export default function App() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <LanguageProvider>
-            <FridgeApp />
+            <StorageGate>
+              {(cloud, choose) => (
+                <FridgeApp key={cloud ? 'cloud' : 'local'} cloud={cloud} choose={choose} />
+              )}
+            </StorageGate>
           </LanguageProvider>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -32,8 +38,8 @@ export default function App() {
   );
 }
 
-function FridgeApp() {
-  const app = useFridge();
+function FridgeApp({ cloud, choose }: { cloud?: CloudInventory; choose?: () => void }) {
+  const app = useFridge(cloud, choose);
   if (!app.ready) return <LoadingScreen app={app} />;
   const screens = {
     upload: UploadScreen,

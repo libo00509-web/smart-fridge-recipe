@@ -1,5 +1,13 @@
 # Current project status
 
+## Stage 10.3 — real database checks, 2026-12-16
+
+Root Codex on mobile/stage-10-2, local checkpoint based on b074d6c. Owner reported successful migration. Local web export with an injected public configuration and real Supabase Auth and database passed the [two-user checks](SUPABASE.md). Both anonymous test accounts and sample rows remain at revision 2. No personal inventory, elevated keys, Gemini calls, deployment or push. The owner confirmed 30 anonymous signups per IP per hour, IP Address Forwarding off and CAPTCHA off. No settings changed. Public deployment is blocked until MVP-47 is complete. Await Stage 10.4 authorization. Linux, Vercel, phone testing and restricted cloud AI remain open.
+
+## Stage 10.3 — earlier local preparation
+
+Root Codex on mobile/stage-10-2 from b074d6c. No servers started. Official Supabase JS 2.120.1, owner-only SQL migration, opt-in session restore and versioned saves with bilingual error handling. Manual and sample flows keep local storage available. No personal inventory used. Typecheck, lint, formatting, Web build, 72 focused Vitest and 7 intercepted Chrome cases passed. Dependency audit still reports three moderate findings. [Scope and release gates](SUPABASE.md). These local checks preceded the migration and separate live verification above.
+
 ## Stage 10.2 — local preparation, 2026-12-15
 
 Root Codex · local checkpoint on `mobile/stage-10-2` from the published Stage 9 release `a5a2f43`. Keep private main separate. Expo web build, Vercel configuration, original app icons, safe areas and a public config handler are prepared. Typecheck, lint, formatting, 29 targeted Vitest and 5 Chrome cases passed (34 total). The [user approved the enlarged icon](MANUAL_TESTING.md#stage-102-icon-acceptance). The separate maskable icon, dimensions, manifest, Apple link and final export passed focused checks. The 37-file export passed the credential scan. No Linux environment found. No services started by this stage. No hosting, cloud credentials, true phone AI or installation verified. See [build evidence and next steps](WEB_APP.md). Next, after separate authorization, implement anonymous inventory and RLS. Earlier checkpoint IDs below reflect the original development record.

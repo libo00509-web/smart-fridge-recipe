@@ -13,6 +13,7 @@ const url = 'https://classdemo.supabase.co';
 const publishableKey = 'sb_publishable_0123456789abcdef';
 const local = { storage: 'local', cloudRecognition: false, supabase: null };
 it('exposes only explicitly public values without enabling cloud storage or recognition', async () => {
+  vi.stubEnv('SUPABASE_INVENTORY_ENABLED', 'false');
   vi.stubEnv('SUPABASE_URL', url);
   vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', publishableKey);
   for (const k of [

@@ -14,7 +14,9 @@ node -e "const sharp=require('sharp'); for(const n of [180,192,512]) sharp('asse
 
 For the maskable export, use an in-memory copy of the SVG with scale 0.99 instead of 1.33 and set the shadow ellipse to cx 256, cy 424, rx 104, ry 10. Export at 512 px without alpha. Keep the full background and verify the foreground against the circular safe zone after any artwork change.
 
-## Service boundaries
+## Stage 10.2 service boundaries (historical)
+
+[Stage 10.3](SUPABASE.md) supersedes the storage and configuration details below. Cloud recognition remains disabled.
 
 - GET /api/config is a Vercel Node function. The frontend does not depend on it yet. Storage is always local and cloud recognition is always false. An optional Supabase URL and publishable key pair is returned only when both pass the public format checks. Other or incomplete values return null. Never use a service key in public fields. No SDK or database connection yet.
 - HTTP localhost and 127.0.0.1 on port 8081 retain the consent-gated Mac workflow. All other web origins have bilingual device-only notices and local preview without photo transfer. Manual input and sample data remain available. A phone must never use its own loopback address to reach the Mac.
@@ -27,5 +29,5 @@ Local Mac, 2026-12-15. TypeScript, ESLint, formatting and Expo Web export passed
 - 28 Vitest cases in webApp.test.ts and localization.test.ts plus the mocked browser network case in recognition.test.ts passed. The existing Vitest config-loader warning remains.
 - Five Chrome cases in tests/e2e/webApp.spec.ts passed against intercepted local export files, including both languages at 320, 360, 390 and 430 CSS pixels, simulated 44/34 px top/bottom insets, preview and manual entry, manifest links, decoding icons, local consent and mocked quota handling. No public network or real AI used. The 276 Stage 8 results are historical.
 - No usable isolated Linux environment was identified. Verify a clean Linux installation, dependency tree, typecheck, build and Sharp decode using synthetic data before release. Recheck the three moderate findings and optional platform dependencies in [security notes](SECURITY.md).
-- After authorization, test Supabase anonymous user isolation, conflicts and deductions. Verify the HTTPS production domain, asset MIME types, no-cache config response, absence of client secrets and preview isolation on Vercel. Require explicit consent, eligible classroom access, server-side authentication, durable limits, payload bounds and provider terms review before live phone recognition.
+- See [Stage 10.3](SUPABASE.md) for real Supabase isolation, conflict and deduction checks. Verify the HTTPS production domain, asset MIME types, no-cache config response, absence of client secrets and preview isolation on Vercel. Require explicit consent, eligible classroom access, server-side authentication, durable limits, payload bounds and provider terms review before live phone recognition.
 - On a real iPhone open the stable URL in Safari, Share → Add to Home Screen → Open as Web App if offered → Add. Launch from the icon. Check standalone display, safe areas, keyboard, language, camera, image formats, inventory persistence and the authorized recognition workflow. Browser and standalone sessions may differ. No cross-device synchronization is planned.
