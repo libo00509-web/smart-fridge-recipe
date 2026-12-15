@@ -151,3 +151,11 @@ The user retained D-016's layout and photos and replaced its palette and heavy w
 ## D-018 — Targeted local hardening (2026-12-15)
 
 Keep Expo 58 and its supported fingerprint range. Apply two compatible lock updates and defer the remaining matcher chain rather than force an incompatible override. Share image signatures and size limits across the local client and server. Validate actual decoded format on the server, preserve explicit consent and require manual inventory review. Use a single macOS client launcher with dotenv and client-variable inlining disabled. Keep server configuration separate. See [evidence and deployment gates](SECURITY.md).
+
+## D-019 — Main ingredient relevance and safe quantity review (2026-12-15)
+
+Keep time, diet, allergy, exclusion and expiry checks. A recipe must share a non-expired main ingredient with stock. The ingredient list excludes assumed staples by construction. Empty inventory can still browse the catalog. Ordinary recommendations permit at most two confirmed shortages including insufficient amounts. Strict mode permits neither shortage nor pending amount.
+
+Rank ready matches first. Within each group use 60 × mean confirmed coverage + 40 × share of main ingredient names present + 15 × eligible use-soon names − 10 × missing names − 3 × pending names. Resolve ties by fewer shortages, shorter time and stable ID. These are design weights, not confidence estimates. Unconfirmed names earn relevance only. Partial confirmed quantities contribute proportionally. Previously unrelated dishes could tie with all-pending dishes. Do not count estimates as sufficient to improve ranking.
+
+Show both pending and missing counts. Empty results can describe a nearby eligible dish without listing it as a strict match. Suggest another portion mode for that example only when it independently passes. Keep confirmation tied to the original mode, recipe, servings and stock. Add only tomato-potato and potato-pan with separate one-serving portions. No implicit unit conversions or automatic deductions.

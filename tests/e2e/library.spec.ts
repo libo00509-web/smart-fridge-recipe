@@ -7,13 +7,13 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/recognize', (r) => r.abort());
   await page.goto('/');
 });
-test('all 15 bundled images and details work without stock; bilingual categories survive back', async ({
+test('all 17 bundled images and details work without stock; bilingual categories survive back', async ({
   page,
 }) => {
   const before = await stock(page);
   await button(page, '전체 레시피 보기').click();
   const cards = page.getByRole('button', { name: / 상세 보기$/ });
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(17);
   for (const recipe of recipes) {
     const photo = button(page, recipe.name + ' 상세 보기').locator('img[src*=".webp"]');
     await photo.scrollIntoViewIfNeeded();
@@ -22,7 +22,7 @@ test('all 15 bundled images and details work without stock; bilingual categories
   }
   await button(page, '简体中文').click();
   await page.getByRole('radio', { name: '菜品分类 中餐' }).click();
-  await expect(page.getByRole('button', { name: /详情$/ })).toHaveCount(7);
+  await expect(page.getByRole('button', { name: /详情$/ })).toHaveCount(8);
   await page.screenshot({ path: 'test-results/stage5-library.png' });
   await button(page, '查看番茄炒鸡蛋详情').click();
   await expect(page.locator('img[src*="/recipes/tomato-egg."]')).toBeVisible();
@@ -32,7 +32,7 @@ test('all 15 bundled images and details work without stock; bilingual categories
   await page.screenshot({ path: 'test-results/stage5-detail.png' });
   await button(page, '한국어').click();
   await button(page, '뒤로 가기').click();
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await expect(button(page, '토마토 달걀볶음 상세 보기')).toBeVisible();
   await page.getByRole('radio', { name: '요리 분류 한식' }).click();
   await expect(button(page, '감자 대파국 상세 보기')).toBeVisible();

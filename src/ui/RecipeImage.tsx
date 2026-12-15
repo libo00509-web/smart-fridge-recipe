@@ -8,6 +8,8 @@ import { colors } from './theme';
 
 // Expo resolves bundled images through literal paths at build time.
 const images: Readonly<Record<string, number>> = {
+  'tomato-potato': require('../../assets/recipes/tomato-potato.webp'),
+  'potato-pan': require('../../assets/recipes/potato-pan.webp'),
   'tofu-leek': require('../../assets/recipes/tofu-leek.webp'),
   'egg-leek': require('../../assets/recipes/egg-leek.webp'),
   'tofu-egg-soup': require('../../assets/recipes/tofu-egg-soup.webp'),

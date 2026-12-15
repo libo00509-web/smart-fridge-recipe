@@ -1,4 +1,5 @@
-import { preferredUnits, entryName } from '../i18n/input';
+import { ingredientIdForName } from '../domain/ingredients';
+import { canonicalInputName, preferredUnits, entryName } from '../i18n/input';
 import { useI18n } from '../i18n/context';
 import { View } from 'react-native';
 import { Text, TextInput } from './Typography';
@@ -26,6 +27,12 @@ export function IngredientForm({
   const { t, locale, ingredientName } = useI18n();
 
   const error = draftError(draft);
+  const renamed =
+    draft.origin === 'ai' &&
+    draft.aiInitial &&
+    draft.name.trim() &&
+    ingredientIdForName(canonicalInputName(draft.name)) !==
+      ingredientIdForName(draft.aiInitial.name);
   return (
     <View style={s.card}>
       {draft.origin === 'ai' && (
@@ -33,6 +40,13 @@ export function IngredientForm({
           {draft.uncertain
             ? t('인식 불확실 · 식재료 이름을 꼭 확인해 주세요.')
             : t('AI 인식 · 직접 확인 필요')}
+        </Text>
+      )}
+      {!!renamed && draft.needsReview && (
+        <Text accessibilityRole="alert" style={s.error}>
+          {t(
+            '식재료 이름이 바뀌었어요. 이전 제안의 수량과 단위를 다시 확인한 뒤 확인 완료를 눌러 주세요.',
+          )}
         </Text>
       )}
       {risk && (

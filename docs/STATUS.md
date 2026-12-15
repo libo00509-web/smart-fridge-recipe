@@ -1,5 +1,16 @@
 # Current project status
 
+2026-12-15 (Asia/Seoul) — Root Codex. Stage 8 recommendations [accepted by the user](MANUAL_TESTING.md#stage-8-real-use-follow-up) on main over 8d56c4e. No live Gemini call, personal inventory access, dependency changes, deployment or push.
+
+## Stage 8 real-use fixes
+
+- MAN-S8-01–03 passed. Strict g/ml mode explained the unit mismatch. Household mode returned both new dishes with no additional purchases needed. Images, details, amounts and steps were verified. The revised AI prompt still needs separate real-photo verification. The three-minute first-use check remains open.
+- Changes cover recommendation relevance and bilingual guidance, AI prompt and correction review, two local illustrations and recipes, tests and documentation. See D-019 and [comparison](MANUAL_TESTING.md#stage-8-real-use-follow-up). Existing 15 recipe definitions, IDs, household portions, step translations and illustration bytes checked against 8d56c4e. Current total 17.
+- npm run typecheck, npm run lint, npm run format:check, npm run build, npm test (237/237 in 11 files) and npm run test:e2e (39/39 Chrome journeys) passed. Isolated data and mocked recognition. The non-blocking Vitest loader warning remains. Real look-alike accuracy is unverified.
+- Static frontend on 127.0.0.1:8081 uses dist. The existing loopback backend was not restarted. Restart via npm run server before any separately authorized live prompt check. Stage 7 security limits and unresolved risks remain. Stage 6 gallery documents the earlier visual acceptance.
+
+## Stage 7 acceptance
+
 2026-12-15 (Asia/Seoul) — Root Codex. Stage 7 [accepted for the local Mac classroom demo](MANUAL_TESTING.md#stage-7-local-security-acceptance) on main over 25b6e20. Owner confirmed the service-account binding, Gemini-only API restriction and free tier. Publication and mobile deployment remain separate decisions. No live calls, account changes, deployment, history rewrites or push. [Stage 6 visual acceptance](MANUAL_TESTING.md#stage-6-visual-review) retained.
 
 ## Stage 7 targeted hardening

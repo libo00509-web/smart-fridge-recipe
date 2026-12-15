@@ -150,8 +150,8 @@ describe('honest matching and household recipe variants', () => {
     expect(match.soonNames).not.toContain('두부');
     expect(planUsage(match, rows, today).some((d) => d.id === '두부')).toBe(false);
   });
-  it('covers exactly the existing fifteen recipes with independent household expressions', () => {
-    expect(recipes).toHaveLength(15);
+  it('covers exactly the seventeen recipes with independent household expressions', () => {
+    expect(recipes).toHaveLength(17);
     expect(Object.keys(householdPortions).sort()).toEqual(recipes.map((r) => r.id).sort());
     for (const recipe of recipes) {
       const household = requirementsFor(recipe, 2, 'household');

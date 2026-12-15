@@ -87,8 +87,16 @@ export function DetailScreen({ app }: { app: FridgeController }) {
                   ])
                 : match.verificationCount
                   ? t('보유 재료의 양과 단위를 직접 확인해 주세요.')
-                  : t('선택한 조건과 확인된 재고에 맞는 요리예요.')}
+                  : match.missingCount
+                    ? t('보유한 식재료를 활용할 수 있어요.')
+                    : t('선택한 조건과 확인된 재고에 맞는 요리예요.')}
             </Text>
+          </View>
+        )}
+        {match.missingCount > 0 && match.verificationCount > 0 && (
+          <View style={s.stack}>
+            <Text style={s.error}>{t('부족한 식재료 {0}종', [match.missingCount])}</Text>
+            <Text style={s.label}>{t('분량 확인 필요 {0}종', [match.verificationCount])}</Text>
           </View>
         )}
         <Text style={s.muted}>{t('AI로 만든 요리 예시 이미지예요.')}</Text>

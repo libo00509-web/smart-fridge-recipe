@@ -12,19 +12,35 @@ A bilingual course MVP for one person's fridge. Review ingredients, find meals t
 
 Use the local sample flow without a key, Google request or account. In a fresh Chrome guest window, choose **샘플 식재료로 체험하기 / 使用样本食材体验**. Review the three rows, choose **전체 확인 완료 / 全部确认完成**, then **재고에 추가 / 添加到库存**. Request recommendations with the default metric portions and open **대파 두부볶음 / 大葱炒豆腐**. Review usage before saving a deduction. To explore without adding anything, choose **전체 레시피 보기 / 浏览全部菜谱** from Home.
 
-Earlier screenshots are omitted from the public release history.
+| Home                                                                                 | Sample review                                                                     | Inventory                                                                       |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Korean home with camera, manual entry and library](docs/screenshots/01-upload.png) | ![Sample quantities awaiting confirmation](docs/screenshots/06-sample-review.png) | ![Three ingredients and a use-soon reminder](docs/screenshots/02-inventory.png) |
+
+| Recommendations                                                                        | Recipe and portions                                                  | Confirm actual usage                                                       |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| ![Ranked suggestions with dish illustrations](docs/screenshots/03-recommendations.png) | ![Scallion tofu with matching stock](docs/screenshots/04-recipe.png) | ![Editable deduction before saving](docs/screenshots/05-confirm-usage.png) |
+
+| 한국어                                                       | 简体中文                                                                  | 中文菜谱详情                                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![Korean recipe library](docs/screenshots/07-library-ko.png) | ![Same library in Simplified Chinese](docs/screenshots/08-library-zh.png) | ![Tomato and eggs with missing stock and cooking disabled](docs/screenshots/09-detail-zh.png) |
+
+| Photo preview                                                                     | Cooking steps                                           | 简体中文首页                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| ![Local illustration as a preview fixture](docs/screenshots/10-photo-preview.png) | ![Numbered instructions](docs/screenshots/11-steps.png) | ![Chinese home](docs/screenshots/12-home-zh.png) |
+
+These 12 screenshots were regenerated for the Stage 9 release at 390 × 844 CSS pixels with Feather Icons. They show the final browser build and are separate from the original Stage 6 review captures. The preview uses the bundled tomato and egg illustration. Captured from the local web export in an isolated Chrome session using empty or built-in sample inventory. No live recognition, personal photos or saved user inventory appear here.
 
 ## What works
 
 - **Input and review.** Enter food manually, use the sample or preview up to four images. On the Mac browser, explicit consent sends photos through a loopback Node service to Gemini. Correct, remove or add rows and review individually or together. Saving is a separate action.
 - **Quantities.** Confirmed, estimated and unknown amounts support 개, 모, 대, 봉, 팩, 줌, 조각, 컵, 큰술, 작은술, g and ml. The model may suggest counts for separated foods. Obscured or repeated views stay unknown. No inferred weights, dates or freshness. Household recipe portions are independently authored.
 - **Inventory.** Edit batches, record partial use or disposal and track optional dates. Today through three days ahead gets priority. Past-date stock stays visible but is excluded from matching. Dates cannot guarantee food safety.
-- **Recommendations.** Allergies, avoided foods, diet and time filter candidates before ranking. Choose servings and metric or household portions. See up to three results with missing items and quantities. Water, salt and cooking oil are the only assumed staples. Verify uncertain amounts before cooking. Review deductions before stock changes.
+- **Recommendations.** Allergies, avoided foods, diet and time filter candidates before ranking. Choose servings and metric or household portions. Only dishes sharing at least one usable main ingredient appear. Ready dishes rank first. Missing and unverified quantities are shown separately. Strict mode requires both counts to be zero. For count-based inventory try household portions. Browse the library for inspiration without stock. Water, salt and cooking oil are the only assumed staples. Verify uncertain amounts before cooking. Review deductions before stock changes.
 - **한국어 / 简体中文.** Korean is the default. Switch languages on screens and sheets. Labels, privacy and errors, catalog ingredients, units, recipes and instructions follow the preference. Known bilingual inputs share IDs. Custom names and unknown names retain their text. Language and inventory persist separately in the same browser profile and origin. Diet settings last for the session. No login or cloud sync. Clearing browser data can remove inventory.
 
-## The 15 illustrated recipes
+## The 17 illustrated recipes
 
-Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters still apply. The categories are for navigation. Milk scrambled eggs appear only under All. The [15 local WebP illustrations and source record](assets/recipes/manifest.json) use AI-generated examples, each 800 × 600. The cards and details use the same assets without a remote image host.
+Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters still apply. The categories are for navigation. Milk scrambled eggs appear only under All. The [17 local WebP illustrations and source record](assets/recipes/manifest.json) use AI-generated examples, each 800 × 600. The cards and details use the same assets without a remote image host.
 
 | 中餐 · 중식                       | 韩餐 · 한식                    |
 | --------------------------------- | ------------------------------ |
@@ -35,6 +51,7 @@ Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters
 | 胡萝卜洋葱炒饭 · 당근 양파 볶음밥 | 圆白菜鸡蛋饼 · 양배추 달걀전   |
 | 蒜香西兰花 · 브로콜리 마늘볶음    | 土豆大葱汤 · 감자 대파국       |
 | 鸡肉炒圆白菜 · 닭고기 양배추볶음  | 黄瓜拌豆腐 · 오이 두부무침     |
+| 番茄炒土豆 · 토마토 감자볶음      | 韩式煎土豆片 · 감자부침        |
 
 **家常菜 · 가정식** — 牛奶炒蛋 · 우유 스크램블에그
 
@@ -67,15 +84,15 @@ The local backend binds to `127.0.0.1:8787` and reads the key on startup. Restar
 
 ## Verification and remaining work
 
-Stage 7 passed [local Mac security acceptance](docs/MANUAL_TESTING.md#stage-7-local-security-acceptance) and **267 automated checks**, retaining all 258 Stage 6 cases and adding nine image security checks. [Visual acceptance](docs/MANUAL_TESTING.md#stage-6-visual-review) passed on 2026-12-15.
+Stage 7 passed [local Mac security acceptance](docs/MANUAL_TESTING.md#stage-7-local-security-acceptance) with 267 checks. Stage 8 passed **276 automated checks** and [manual recommendation acceptance](docs/MANUAL_TESTING.md#stage-8-real-use-follow-up). The updated prompt is unverified on real photos. The three-minute first-use check is pending. [Visual acceptance](docs/MANUAL_TESTING.md#stage-6-visual-review) passed on 2026-12-15.
 
 | Command                                                     | Recorded result                                  |
 | ----------------------------------------------------------- | ------------------------------------------------ |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | Passed                                           |
-| `npm test`                                                  | 230 unit, storage and backend checks in 10 files |
+| `npm test`                                                  | 237 unit, storage and backend checks in 11 files |
 | `npm run build`                                             | Web export passed                                |
-| `npm run test:e2e`                                          | 37 Playwright Chrome journeys against the export |
-| **Total automated cases**                                   | **267 / 267**                                    |
+| `npm run test:e2e`                                          | 39 Playwright Chrome journeys against the export |
+| **Total automated cases**                                   | **276 / 276**                                    |
 
 `npm run check` combines type checking, lint, formatting and unit tests. Build before browser tests. Playwright uses local Chrome, synthetic or sample data and mocked AI. [User acceptance](docs/MANUAL_TESTING.md) includes five Stage 4 and six Stage 5 checks. Two separately authorized Stage 3 photo trials showed working review and safety controls with partial count accuracy. A visible potato flagged as overlapping was left unknown.
 

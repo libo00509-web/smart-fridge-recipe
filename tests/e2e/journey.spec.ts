@@ -743,3 +743,60 @@ test('existing stock is never merged or duplicated silently and canceling review
   expect(after[0]).toEqual(before[0]);
   expect(after[1].quantity).toMatchObject({ value: 2, status: 'estimated', source: 'ai' });
 });
+
+test('AI identity correction prompts bilingual quantity review and preserves the original evidence', async ({
+  page,
+}) => {
+  await mockRecognition(page, [aiCount('달걀', 2)]);
+  await page.goto('/');
+  await recognizeMockPhoto(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('전체 확인 완료').click();
+  const name = page.getByRole('textbox', { name: '식재료 이름', exact: true });
+  await name.fill('계란');
+  await expect(page.getByText(/식재료 이름이 바뀌었어요/)).toHaveCount(0);
+  await name.fill('감자');
+  await expect(page.getByText(/식재료 이름이 바뀌었어요/)).toBeVisible();
+  await expect(button('재고에 추가')).toBeDisabled();
+  await button('简体中文').click();
+  await expect(page.getByText(/请重新核对原建议的数量和单位/)).toBeVisible();
+  await button('한국어').click();
+  await page.getByRole('textbox', { name: '수량', exact: true }).fill('1');
+  await button('전체 확인 완료').click();
+  await button('재고에 추가').click();
+  await page.getByRole('heading', { name: '냉장고 식재료' }).waitFor();
+  expect((await readStock(page))[0]).toMatchObject({
+    ingredientId: 'catalog:potato',
+    quantity: { value: 1, status: 'estimated', ai: { recognizedName: '달걀', value: 2 } },
+  });
+});
+
+test('estimated ingredients rank first, show mixed shortages and explain strict results', async ({
+  page,
+}) => {
+  await mockRecognition(page, [aiCount('토마토', 1), aiCount('달걀', 2)]);
+  await page.goto('/');
+  await recognizeMockPhoto(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('전체 확인 완료').click();
+  await button('재고에 추가').click();
+  await button('레시피 추천받기').click();
+  await expect(page.getByText(/개·대·모 등으로/)).toBeVisible();
+  await button('레시피 추천받기').click();
+  await expect(page.getByTestId('recipe-results').getByRole('button').first()).toHaveAccessibleName(
+    '토마토 달걀볶음 상세 보기',
+  );
+  const card = button('대파 달걀볶음 상세 보기');
+  for (const label of ['부족한 식재료 1종', '분량 확인 필요 1종'])
+    await expect(card.getByText(label)).toBeVisible();
+  await card.click();
+  for (const label of ['부족한 식재료 1종', '분량 확인 필요 1종'])
+    await expect(page.getByText(label)).toBeVisible();
+  await button('뒤로 가기').click();
+  await page.getByRole('switch', { name: '보유 식재료만 사용' }).click();
+  await button('레시피 추천받기').click();
+  await expect(page.getByText('TOP 0')).toBeVisible();
+  await button('简体中文').click();
+  await expect(page.getByText(/请在库存中核实份量：番茄, 鸡蛋/)).toBeVisible();
+  await expect(page.getByText(/单位或计量基准不一致/)).toBeVisible();
+});

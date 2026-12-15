@@ -93,7 +93,7 @@ describe('availability and serving sizes', () => {
     expect(matchRecipe(tofu, inventory, 1, today).soonNames).toEqual(['두부']);
   });
   it('allows at most two missing names and none in available-only mode', () => {
-    expect(find(prefs(), [])).toHaveLength(1);
+    expect(find(prefs(), [])).toHaveLength(0);
     const three = recipes.find((r) => r.id === 'tofu-egg-soup')!;
     expect(recommend([], prefs(), [three], today)).toHaveLength(0);
     expect(find(prefs({ availableOnly: true }), [])).toHaveLength(0);

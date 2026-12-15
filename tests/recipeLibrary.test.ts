@@ -9,7 +9,7 @@ test('every stable recipe has a distinct local decodable attributed illustration
   const folder = 'assets/recipes/';
   const manifest = JSON.parse(readFileSync(folder + 'manifest.json', 'utf8'));
   const ids = recipes.map((r) => r.id).sort();
-  expect(ids).toHaveLength(15);
+  expect(ids).toHaveLength(17);
   expect(Object.keys(cuisine).sort()).toEqual(ids);
   expect(Object.keys(manifest.files).sort()).toEqual(ids);
   expect(manifest.source).toContain('OpenAI');
@@ -30,15 +30,15 @@ test('every stable recipe has a distinct local decodable attributed illustration
     expect(await img.metadata()).toMatchObject({ width: 800, height: 600, format: 'webp' });
     await img.stats();
   }
-  expect(images.size).toBe(15);
+  expect(images.size).toBe(17);
 });
 test('browsing ignores time, stock and rank while recommendations remain limited', () => {
   const prefs = { ...defaultPreferences, minutes: 10, availableOnly: true };
   expect(browse('전체', prefs).visible).toEqual(recipes);
-  expect(browse('중식', prefs).visible).toHaveLength(7);
-  expect(browse('한식', prefs).visible).toHaveLength(7);
+  expect(browse('중식', prefs).visible).toHaveLength(8);
+  expect(browse('한식', prefs).visible).toHaveLength(8);
   expect(recommendV2([], prefs)).toEqual([]);
-  expect(recommendV2([], defaultPreferences)).toHaveLength(3);
+  expect(recommendV2([], defaultPreferences)).toEqual([]);
 });
 test('library honors allergy, vegan, staples and avoided ingredients even within categories', () => {
   const p = { ...defaultPreferences, allergies: ['달걀', '대두'], avoid: ['양파'] };
@@ -47,10 +47,14 @@ test('library honors allergy, vegan, staples and avoided ingredients even within
     'potato-soup',
     'broccoli',
     'chicken-cabbage',
+    'tomato-potato',
+    'potato-pan',
   ]);
   expect(browse('전체', { ...p, diet: '비건' }).visible.map((r) => r.id)).toEqual([
     'potato-soup',
     'broccoli',
+    'tomato-potato',
+    'potato-pan',
   ]);
   expect(browse('한식', { ...p, avoid: ['소금'] }).visible).toHaveLength(0);
 });

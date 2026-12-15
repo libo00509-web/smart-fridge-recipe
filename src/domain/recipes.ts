@@ -269,7 +269,58 @@ export const recipes: Recipe[] = [
       '채소를 넣고 닭고기 중심부가 75°C 이상에서 1분 이상 익도록 충분히 가열한 뒤 소금으로 간해 주세요.',
     ],
   ),
+  recipe(
+    'tomato-potato',
+    '토마토 감자볶음',
+    15,
+    [g('토마토', 150), g('감자', 150)],
+    [],
+    allDiets,
+    ['식용유', '소금'],
+    [
+      '감자는 껍질을 벗겨 얇게 반달 모양으로 썰고 토마토는 한입 크기로 썰어 주세요.',
+      '팬에 기름을 두르고 중불에서 감자가 거의 익을 때까지 볶아 주세요.',
+      '토마토를 넣고 감자가 부드러워질 때까지 볶은 뒤 소금으로 간해 주세요.',
+    ],
+  ),
+  recipe(
+    'potato-pan',
+    '감자부침',
+    18,
+    [g('감자', 180)],
+    [],
+    allDiets,
+    ['식용유', '소금'],
+    [
+      '감자는 껍질을 벗기고 3mm 두께로 둥글게 썰어 물기를 닦아 주세요.',
+      '팬에 기름을 두르고 감자를 겹치지 않게 한 겹으로 놓아 주세요.',
+      '중약불에서 뒤집어 가며 양면이 노릇하고 속까지 부드럽게 익으면 소금을 살짝 뿌려 주세요.',
+    ],
+  ),
 ];
+
+// Recipe ingredients are the main requirements. Assumed staples live separately.
+export function relevance(
+  coverage: number,
+  present: number,
+  total: number,
+  soon: number,
+  missing: number,
+  pending: number,
+) {
+  return 60 * coverage + (40 * present) / total + 15 * soon - 10 * missing - 3 * pending;
+}
+type Ranked = { recipe: Recipe; score: number; missingCount: number; verificationCount?: number };
+export function compareMatches(a: Ranked, b: Ranked) {
+  const ready = (m: Ranked) => Number(!m.missingCount && !m.verificationCount);
+  return (
+    ready(b) - ready(a) ||
+    b.score - a.score ||
+    a.missingCount - b.missingCount ||
+    a.recipe.minutes - b.recipe.minutes ||
+    a.recipe.id.localeCompare(b.recipe.id)
+  );
+}
 
 export type Match = {
   recipe: Recipe;
@@ -326,7 +377,14 @@ export function matchRecipe(
     requirements,
     missingCount,
     soonNames,
-    score: coverage * 100 + soonNames.length * 15 - missingCount * 10,
+    score: relevance(
+      coverage,
+      requirements.filter((i) => i.available > 0 || i.incompatible).length,
+      requirements.length,
+      soonNames.length,
+      missingCount,
+      0,
+    ),
   };
 }
 
@@ -365,13 +423,9 @@ export function recommend(
       );
     })
     .map((recipe) => matchRecipe(recipe, inventory, preferences.servings, today))
+    .filter((match) => match.requirements.some((i) => i.available > 0 || i.incompatible))
     .filter((match) => match.missingCount <= (preferences.availableOnly ? 0 : 2))
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.recipe.minutes - b.recipe.minutes ||
-        a.recipe.id.localeCompare(b.recipe.id),
-    )
+    .sort(compareMatches)
     .slice(0, 3);
 }
 

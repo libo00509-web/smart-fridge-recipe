@@ -5,6 +5,8 @@ export const categories = ['전체', '중식', '한식'] as const;
 export type Category = (typeof categories)[number];
 // Browsing labels only. Shared dishes need not claim a national origin.
 export const cuisine: Readonly<Record<string, Exclude<Category, '전체'> | '가정식'>> = {
+  'tomato-potato': '중식',
+  'potato-pan': '한식',
   'tofu-leek': '중식',
   'egg-leek': '중식',
   'tofu-egg-soup': '한식',

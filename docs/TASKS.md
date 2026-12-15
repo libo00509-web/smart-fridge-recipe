@@ -318,3 +318,7 @@ Done — Root Codex, 2026-12-15. D-017 applied across eight screens. 64 responsi
 ### MVP-42 — Stage 7 targeted hardening
 
 Implementation and automated checks complete — Root Codex, 2026-12-15. Two compatible lock changes, stricter image processing and shared client environment isolation. See [security notes](SECURITY.md) for 267 checks, remaining three moderate findings and deferred mobile requirements. Done for the local Mac demo. The owner confirmed restrictions, free tier and successful backend restart (MAN-S7-01/02). No live provider verification. No publication.
+
+### MVP-43 — Stage 8 real-use fixes
+
+Implementation and automatic verification done — Root Codex, 2026-12-15. D-019 and the Stage 8 evidence in MANUAL_TESTING cover relevance, strict-mode guidance, look-alike prompt, AI identity review, two bilingual illustrated recipes and 276 passing checks. User accepted the recommendation fixes (MAN-S8-01–03). The original saved inventory was not inspected. Real-photo verification of the revised prompt and the three-minute timing check (MVP-08) remain open.

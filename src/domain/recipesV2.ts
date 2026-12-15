@@ -3,7 +3,7 @@ import { ingredientIdForName, type IngredientId } from './ingredients';
 import { validateInventoryV2, type InventoryItemV2 } from './inventoryV2';
 import { unitLabel, usageDraft, type UsageDraft } from './inventoryWorkflow';
 import { unitsCompatible, legacyUnitIds, type UnitId } from './units';
-import { recipes, type Preferences, type Recipe } from './recipes';
+import { compareMatches, relevance, recipes, type Preferences, type Recipe } from './recipes';
 export type QuantityMode = 'metric' | 'household';
 export type RuntimePreferences = Preferences & { quantityMode?: QuantityMode };
 export type RequirementV2 = {
@@ -17,6 +17,11 @@ export type RequirementV2 = {
 type Portion = readonly [UnitId, number, string?];
 /** Authored household serving variants, NOT equivalences or conversions of the metric recipe. */
 export const householdPortions: Record<string, readonly Portion[]> = {
+  'tomato-potato': [
+    ['count', 1],
+    ['count', 1],
+  ],
+  'potato-pan': [['count', 1]],
   'tofu-leek': [
     ['block', 0.5],
     ['stalk', 0.5],
@@ -213,7 +218,14 @@ export function matchRecipeV2(
     missingCount,
     verificationCount,
     soonNames,
-    score: coverage * 100 + soonNames.length * 15 - missingCount * 10 - verificationCount * 10,
+    score: relevance(
+      coverage,
+      requirements.filter((r) => r.state !== 'unavailable').length,
+      requirements.length,
+      soonNames.length,
+      missingCount,
+      verificationCount,
+    ),
   };
 }
 export function eligibleRecipe(recipe: Recipe, preferences: RuntimePreferences): boolean {
@@ -260,19 +272,72 @@ export function recommendV2(
         today,
       ),
     )
+    .filter((m) => m.requirements.some((r) => r.state !== 'unavailable'))
     .filter((m) =>
       preferences.availableOnly
         ? m.missingCount === 0 && m.verificationCount === 0
         : m.missingCount <= 2,
     )
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.recipe.minutes - b.recipe.minutes ||
-        a.recipe.id.localeCompare(b.recipe.id),
-    )
+    .sort(compareMatches)
     .slice(0, 3);
 }
+export function mostlyHousehold(inventory: InventoryItemV2[], today = localDate()) {
+  const units = inventory.filter(
+    (i) => dateStatus(i.expiresOn, today) !== 'past' && i.quantity.unitId !== null,
+  );
+  return (
+    units.filter((i) => i.quantity.unitId !== 'gram' && i.quantity.unitId !== 'milliliter').length *
+      2 >
+    units.length
+  );
+}
+
+// Explain one close alternative, never return it as an eligible strict result.
+export function noMatchReason(
+  inventory: InventoryItemV2[],
+  preferences: RuntimePreferences,
+  getVerified: (id: string) => ReadonlySet<string> = () => new Set(),
+  today = localDate(),
+) {
+  const usable = inventory.filter((i) => dateStatus(i.expiresOn, today) !== 'past');
+  if (!usable.length) return { kind: 'empty' } as const;
+  const related = recipes.filter((r) =>
+    r.ingredients.some((x) => usable.some((i) => i.ingredientId === ingredientIdForName(x.name))),
+  );
+  if (!related.length) return { kind: 'coverage' } as const;
+  const allowed = related.filter((r) => eligibleRecipe(r, preferences));
+  if (!allowed.length) return { kind: 'filters' } as const;
+  const mode = preferences.quantityMode ?? 'metric';
+  const closest = allowed
+    .map((r) => matchRecipeV2(r, usable, preferences.servings, mode, getVerified(r.id), today))
+    .sort((a, b) => a.missingCount - b.missingCount || compareMatches(a, b))[0]!;
+  const incompatible = closest.requirements.some(
+    (r) =>
+      r.state === 'verify' &&
+      usable.some(
+        (i) =>
+          i.ingredientId === r.ingredientId &&
+          i.quantity.unitId !== null &&
+          !unitsCompatible({ unitId: i.quantity.unitId, basisId: i.quantity.basisId }, r),
+      ),
+  );
+  const alternate = mode === 'metric' ? 'household' : 'metric';
+  const other = matchRecipeV2(
+    closest.recipe,
+    usable,
+    preferences.servings,
+    alternate,
+    new Set(),
+    today,
+  );
+  return {
+    kind: 'closest',
+    closest,
+    incompatible,
+    alternative: !other.missingCount && !other.verificationCount ? alternate : null,
+  } as const;
+}
+
 export function planUsage(
   match: MatchV2,
   inventory: InventoryItemV2[],

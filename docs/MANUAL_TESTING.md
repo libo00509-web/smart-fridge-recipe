@@ -223,3 +223,27 @@ The 64 viewport and language states and 37 browser journeys are automated eviden
 - MAN-S7-02. The owner verified and stopped the previous project backend, started the hardened service and observed `configured` on `127.0.0.1:8787`. A Node.js module-type warning did not prevent startup. No module changes were requested. A separate local socket check confirmed the loopback listener.
 
 The startup message indicates local configuration was loaded. No Google authentication, quota check, photo upload or live recognition was attempted in Stage 7. The 267 automated passes include simulated provider responses. Earlier Stage 3 live results retain their original scope. See [residual risks and deployment requirements](SECURITY.md).
+
+## Stage 8 real-use follow-up
+
+The user reported a tomato and potatoes being labeled as a tomato and eggs. Neither raw model output nor final personal inventory was inspected. Do not attribute the entire incident to the model or ranking. The following are isolated simulated results for 20 minutes, one serving, standard diet and no exclusions. Confirmed unless marked estimated. No live provider call.
+
+| Inventory and settings                            | Before (8d56c4e)                        | Stage 8                                  |
+| ------------------------------------------------- | --------------------------------------- | ---------------------------------------- |
+| Estimated tomato ×1 and eggs ×2, metric, ordinary | Cucumber tofu, scallion eggs, milk eggs | Tomato eggs, scallion eggs, milk eggs    |
+| Same, strict                                      | None                                    | None, with pending and unit guidance     |
+| Tomato ×1 and eggs ×2, metric, ordinary           | Tomato eggs third                       | Tomato eggs first, tomato still pending  |
+| Tomato ×1 and potato ×1, household, strict        | None                                    | Tomato potatoes, pan-fried potato slices |
+| Potato ×1, household, strict                      | None                                    | Pan-fried potato slices                  |
+| Tomato 150 g and potato 150 g, metric, strict     | None                                    | Tomato potatoes                          |
+| Empty, ordinary                                   | Three unrelated dishes                  | None                                     |
+
+The original empty-stock recommendation assertions now require zero matches. Library and translation checks cover all 17 images and recipes, eight dishes per cuisine plus one general dish. New domain checks cover all main names, expired and unrelated stock, estimates, unknowns, restrictions, date priority, serving adjustments and deduction. Two additional mocked Chrome journeys check identity corrections, preserved evidence, bilingual prompts, mixed shortage/pending information and strict no-match guidance.
+
+**Stage 8 recommendation acceptance passed — user-confirmed on 2026-12-15.**
+
+- MAN-S8-01. After manually adding tomatoes and potatoes, the user enabled available-only mode. The g/ml view explained the unit mismatch and suggested adjustments.
+- MAN-S8-02. Switching to household portions returned 番茄炒土豆 (토마토 감자볶음) and 韩式煎土豆片 (감자부침). Both indicated no additional purchase was needed.
+- MAN-S8-03. The user verified both new dish images, recipe details, ingredient quantities and cooking instructions.
+
+The 276 automated passes were retained without rerunning them at closeout. The updated Gemini prompt has not been validated on real photos. A timed first-use photo-to-recipe run against the three-minute goal remains outstanding.

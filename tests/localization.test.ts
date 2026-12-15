@@ -98,7 +98,7 @@ describe('complete centralized display resources', () => {
       expect(messages[recipe.name]).toBeDefined();
       for (const step of recipe.steps) expect(messages[step]).toBeDefined();
     }
-    expect(recipes).toHaveLength(15);
+    expect(recipes).toHaveLength(17);
     for (const portions of Object.values(householdPortions))
       for (const [, , note] of portions) if (note) expect(messages[note]).toBeDefined();
   });

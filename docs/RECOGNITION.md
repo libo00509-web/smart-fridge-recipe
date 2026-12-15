@@ -23,7 +23,7 @@ Expo dotenv loading is disabled for dev/web/build so server configuration is not
 - Review or correct quantities/units, optionally enter package dates, then use individual **확인 완료** or **전체 확인 완료**. Batch risks require explicit acknowledgment. Changes require review again. Only **재고에 추가** writes inventory. Verify refresh persistence with test data you choose to save.
 - During recognition, back/manual cancels and ignores late results. After success, failure, or cancellation previews are cleared and browser blob URLs revoked. Originals/OS files are not deleted. Canceling consent alone keeps the local preview for another decision.
 - Stop the backend and retry: Korean error plus manual entry must remain. No automatic retry occurs. Quota errors ask the user to wait or enter manually; do not repeatedly request AI.
-- Sample mode remains explicitly labeled **체험용** and does not call the backend. Inventory/recommendation/cooking rules and the fifteen recipes are unchanged.
+- Sample mode remains explicitly labeled **체험용** and does not call the backend. Stage 8 retains the original fifteen recipes and adds two potato dishes. Recommendations now require a shared main ingredient.
 
 Desktop **사진 촬영** still delegates to the existing system/browser picker; a dedicated desktop webcam view is not part of this integration. Physical phones, HEIC compatibility, native AI transport, and broad real-photo accuracy testing remain unverified. Browser support requires canvas/createImageBitmap; unsupported or damaged files fail safely.
 
@@ -63,3 +63,9 @@ The backend requests up to 4096 output tokens. Allowlisted, clearly separated wh
 - [Stage 3 contract and mocks](STAGE3.md) and [MAN-S3-01–14](MANUAL_TESTING.md) describe local checks.
 - [LIVE-S3-01–02](MANUAL_TESTING.md) and the [closed test plan](STAGE3_LIVE_TEST_PLAN.md) record the two real trials. Both reached confirmation without saving stock. The second prefilled two eggs and one tomato, but a visible potato flagged as overlapping stayed unknown. The cause of the flag is unverified. No broad accuracy or specialized household-unit claim follows.
 - These are historical results. A configured startup message does not prove current provider availability, quota or free-tier status. Use [STATUS](STATUS.md) for remaining work.
+
+## Stage 8 recognition changes
+
+The existing single request asks for multiple visible cues including shape, color, skin, markings and texture. If identity is ambiguous, flag uncertainty and use an unknown quantity. Omit unidentifiable objects. The schema, model, consent, quotas and validation are unchanged. A model can still confidently misclassify a food.
+
+Changing the canonical ingredient in an AI draft shows a bilingual reminder to recheck quantity and unit. Review is required before saving. The old count may still be displayed for correction. Original evidence stays attached. Aliases and language display alone do not trigger an identity warning. Edited estimates remain estimates unless explicitly changed. Mock tests exercise this flow. No live accuracy improvement has been verified.
