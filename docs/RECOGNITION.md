@@ -2,7 +2,9 @@
 
 Stage 7 hardening based on browser checkpoint `25b6e20`. [Local security acceptance](MANUAL_TESTING.md#stage-7-local-security-acceptance) covers owner-verified key restrictions and service startup only. The Node.js module-type warning remains non-blocking. Two authorized Stage 3 single-photo trials reached review. Core safeguards passed and real counts partially passed. Both requests were used. No further live call is authorized by this guide. Use the [class demonstration card](CLASS_DEMO.md) for startup and a no-network alternative.
 
-Scope: Mac desktop browser only, existing Expo UI, fixed `gemini-3.5-flash-lite`. The [web app build](WEB_APP.md) supports local photo preview outside the two approved origins. The recognition button and transfer are gated to HTTP localhost or 127.0.0.1 on port 8081. No hosted AI service or mobile deployment has been set up. Native camera/gallery/manual/sample flows remain; native AI recognition is deliberately unavailable because this backend is loopback-only.
+For the separate, disabled [Stage 10.4 HTTPS handler](CLOUD_RECOGNITION.md), see its operator checklist.
+
+Local scope: Mac desktop browser only, existing Expo UI, fixed `gemini-3.5-flash-lite`. The [web app build](WEB_APP.md) supports local photo preview outside the two approved origins. The recognition button and transfer are gated to HTTP localhost or 127.0.0.1 on port 8081. No hosted AI service or mobile deployment has been set up. Native camera/gallery/manual/sample flows remain; native AI recognition is deliberately unavailable because this backend is loopback-only.
 
 ## Start
 

@@ -10,6 +10,7 @@ import { recognitionMessages } from './client';
 export async function preparePhoto(
   photo: ImagePickerAsset,
   signal?: AbortSignal,
+  budget?: number,
 ): Promise<{ data: string; mimeType: string }> {
   if (exceedsPhotoLimits(photo)) throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
   let bitmap: ImageBitmap | undefined;
@@ -39,11 +40,16 @@ export async function preparePhoto(
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     bitmap = undefined;
-    const data = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+    let data = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+    if (budget)
+      for (const quality of [0.65, 0.5]) {
+        if (!data || data.length * 0.75 <= budget) break;
+        data = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+      }
     if (
       data &&
       (data.length * 3) / 4 - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0) >
-        MAX_UPLOAD_BYTES
+        Math.min(MAX_UPLOAD_BYTES, budget ?? MAX_UPLOAD_BYTES)
     )
       throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
     if (!data) throw new Error(recognitionMessages.INVALID_IMAGE);

@@ -5,28 +5,38 @@ import { Button, Screen } from '../ui/components';
 import { Text } from '../ui/Typography';
 import { styles } from '../ui/theme';
 import type { GateProps } from './StorageGate';
-import { publicProject, type PublicProject } from './cloudConfig';
-import { modeKey, openCloud, SessionLost, type CloudInventory } from './cloudInventory';
+import { Turnstile } from './Turnstile.web';
+import { publicProject } from './cloudConfig';
+import {
+  ChallengeRequired,
+  type CloudOptions,
+  modeKey,
+  openCloud,
+  SessionLost,
+  type CloudInventory,
+} from './cloudInventory';
 
-type State = 'loading' | 'choice' | 'local' | 'cloud' | 'failed' | 'lost';
+type State = 'challenge' | 'loading' | 'choice' | 'local' | 'cloud' | 'failed' | 'lost';
 export function StorageGate({ children }: GateProps) {
   const { t } = useI18n();
   const [state, setState] = useState<State>(() =>
     typeof location === 'undefined' || location.protocol !== 'https:' ? 'local' : 'loading',
   );
-  const [project, setProject] = useState<PublicProject | null>(null);
+  const [project, setProject] = useState<CloudOptions | null>(null);
   const [store, setStore] = useState<CloudInventory>();
   const pending = useRef(false);
-  async function connect(config: PublicProject) {
+  async function connect(config: CloudOptions, token?: string) {
     if (pending.current) return;
     pending.current = true;
     setState('loading');
     try {
       localStorage.setItem(modeKey, 'cloud');
-      setStore(await openCloud(config));
+      setStore(await openCloud(config, token));
       setState('cloud');
     } catch (e) {
-      setState(e instanceof SessionLost ? 'lost' : 'failed');
+      setState(
+        e instanceof ChallengeRequired ? 'challenge' : e instanceof SessionLost ? 'lost' : 'failed',
+      );
     } finally {
       pending.current = false;
     }
@@ -49,8 +59,13 @@ export function StorageGate({ children }: GateProps) {
         const data = res.status === 404 ? null : await res.json();
         if (!active) return;
         if (data?.storage === 'cloud') {
-          const config = publicProject(data.supabase?.url, data.supabase?.publishableKey);
-          if (!config) throw new Error();
+          const base = publicProject(data.supabase?.url, data.supabase?.publishableKey);
+          if (!base) throw new Error();
+          const config: CloudOptions = {
+            ...base,
+            turnstileSiteKey: data.turnstileSiteKey,
+            cloudRecognition: data.cloudRecognition === true,
+          };
           setProject(config);
           if (mode === 'cloud') await connect(config);
           else setState(mode === 'local' ? 'local' : 'choice');
@@ -86,7 +101,13 @@ export function StorageGate({ children }: GateProps) {
   if (state === 'cloud' && store) return <>{children(store, choose)}</>;
   return (
     <Screen title={t('재고 저장 방식')}>
-      {state === 'choice' ? (
+      {state === 'challenge' && project?.turnstileSiteKey ? (
+        <Turnstile
+          siteKey={project.turnstileSiteKey}
+          submit={(token) => void connect(project, token)}
+          fail={() => setState('failed')}
+        />
+      ) : state === 'choice' ? (
         <>
           <Text style={styles.text}>
             {t(
@@ -98,6 +119,11 @@ export function StorageGate({ children }: GateProps) {
               '기기와 클라우드 재고는 별개예요. 브라우저 데이터를 지우면 익명 재고에 다시 접근하지 못할 수 있어요.',
             )}
           </Text>
+          {project?.turnstileSiteKey && (
+            <Text style={styles.muted}>
+              {t('새 익명 계정 생성 시 Cloudflare Turnstile이 IP 및 브라우저 정보를 처리해요.')}
+            </Text>
+          )}
           <Button onPress={() => void connect(project!)}>{t('익명 클라우드 재고 사용')}</Button>
         </>
       ) : (

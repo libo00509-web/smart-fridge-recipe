@@ -82,10 +82,20 @@ export function useFridge(cloud?: CloudInventory, chooseStorage?: () => void) {
       const images = [];
       for (const photo of photos) {
         if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
-        images.push(await preparePhoto(photo, controller.signal));
+        images.push(
+          await preparePhoto(
+            photo,
+            controller.signal,
+            cloud?.recognitionToken ? Math.floor(2_800_000 / photos.length) : undefined,
+          ),
+        );
       }
       if (controller.signal.aborted) throw new Error('인식 시간이 초과됐어요.');
-      const proposals = await requestRecognition(images, controller.signal);
+      const proposals = await requestRecognition(
+        images,
+        controller.signal,
+        cloud?.recognitionToken,
+      );
       if (recognitionRequest.current !== controller) return;
       if (!proposals.length)
         throw new Error(
@@ -288,6 +298,8 @@ export function useFridge(cloud?: CloudInventory, chooseStorage?: () => void) {
 
   return {
     cloudMode: !!cloud,
+    recognitionRestricted: !!cloud?.recognitionRestricted,
+    cloudAI: !!cloud?.recognitionToken,
     chooseStorage,
     page,
     setPage,

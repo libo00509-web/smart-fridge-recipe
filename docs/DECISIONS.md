@@ -171,3 +171,7 @@ Use the official Supabase JS client on configured HTTPS and anonymous Auth with 
 ## D-022 — Require CAPTCHA before public deployment (2026-12-16)
 
 Accepted. Keep the existing signup limit and require a working CAPTCHA before public deployment. Prefer Cloudflare Turnstile Free. An IP limit alone cannot distinguish automated account creation from students on a shared network. Enabling enforcement before the client supplies a token would block new users. Implementation and activation remain pending under MVP-47.
+
+## D-023 — Separate classroom grants from anonymous inventory
+
+Accepted for Stage 10.4. Use the caller's verified JWT and a dedicated server proof with a private transaction lock. Avoid a general service-role credential or per-instance counters that reset on cold starts. Reject recognition on gate failures and keep inventory independent. The operator must approve each eligible session and verify real CAPTCHA enforcement. [Limits and tradeoffs](CLOUD_RECOGNITION.md).

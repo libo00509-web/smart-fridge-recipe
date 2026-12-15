@@ -1,8 +1,12 @@
 # Current project status
 
+## Stage 10.4 — local preparation, 2026-12-16
+
+Root Codex on mobile/stage-10-2 from 74d81f5. Owner accepted the local implementation and 108 targeted checks. Live cloud acceptance remains pending. No persistent servers started. Same-origin Node handler, classroom quota migration and Turnstile signup support prepared. AI defaults off. npm run typecheck, lint, format:check and build passed. [98 focused Vitest and 10 mocked Chrome cases](CLOUD_RECOGNITION.md) passed. No dependencies changed. Three previously reported moderate findings remain unassessed here. Await authorization for MVP-47 and MVP-49. Public deployment still blocked. No cloud changes or real AI.
+
 ## Stage 10.3 — real database checks, 2026-12-16
 
-Root Codex on mobile/stage-10-2, local checkpoint based on b074d6c. Owner reported successful migration. Local web export with an injected public configuration and real Supabase Auth and database passed the [two-user checks](SUPABASE.md). Both anonymous test accounts and sample rows remain at revision 2. No personal inventory, elevated keys, Gemini calls, deployment or push. The owner confirmed 30 anonymous signups per IP per hour, IP Address Forwarding off and CAPTCHA off. No settings changed. Public deployment is blocked until MVP-47 is complete. Await Stage 10.4 authorization. Linux, Vercel, phone testing and restricted cloud AI remain open.
+Root Codex on mobile/stage-10-2, local checkpoint based on b074d6c. Owner reported successful migration. Local web export with an injected public configuration and real Supabase Auth and database passed the [two-user checks](SUPABASE.md). Both anonymous test accounts and sample rows remain at revision 2. No personal inventory, elevated keys, Gemini calls, deployment or push. The owner confirmed 30 anonymous signups per IP per hour, IP Address Forwarding off and CAPTCHA off. No settings changed. Public deployment is blocked until MVP-47 is complete. Linux, Vercel, phone testing and restricted cloud AI remain open.
 
 ## Stage 10.3 — earlier local preparation
 

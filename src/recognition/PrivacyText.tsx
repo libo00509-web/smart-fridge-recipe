@@ -3,15 +3,19 @@ import { Linking } from 'react-native';
 import { Text } from '../ui/Typography';
 import { Link } from '../ui/components';
 import { styles as s } from '../ui/theme';
-export function PrivacyText() {
+export function PrivacyText({ cloud = false }: { cloud?: boolean }) {
   const { t } = useI18n();
 
   return (
     <>
       <Text style={s.text}>
-        {t(
-          '동의하면 선택한 사진을 이 Mac의 로컬 서버를 거쳐 Google Gemini로 전송해 식재료 이름을 인식하고 보이는 개수와 단위를 제안해요. 얼굴·주소·신분증 등 개인정보가 없는 식재료 사진만 선택해 주세요.',
-        )}
+        {cloud
+          ? t(
+              '승인된 만 18세 이상 수업 시연자만 이용할 수 있어요. 동의하면 선택한 사진을 Vercel을 거쳐 Google Gemini로 보내 식재료와 수량을 제안해요. 개인정보가 담긴 사진은 보내지 마세요.',
+            )
+          : t(
+              '동의하면 선택한 사진을 이 Mac의 로컬 서버를 거쳐 Google Gemini로 전송해 식재료 이름을 인식하고 보이는 개수와 단위를 제안해요. 얼굴·주소·신분증 등 개인정보가 없는 식재료 사진만 선택해 주세요.',
+            )}
       </Text>
       <Text style={s.text}>
         {t(
@@ -19,9 +23,13 @@ export function PrivacyText() {
         )}
       </Text>
       <Text style={s.text}>
-        {t(
-          '전송 전 사진을 다시 인코딩해 위치 등 불필요한 메타데이터를 제거해요. 앱과 로컬 서버는 사진을 재고 저장소나 파일로 저장하지 않아요. 처리 완료·실패·취소 시 앱의 미리보기를 비워요. 기기의 원본이나 운영체제 임시 파일은 남을 수 있어요.',
-        )}
+        {cloud
+          ? t(
+              '사진은 전송 전 다시 인코딩하며 앱은 사진을 저장하지 않아요. Supabase에서 익명 계정과 권한을 확인하고 요청 제한을 위해 사용자 ID와 요청 시각을 기록해요.',
+            )
+          : t(
+              '전송 전 사진을 다시 인코딩해 위치 등 불필요한 메타데이터를 제거해요. 앱과 로컬 서버는 사진을 재고 저장소나 파일로 저장하지 않아요. 처리 완료·실패·취소 시 앱의 미리보기를 비워요. 기기의 원본이나 운영체제 임시 파일은 남을 수 있어요.',
+            )}
       </Text>
       <Text style={s.text}>
         {t(

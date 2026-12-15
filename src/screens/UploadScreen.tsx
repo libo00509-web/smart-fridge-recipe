@@ -11,7 +11,7 @@ import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function UploadScreen({ app }: { app: FridgeController }) {
   const { t } = useI18n();
-  const localAI = localRecognitionAvailable();
+  const canRecognize = localRecognitionAvailable() || app.cloudAI;
 
   const { inventory, error, setDrafts, setPrivacy, navigate, back, manual, pickPhoto } = app;
   const errorNode = error ? (
@@ -129,21 +129,29 @@ export function UploadScreen({ app }: { app: FridgeController }) {
       </View>
       <View style={[s.stack, { borderTopWidth: 1, borderColor: colors.border, paddingTop: 12 }]}>
         <Text style={s.label}>{t('사진 인식 안내')}</Text>
-        {localAI ? (
+        {canRecognize ? (
           <>
             <Text style={s.muted}>
               {t('사진 속 재료만 인식해요. 결과를 직접 확인해 주세요.')}{' '}
-              {t('Mac 웹에서 동의 후에만 사진을 Google Gemini로 보내요.')}
+              {app.cloudAI
+                ? t(
+                    '승인된 성인 수업 시연용이에요. 동의 후 Vercel을 거쳐 Google Gemini로 전송해요.',
+                  )
+                : t('Mac 웹에서 동의 후에만 사진을 Google Gemini로 보내요.')}
             </Text>
             <Link onPress={() => setPrivacy(true)}>{t('사진 처리 및 보관 안내')}</Link>
           </>
         ) : (
           <Text style={s.muted}>
-            {app.cloudMode
-              ? t('익명 클라우드 모드예요. AI 인식은 꺼져 있어요.')
-              : t(
-                  '기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.',
-                )}
+            {app.recognitionRestricted
+              ? t(
+                  '수업 시연 권한이 없거나 클라우드 인식이 꺼져 있어요. 직접 입력과 샘플을 사용할 수 있어요.',
+                )
+              : app.cloudMode
+                ? t('익명 클라우드 모드예요. AI 인식은 꺼져 있어요.')
+                : t(
+                    '기기 저장 모드예요. AI 인식은 꺼져 있어요. 직접 입력하거나 샘플을 사용해 주세요.',
+                  )}
           </Text>
         )}
         <Text style={s.muted}>

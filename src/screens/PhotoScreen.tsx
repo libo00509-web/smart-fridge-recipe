@@ -10,7 +10,7 @@ import { colors, styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function PhotoScreen({ app }: { app: FridgeController }) {
   const { t } = useI18n();
-  const localAI = localRecognitionAvailable();
+  const canRecognize = localRecognitionAvailable() || app.cloudAI;
 
   const {
     error,
@@ -36,7 +36,7 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
       onBack={back}
       footer={
         <>
-          {localAI && (
+          {canRecognize && (
             <Button
               onPress={() => setConsentOpen(true)}
               busy={recognizing}
@@ -95,7 +95,7 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
       )}
       <View style={s.band}>
         <Text style={s.muted}>
-          {localAI
+          {canRecognize
             ? t(
                 '식재료가 사진에 잘 보이는지 확인해 주세요. 전송 안내를 읽고 동의한 뒤 Google AI 인식을 시작해요.',
               )
@@ -135,7 +135,7 @@ export function PhotoScreen({ app }: { app: FridgeController }) {
             </View>
           }
         >
-          <PrivacyText />
+          <PrivacyText cloud={app.cloudAI} />
         </Sheet>
       )}
       {errorNode}

@@ -8,6 +8,9 @@ import {
 import { safeProposals, type Proposal } from '../domain/aiSuggestions';
 export type { Proposal };
 export const recognitionMessages: Record<string, string> = {
+  DENIED: '수업 시연 권한과 익명 세션을 확인해 주세요. 직접 입력과 샘플은 계속 사용할 수 있어요.',
+  CLOUD_LIMIT: '시연 요청이 많거나 한도에 도달했어요. 나중에 다시 시도해 주세요.',
+  CLOUD_ERROR: '클라우드 인식을 사용할 수 없어요. 직접 입력하거나 샘플을 사용해 주세요.',
   QUOTA: 'Google 무료 사용 한도에 도달했어요. 나중에 다시 시도하거나 직접 입력해 주세요.',
   LOCAL_LIMIT: '요청이 많아요. 잠시 후 다시 시도해 주세요. 하루 제한이면 다음 날 이용해 주세요.',
   CONFIGURATION: 'AI 서비스 설정을 확인해 주세요. 직접 입력은 계속 사용할 수 있어요.',
@@ -68,21 +71,51 @@ export function localRecognitionAvailable() {
 export async function requestRecognition(
   images: { data: string; mimeType: string }[],
   signal: AbortSignal,
+  token?: () => Promise<string>,
 ): Promise<Proposal[]> {
-  if (!localRecognitionAvailable()) throw new Error(recognitionMessages.UNAVAILABLE);
+  const cloud = !!token && typeof location !== 'undefined' && location.protocol === 'https:';
+  if (!cloud && !localRecognitionAvailable()) throw new Error(recognitionMessages.UNAVAILABLE);
   let response: Response;
   try {
-    response = await fetch('http://127.0.0.1:8787/api/recognize', {
+    const body = JSON.stringify({ consent: true, images });
+    if (cloud && body.length > 4_000_000) throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Fridge-Consent': cloud ? 'google-cloud-v1' : 'google-v1',
+    };
+    if (cloud) headers.Authorization = 'Bearer ' + (await token());
+    response = await fetch(cloud ? '/api/recognize' : 'http://127.0.0.1:8787/api/recognize', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Fridge-Consent': 'google-v1' },
-      body: JSON.stringify({ consent: true, images }),
+      headers,
+      body,
+      redirect: 'error',
+      credentials: 'omit',
       signal,
     });
-  } catch {
-    throw new Error(recognitionMessages[signal.aborted ? 'TIMEOUT' : 'UNAVAILABLE']);
+  } catch (e) {
+    if (e instanceof Error && e.message === recognitionMessages.IMAGE_TOO_LARGE) throw e;
+    throw new Error(
+      recognitionMessages[signal.aborted ? 'TIMEOUT' : cloud ? 'CLOUD_ERROR' : 'UNAVAILABLE'],
+    );
   }
   try {
+    if (cloud && response.status === 413) throw new Error(recognitionMessages.IMAGE_TOO_LARGE);
+    if (cloud && response.status === 504) throw new Error(recognitionMessages.TIMEOUT);
     const data = await response.json();
+    if (
+      cloud &&
+      !response.ok &&
+      ![
+        'QUOTA',
+        'TIMEOUT',
+        'INVALID_IMAGE',
+        'IMAGE_TOO_LARGE',
+        'INVALID_RESULT',
+        'CLOUD_LIMIT',
+        'DENIED',
+      ].includes(data.code)
+    )
+      throw new Error(recognitionMessages.CLOUD_ERROR);
     if (!response.ok)
       throw new Error(recognitionMessages[data.code] ?? recognitionMessages.UNAVAILABLE);
     return validateProposals(data.proposals, images.length || 1);

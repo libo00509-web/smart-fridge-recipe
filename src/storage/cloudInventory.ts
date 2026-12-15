@@ -54,7 +54,15 @@ function database(project: PublicProject) {
   return cached.db;
 }
 
-export async function openCloud(project: PublicProject) {
+export class ChallengeRequired extends Error {}
+export type CloudOptions = PublicProject & {
+  turnstileSiteKey?: string;
+  cloudRecognition?: boolean;
+};
+export async function openCloud(
+  project: CloudOptions,
+  captchaToken?: string,
+): Promise<CloudInventory> {
   const storage = window.localStorage;
   const owner = storage.getItem(ownerKey);
   if (owner && !owner.startsWith(project.url + '|')) throw new SessionLost();
@@ -63,7 +71,10 @@ export async function openCloud(project: PublicProject) {
   if (restored.error) throw new SessionLost();
   if (!restored.data.session) {
     if (owner) throw new SessionLost();
-    const created = await db.auth.signInAnonymously();
+    if (project.turnstileSiteKey && !captchaToken) throw new ChallengeRequired();
+    const created = await db.auth.signInAnonymously(
+      captchaToken ? { options: { captchaToken } } : undefined,
+    );
     if (created.error || !created.data.session) throw new Error('Anonymous login unavailable');
   }
   const verified = await db.auth.getUser();
@@ -77,7 +88,34 @@ export async function openCloud(project: PublicProject) {
   if (storage.getItem(ownerKey) !== latest && storage.getItem(ownerKey) !== binding)
     throw new SessionLost();
   storage.setItem(ownerKey, binding);
-  return store;
+  if (!project.cloudRecognition || location.protocol !== 'https:') return store;
+  const recognitionToken = async () => {
+    const { data, error } = await db.auth.getSession();
+    if (error || data.session?.user.id !== user.id || storage.getItem(ownerKey) !== binding)
+      throw new SessionLost();
+    return data.session.access_token;
+  };
+  // Permission probing sends no image. A failed probe must not block inventory.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch('/api/recognize', {
+      method: 'POST',
+      redirect: 'error',
+      credentials: 'omit',
+      signal: controller.signal,
+      headers: {
+        Authorization: 'Bearer ' + (await recognitionToken()),
+        'X-Fridge-Action': 'access',
+      },
+    });
+    if (res.ok && (await res.json())?.allowed === true) return { ...store, recognitionToken };
+  } catch {
+    /* Optional AI remains unavailable. */
+  } finally {
+    clearTimeout(timer);
+  }
+  return { ...store, recognitionRestricted: true };
 }
 
 function parseRow(row: unknown, uid: string) {
@@ -174,4 +212,7 @@ export async function loadCloud(db: SupabaseClient, uid: string, known: boolean)
     },
   };
 }
-export type CloudInventory = Awaited<ReturnType<typeof loadCloud>>;
+export type CloudInventory = Awaited<ReturnType<typeof loadCloud>> & {
+  recognitionRestricted?: boolean;
+  recognitionToken?: () => Promise<string>;
+};

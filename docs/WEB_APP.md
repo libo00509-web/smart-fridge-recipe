@@ -16,7 +16,7 @@ For the maskable export, use an in-memory copy of the SVG with scale 0.99 instea
 
 ## Stage 10.2 service boundaries (historical)
 
-[Stage 10.3](SUPABASE.md) supersedes the storage and configuration details below. Cloud recognition remains disabled.
+[Stage 10.3](SUPABASE.md) supersedes the storage and configuration details below. [Stage 10.4](CLOUD_RECOGNITION.md) adds a disabled-by-default recognition handler and Turnstile preparation.
 
 - GET /api/config is a Vercel Node function. The frontend does not depend on it yet. Storage is always local and cloud recognition is always false. An optional Supabase URL and publishable key pair is returned only when both pass the public format checks. Other or incomplete values return null. Never use a service key in public fields. No SDK or database connection yet.
 - HTTP localhost and 127.0.0.1 on port 8081 retain the consent-gated Mac workflow. All other web origins have bilingual device-only notices and local preview without photo transfer. Manual input and sample data remain available. A phone must never use its own loopback address to reach the Mac.

@@ -337,4 +337,12 @@ Done — Root Codex, 2026-12-16. Owner executed the migration and enabled anonym
 
 ### MVP-47 — Required CAPTCHA gate before public deployment
 
-Todo. Prefer Cloudflare Turnstile Free. Integrate the challenge with anonymous sign-in, keep the secret out of the client, enable enforcement in Supabase and verify it in a controlled environment. Confirm valid signup works, missing or invalid tokens are rejected, expired challenges can be renewed, and cancellation leaves local inventory usable. Preserve existing sessions and the signup limit. Record evidence before public deployment. Await separate authorization.
+Pending operator action. Turnstile signup integration passed local mocks. Enable enforcement in Supabase and verify it in a controlled environment. Confirm valid signup works, missing or invalid tokens are rejected, expired challenges can be renewed, and cancellation leaves local inventory usable. Preserve existing sessions and the signup limit. Record evidence before public deployment. Await separate authorization.
+
+### MVP-48 — Stage 10.4 restricted recognition and CAPTCHA
+
+Done locally, owner accepted — Root Codex, 2026-12-16. [Recognition and CAPTCHA preparation](CLOUD_RECOGNITION.md). 108 targeted checks passed (98 Vitest and 10 intercepted browser cases). No live provider, SQL execution or dashboard changes.
+
+### MVP-49 — Validate hosted recognition controls
+
+Pending separate authorization. Verify Linux, Sharp, Vercel, database locking and role isolation with a simulated provider first. Complete MVP-47, check eligibility and authorize each classroom UID before any real AI or phone trial.

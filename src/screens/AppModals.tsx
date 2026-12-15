@@ -54,7 +54,7 @@ export function AppModals({ app }: { app: FridgeController }) {
           onClose={() => setPrivacy(false)}
           footer={<Button onPress={() => setPrivacy(false)}>{t('확인')}</Button>}
         >
-          <PrivacyText />
+          <PrivacyText cloud={app.cloudAI} />
         </Sheet>
       )}
       {showDiet && (

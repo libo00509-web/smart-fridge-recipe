@@ -57,7 +57,7 @@ Browse all dishes even with an empty fridge. Allergy, avoidance and diet filters
 
 ## Web app build
 
-Run `npm run build` to export Expo Web and inject the manifest, safe-area metadata and [original fridge icon](public/icons/fridge-512.png). Deployable output is `dist/`. The planned Vercel configuration also exposes a separate read-only configuration function. A static file server alone does not run it. Hosted HTTPS checks /api/config for optional anonymous inventory. Cloud recognition remains disabled. [Stage 10.3](docs/SUPABASE.md) passed two-user testing against real Supabase from the isolated local build. Public deployment requires [CAPTCHA integration, activation and verification](docs/SUPABASE.md#before-public-access).
+Run `npm run build` to export Expo Web and inject the manifest, safe-area metadata and [original fridge icon](public/icons/fridge-512.png). Deployable output is `dist/`. Vercel Node Functions provide public configuration and [restricted classroom recognition](docs/CLOUD_RECOGNITION.md). A static file server alone does not run these handlers. Hosted HTTPS checks /api/config for optional anonymous inventory. Cloud recognition remains disabled. [Stage 10.3](docs/SUPABASE.md) passed two-user testing against real Supabase from the isolated local build. Public deployment requires [CAPTCHA activation and live verification](docs/SUPABASE.md#before-public-access).
 
 ## Run locally
 
