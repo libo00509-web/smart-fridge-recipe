@@ -1,5 +1,9 @@
 # Current project status
 
+## Stage 10.5 — local deployment fix, 2026-12-16
+
+Uncommitted on mobile/stage-10-2 from 050af91. First Vercel install failed with EUSAGE. Set Node 24.x and corrected Sharp and Rolldown WASM lock paths. Temporary npm 11.21.3 reproduced all three errors before repair and passed npm ci --dry-run --os=linux --cpu=x64 --libc=glibc afterward. This was a resolver simulation on macOS. Clean npm ci --offline, Sharp 0.35.6, npm run typecheck and npm run build passed on Mac arm64 with Node 24.11.1 and npm 11.6.2. No server started. Await approval to publish and verify real Linux installation and build. Cloud services remain disabled.
+
 ## Stage 10.4 — local preparation, 2026-12-16
 
 Root Codex on mobile/stage-10-2 from 74d81f5. Owner accepted the local implementation and 108 targeted checks. Live cloud acceptance remains pending. No persistent servers started. Same-origin Node handler, classroom quota migration and Turnstile signup support prepared. AI defaults off. npm run typecheck, lint, format:check and build passed. [98 focused Vitest and 10 mocked Chrome cases](CLOUD_RECOGNITION.md) passed. No dependencies changed. Three previously reported moderate findings remain unassessed here. Await authorization for MVP-47 and MVP-49. Public deployment still blocked. No cloud changes or real AI.

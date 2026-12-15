@@ -346,3 +346,7 @@ Done locally, owner accepted — Root Codex, 2026-12-16. [Recognition and CAPTCH
 ### MVP-49 — Validate hosted recognition controls
 
 Pending separate authorization. Verify Linux, Sharp, Vercel, database locking and role isolation with a simulated provider first. Complete MVP-47, check eligibility and authorize each classroom UID before any real AI or phone trial.
+
+### MVP-50 — Stage 10.5 deployment lockfile compatibility
+
+Done locally — Root Codex, 2026-12-16. Reproduced the three missing @emnapi paths with temporary npm 11.21.3. Repaired optional resolution without changing existing package versions. Clean Mac install, Sharp, typecheck, export and Linux x64 dry-run passed. Real Vercel Linux acceptance pending.
