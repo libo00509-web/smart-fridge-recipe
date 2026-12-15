@@ -57,3 +57,13 @@ The user authorized MVP-18/MVP-20: reviewed AI count/unit suggestions, estimated
 ## Accepted Stage 3 milestone and retained requirements — 2026-12-14
 
 User accepted core functionality/safety pass and partial live-count pass for the current MVP, retaining the observed potato failure rather than changing its expected result. Follow-up quality items: investigate missed potato quantity and possible overly conservative overlap, expand automatic counting only after safe scope review, and validate ingredient-specific household unit recommendations with real photos under separate request authorization (MVP-32). No automatic safety relaxation or implementation is authorized. Full Korean/Simplified Chinese language switching remains required across UI, names, units, recipes/instructions, notifications and errors, with persisted preference and unchanged inventory/matching. Home-screen installation/deployment remain final-phase tasks; do not begin Stage 4 as part of checkpoint preparation.
+
+## Stage 4
+
+Accepted scope on 2026-12-14 (MVP-23/35). This supersedes earlier scheduling of bilingual support as future work.
+
+- Start in Korean and persist the selected language separately. Offer 한국어 and 简体中文 on screens and sheets. Preference failures must leave inventory usable.
+- Localize controls, instructions, notifications, errors, consent, privacy and risk notices, catalog ingredients, all 12 units and all 15 recipes including cooking steps.
+- Accept both languages for catalog ingredients and known restrictions. Render recognized catalog names locally and retain unknown names and custom identities. Preserve the original provider evidence.
+- Switching must preserve draft review, quantity status, inventory bytes, restrictions, matching, serving adjustments, sufficiency confirmations and deductions. Browser and native checkbox states must use the same selection.
+- Use mocked AI and isolated storage for regressions. Reuse Stage 3 evidence. No change to the Gemini protocol, safety rules, recipes, dependencies or deployment.

@@ -181,3 +181,17 @@ Recommendation (not user acceptance of a changed criterion): conditionally accep
 ## User acceptance — 2026-12-14
 
 After reviewing all evidence, the user explicitly accepted Stage 3 as the current MVP milestone: **core functionality/safety passed; real quantity recognition partially passed**. The potato criterion remains failed in LIVE-S3-02, not silently reclassified. User deferred potato missed-prefill, potentially conservative overlap judgments, expanded countable-food scope and specialized household-unit live verification; no recognition/safety logic change. See D-013 and MVP-32. No additional live request or repeated manual test is required/authorized for checkpoint preparation; 2/2 real requests remain exhausted. Automated pre-commit rerun evidence is recorded separately in STATUS.md.
+
+## Stage 4 bilingual acceptance
+
+User-confirmed browser results, 2026-12-14. All five checks passed.
+
+- MAN-S4-01. Home switched between Korean and Simplified Chinese. Reload preserved Chinese.
+- MAN-S4-02. Sample review titles, buttons, prompts, ingredient names and unit labels switched correctly.
+- MAN-S4-03. Green onion 100 g, eggs 4 pieces and tofu 300 g retained their quantities and units. Review state did not change unexpectedly.
+- MAN-S4-04. Green onion expiry remained 2026-12-15. Egg and tofu expiry fields stayed blank in both languages.
+- MAN-S4-05. No obvious translation errors, clipped text or overlaps were observed in the sampled views.
+
+Separate read-only code check: `demoInventory()` in [inventory.ts](../src/domain/inventory.ts) assigns green onion the next local calendar day when the sample is opened. The observed date matches a 2026-12-14 start. Eggs and tofu have null expiry, displayed as blank by [UploadScreen](../src/screens/UploadScreen.tsx). This is preset sample behavior, independent of AI and language.
+
+Automated results are recorded separately in [STATUS](STATUS.md). Stage 3 MAN-S3-01–14 and LIVE-S3-01–02 remain historical evidence. No fresh live call. Physical-device accessibility and camera behavior remain unverified.

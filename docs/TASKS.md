@@ -29,7 +29,7 @@ Manual browser results recorded 2026-12-04 are user-reported passes, separate fr
 | MVP-20 | Simplified review and explicit batch confirmation          | done   | MVP-18, MVP-19                                                 | —                      |
 | MVP-21 | New-unit recipe matching and inventory deductions          | done   | MVP-19                                                         | —                      |
 | MVP-22 | Expand recipes and agreed menu functionality               | todo   | MVP-21, MVP-23                                                 | —                      |
-| MVP-23 | Korean/Simplified Chinese localization and stable identity | todo   | MVP-02                                                         | —                      |
+| MVP-23 | Korean/Simplified Chinese localization and stable identity | done   | MVP-02                                                         | Root Codex, 2026-12-14 |
 | MVP-24 | Final-phase home-screen installation and deployment        | todo   | MVP-08, MVP-09, MVP-10, MVP-20, MVP-22, MVP-23, MVP-11, MVP-12 | —                      |
 | MVP-25 | Validate and create local AI checkpoint                    | done   | MVP-07, MVP-17                                                 | Root Codex, 2026-12-07 |
 | MVP-26 | Stage 1 quantity/unit/identity foundation and v2 migration | done   | MVP-02, MVP-25                                                 | Root Codex, 2026-12-07 |
@@ -272,3 +272,11 @@ MVP-33 final gates: exact 25-file scope reviewed (21 modified/four new; eleven d
 Done (validation/scope gate) — Root Codex, 2026-12-14. User explicitly authorized staging only the reviewed 25 paths and a local commit `Add AI quantity suggestions and batch confirmation`. Recheck current branch/scope, candidate/staged exact-key and secret-pattern scan, staged blob equality, then create and inspect Git log/status. Preserve core/safety passed and live-count partially passed under D-013, previous history/private files and unresolved quality tasks. Prior final regression evidence remains valid with unchanged source; only handoff authorization text updated. No real API, logic change, push or Stage 4.
 
 MVP-34 verification: exact 25 staged paths/blob equality and sensitive scan passed without secret output; cached diff clean. Only authorization/handoff docs changed since final regression. Repeat gate after final doc restaging and create the already authorized local commit. Commit ID and final clean status must be read from Git, not prefilled here. No real request, logic change, push or Stage 4.
+
+### MVP-35 — Stage 4 Korean/Simplified Chinese localization
+
+Done — Root Codex, 2026-12-14. MVP-23 implementation and automated verification complete. See [acceptance criteria](NEXT_PHASE_REQUIREMENTS.md#stage-4) and [results](STATUS.md). The unchanged allergy test passed individually and in the full suite after exposing checked state to browsers. User confirmed [MAN-S4-01–05](MANUAL_TESTING.md#stage-4-bilingual-acceptance) on 2026-12-14. MVP-10 and MVP-32 remain open.
+
+### MVP-36 — Stage 4 checkpoint preparation
+
+Done — Root Codex, 2026-12-14. Recorded user acceptance and verified sample presets. Reviewed 29 paths and reused 218 unit/backend and 32 browser passes. See [checkpoint review](STATUS.md#checkpoint-review). Staging and commit await separate user approval. No push.

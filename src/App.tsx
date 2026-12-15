@@ -1,3 +1,4 @@
+import { LanguageProvider } from './i18n/context';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +22,9 @@ export default function App() {
           style={s.shell}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <FridgeApp />
+          <LanguageProvider>
+            <FridgeApp />
+          </LanguageProvider>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaProvider>

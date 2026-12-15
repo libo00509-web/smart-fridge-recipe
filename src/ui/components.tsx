@@ -1,3 +1,5 @@
+import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
+import { useI18n } from '../i18n/context';
 import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -11,7 +13,6 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, styles as s } from './theme';
-
 const icons = {
   camera: require('../../assets/figma/c2823.svg'),
   gallery: require('../../assets/figma/18ad2.svg'),
@@ -58,10 +59,11 @@ export function IconButton({
   label: string;
   onPress: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={t(label)}
       onPress={onPress}
       style={s.iconButton}
     >
@@ -109,14 +111,21 @@ export function Link({ children, onPress }: { children: ReactNode; onPress: () =
     </Pressable>
   );
 }
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  ...props
+}: TextInputProps & {
+  label: string;
+}) {
+  const { t } = useI18n();
   return (
     <View style={s.stack}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label}>{t(label)}</Text>
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={t(label)}
         placeholderTextColor="#9ca3af"
         {...props}
+        placeholder={props.placeholder ? t(props.placeholder) : undefined}
         style={[s.input, props.style]}
       />
     </View>
@@ -133,20 +142,21 @@ export function Chips<T extends string | number>({
   onChange: (value: T) => void;
   label: string;
 }) {
+  const { t } = useI18n();
   return (
     <View style={s.stack}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label}>{t(label)}</Text>
       <View style={s.wrap}>
         {values.map((option) => (
           <Pressable
             key={option}
             accessibilityRole="radio"
-            accessibilityLabel={`${label} ${option}`}
+            accessibilityLabel={`${t(label)} ${t(option)}`}
             accessibilityState={{ selected: option === value }}
             onPress={() => onChange(option)}
             style={[s.chip, option === value && s.selectedChip]}
           >
-            <Text style={s.text}>{option}</Text>
+            <Text style={s.text}>{t(option)}</Text>
           </Pressable>
         ))}
       </View>
@@ -167,17 +177,18 @@ export function Select<T extends string | number>({
   format?: (value: T) => string;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   return (
     <View style={s.stack}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label}>{t(label)}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${format(value)}`}
+        accessibilityLabel={`${t(label)}: ${t(format(value))}`}
         accessibilityState={{ expanded: open }}
         style={[s.input, s.between]}
         onPress={() => setOpen(true)}
       >
-        <Text style={[s.text, s.flex, { fontSize: 16 }]}>{format(value)}</Text>
+        <Text style={[s.text, s.flex, { fontSize: 16 }]}>{t(format(value))}</Text>
         <Icon name="down" />
       </Pressable>
       {open && (
@@ -187,14 +198,14 @@ export function Select<T extends string | number>({
               key={option}
               accessibilityRole="radio"
               accessibilityState={{ selected: option === value }}
-              accessibilityLabel={format(option)}
+              accessibilityLabel={t(format(option))}
               style={[s.chip, value === option && s.selectedChip]}
               onPress={() => {
                 onChange(option);
                 setOpen(false);
               }}
             >
-              <Text style={s.text}>{format(option)}</Text>
+              <Text style={s.text}>{t(format(option))}</Text>
             </Pressable>
           ))}
         </Sheet>
@@ -213,15 +224,18 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { t } = useI18n();
+
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={s.backdrop}>
         <View style={s.modal} accessibilityViewIsModal>
+          <LanguageSwitcher />
           <View style={s.between}>
             <Text accessibilityRole="header" style={[s.section, s.flex]}>
-              {title}
+              {t(title)}
             </Text>
-            <IconButton name="close" label="닫기" onPress={onClose} />
+            <IconButton name="close" label={t('닫기')} onPress={onClose} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16 }}>
             {children}
@@ -245,16 +259,19 @@ export function Screen({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { t } = useI18n();
+
   return (
     <>
       <View style={s.header}>
+        <LanguageSwitcher />
         <View style={s.headingRow}>
-          {onBack && <IconButton name="back" label="뒤로 가기" onPress={onBack} />}
+          {onBack && <IconButton name="back" label={t('뒤로 가기')} onPress={onBack} />}
           <Text accessibilityRole="header" style={[s.title, onBack && { fontSize: 22 }]}>
-            {title}
+            {t(title)}
           </Text>
         </View>
-        {subtitle && <Text style={s.subtitle}>{subtitle}</Text>}
+        {subtitle && <Text style={s.subtitle}>{t(subtitle)}</Text>}
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
         {children}

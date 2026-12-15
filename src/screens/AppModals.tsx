@@ -1,12 +1,8 @@
+import { fromDraft, entryName } from '../i18n/input';
+import { useI18n } from '../i18n/context';
 import { PrivacyText } from '../recognition/PrivacyText';
 import { Text, View } from 'react-native';
-import {
-  applyUsage,
-  draftError,
-  fromDraft,
-  usageDraft,
-  usageError,
-} from '../domain/inventoryWorkflow';
+import { applyUsage, draftError, usageDraft, usageError } from '../domain/inventoryWorkflow';
 import { UsageForm } from '../ui/UsageForm';
 import { Button, Link, Sheet } from '../ui/components';
 import { DietSettings } from '../ui/DietSettings';
@@ -14,6 +10,8 @@ import { IngredientForm } from '../ui/IngredientForm';
 import { styles as s } from '../ui/theme';
 import type { FridgeController } from '../state/useFridge';
 export function AppModals({ app }: { app: FridgeController }) {
+  const { t, locale } = useI18n();
+
   const {
     inventory,
     busy,
@@ -44,17 +42,16 @@ export function AppModals({ app }: { app: FridgeController }) {
       : null;
   const errorNode = error ? (
     <Text accessibilityRole="alert" style={s.error}>
-      {error}
+      {t(error)}
     </Text>
   ) : null;
-
   return (
     <>
       {privacy && (
         <Sheet
-          title="사진 처리 및 보관 안내"
+          title={t('사진 처리 및 보관 안내')}
           onClose={() => setPrivacy(false)}
-          footer={<Button onPress={() => setPrivacy(false)}>확인</Button>}
+          footer={<Button onPress={() => setPrivacy(false)}>{t('확인')}</Button>}
         >
           <PrivacyText />
         </Sheet>
@@ -72,7 +69,7 @@ export function AppModals({ app }: { app: FridgeController }) {
       )}
       {editing && (
         <Sheet
-          title="식재료 수정"
+          title={t('식재료 수정')}
           onClose={() => {
             setEditing(null);
             setError('');
@@ -88,7 +85,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                     setError('');
                   }}
                 >
-                  취소
+                  {t('취소')}
                 </Button>
               </View>
               <View style={s.flex}>
@@ -117,7 +114,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                     }
                   }}
                 >
-                  저장
+                  {t('저장')}
                 </Button>
               </View>
             </View>
@@ -126,27 +123,30 @@ export function AppModals({ app }: { app: FridgeController }) {
           {consumptionMode ? (
             <>
               <Text style={s.section}>
-                {editing.name} · {consumptionMode} 처리
+                {entryName(editing, locale)} · {t(consumptionMode)}
+                {t(' 처리')}
               </Text>
               {stored && usage && (
                 <UsageForm
                   mode={consumptionMode}
                   item={stored}
                   edit={usage}
-                  label={`${consumptionMode}한 수량`}
+                  label={t('{0}한 수량', [t(consumptionMode)])}
                   onChange={(next) => {
                     setConsumption(next.quantity);
                     setUsageAction(next.action);
                   }}
                 />
               )}
-              <Text style={s.muted}>저장을 누르면 확인한 사용·폐기만 반영해요.</Text>
-              <Link onPress={() => setConsumptionMode(null)}>식재료 정보 수정으로 돌아가기</Link>
+              <Text style={s.muted}>{t('저장을 누르면 확인한 사용·폐기만 반영해요.')}</Text>
+              <Link onPress={() => setConsumptionMode(null)}>
+                {t('식재료 정보 수정으로 돌아가기')}
+              </Link>
             </>
           ) : (
             <>
               <IngredientForm draft={editing} onChange={setEditing} />
-              <Text style={s.section}>재고 관리</Text>
+              <Text style={s.section}>{t('재고 관리')}</Text>
               <View style={s.row}>
                 <View style={s.flex}>
                   <Button
@@ -157,7 +157,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                       setUsageAction(stored?.quantity.status === 'unknown' ? 'keep' : 'subtract');
                     }}
                   >
-                    사용 처리
+                    {t('사용 처리')}
                   </Button>
                 </View>
                 <View style={s.flex}>
@@ -169,7 +169,7 @@ export function AppModals({ app }: { app: FridgeController }) {
                       setUsageAction(stored?.quantity.status === 'unknown' ? 'keep' : 'subtract');
                     }}
                   >
-                    폐기 처리
+                    {t('폐기 처리')}
                   </Button>
                 </View>
               </View>

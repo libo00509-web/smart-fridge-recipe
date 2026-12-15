@@ -1,6 +1,8 @@
 # Smart Fridge Recipe
 
-A Korean-language ingredient inventory and recipe app based on the existing Figma prototype. The first release focuses on one person's inventory and a complete add → review → recommend → cook → update journey.
+A Korean and Simplified Chinese ingredient inventory and recipe app based on the existing Figma prototype. The first release focuses on one person's inventory and a complete add → review → recommend → cook → update journey.
+
+Use 한국어 or 简体中文 on any screen or sheet. The app defaults to Korean and remembers the language separately from stock. Known ingredient names support either language. Custom and unrecognized names retain their original text. No backend is needed to try the sample flow.
 
 ## Project map
 
