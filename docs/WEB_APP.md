@@ -1,5 +1,7 @@
 # Stage 10.2 web app preparation
 
+**Stage 10.5 update.** The [hosted app](https://smart-fridge-recipe.vercel.app) is available. The owner confirmed browser inventory and phone recognition. See [final results](STATUS.md). The preparation and release checklist below records the earlier Stage 10.2 scope.
+
 The local branch `mobile/stage-10-2` starts at the sanitized published commit `a5a2f43`. Never merge the private local main into it. No cloud accounts, deployments or live recognition requests were made in this stage.
 
 ## Build and assets

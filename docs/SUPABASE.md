@@ -1,11 +1,11 @@
 # Stage 10.3 — anonymous inventory
 
-The owner reports a Free project in Seoul. Local simulations and real database evidence are recorded separately. No Vercel deployment or live AI requests.
+The owner uses a Free project in Seoul. This record covers Stage 10.3. For later production evidence see [Stage 10.5](MANUAL_TESTING.md#stage-105-course-demonstration) and the [post-class checks](POST_CLASS.md).
 
 ## Modes and consent
 
 - HTTP (including the Mac development server) and native builds keep the local adapter. HTTPS reads same-origin GET /api/config. A static site with no endpoint (404) defaults to local unless cloud was previously selected. A failed configuration request or unavailable saved cloud mode offers explicit retry or local mode.
-- Cloud inventory requires SUPABASE_INVENTORY_ENABLED=true and both SUPABASE_URL (standard HTTPS project URL) and SUPABASE_PUBLISHABLE_KEY (public sb_publishable format). The default is off. Configure only in an approved environment after the database gates. Never use database passwords, secret keys, service_role or a legacy JWT. Cloud recognition stays false and the loopback client rejects hosted origins.
+- Cloud inventory requires SUPABASE_INVENTORY_ENABLED=true and both SUPABASE_URL (standard HTTPS project URL) and SUPABASE_PUBLISHABLE_KEY (public sb_publishable format). The default is off. Configure only in an approved environment after the database gates. Never use database passwords, secret keys, service_role or a legacy JWT. Cloud recognition has its own access checks and the loopback client rejects hosted origins.
 - On first configured visit, choose anonymous cloud or device storage. On Home, use 재고 저장 방식 / 库存保存方式 to change. Switching remounts the inventory controller and clears the previous in-memory view. No local import, cloud export, automatic merge or background copying. Sample entries saved in cloud mode are real writes to that anonymous account.
 - The SDK persists the browser session. Auth checks the server user on cloud open. A separate browser marker binds a previously loaded project and UID. Missing credentials with a known owner cannot silently create a replacement. A new browser, profile, device or cleared site data can lose access. Returning to local mode does not delete the cloud row or sign out. Use separate profiles on shared machines. Neither recovery nor cross-device synchronization is provided.
 
@@ -24,12 +24,12 @@ New identities create an empty row only after a successful absent-row lookup. A 
 3. Passed live, 2026-12-16 KST. Two isolated Chrome contexts used the local export with injected public configuration. Requests went to real Supabase Auth and PostgREST. Each signed up once, initialized one empty row and restored its session after reload. A saved three sample items in the app. B saved one estimated potato batch via the user API. All inventory queries were scoped to test identities. No unfiltered table reads.
    - Both directions returned zero rows for cross-user reads and updates. Cross-user inserts, ownership changes and deletes returned 403. A read without a user JWT returned 401. Both snapshots stayed unchanged. A skipped revision returned SQLSTATE 40001 (HTTP 500), and an extra item field returned 23514 (HTTP 400).
    - A cooking update committed before the response was intentionally dropped. Readback confirmed 150 g of tofu, one deduction, and zero affected rows on replay of the stale version. Two concurrent same-version API updates for B affected one and zero rows. The remaining estimated potato quantity was one. A forced read outage showed an error. Retry recovered the same revision and quantities. Both accounts and synthetic rows remain at revision 2. No tokens retained in this record.
-4. Pending — Linux clean install and Sharp, Vercel HTTPS, iPhone Safari and standalone sessions, eligible classroom AI with server authorization, persistent limits and privacy review. Keep Free limits and a retention/cleanup plan for abandoned anonymous accounts. Complete MVP-47 before public deployment. Stage 10.4 adds a [mock-tested widget](CLOUD_RECOGNITION.md). Live enforcement is pending.
+4. Pending at Stage 10.3 — Linux clean install and Sharp, Vercel HTTPS, iPhone Safari and standalone sessions, eligible classroom AI with server authorization, persistent limits and privacy review. Keep Free limits and a retention/cleanup plan for abandoned anonymous accounts. Complete MVP-47 before public deployment. Stage 10.4 adds a [mock-tested widget](CLOUD_RECOGNITION.md). Live enforcement is pending.
 
-References: [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [API keys](https://supabase.com/docs/guides/api/api-keys).
+References: [Anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [API keys](https://supabase.com/docs/guides/getting-started/api-keys).
 
-## Before public access
+## Before public access (historical)
 
 On 2026-12-16 the owner verified the project dashboard. The anonymous [signup limit](https://supabase.com/docs/guides/auth/rate-limits) is 30 per IP per hour. IP Address Forwarding and CAPTCHA protection are both off. No settings were changed. These are dashboard observations, not load-test results.
 
-Public deployment is blocked until [CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha) is integrated, enabled and verified (MVP-47). Prefer Cloudflare Turnstile Free. Verify the configured client token flow before public access. Keep the secret in provider settings only. Plan retention for disposable accounts. Removing an Auth user cascades to the inventory row.
+The owner later enabled Cloudflare Turnstile and [Supabase CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha). Normal sign-in succeeded and both missing and invalid tokens were rejected. Keep the verification secret in provider settings only. Removing an Auth user cascades to their inventory. Do not delete accounts as part of quota restoration.

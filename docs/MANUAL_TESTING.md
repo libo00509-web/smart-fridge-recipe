@@ -253,3 +253,16 @@ The 276 automated passes were retained without rerunning them at closeout. The u
 **MAN-S10-02 — Passed, user-confirmed.** The user reviewed and accepted the revised cream and apricot fridge icon with less surrounding space. No further design changes requested. This approval covers the artwork only. Installation, system cropping and standalone behavior on a physical iPhone remain unverified.
 
 The 34 earlier targeted checks (29 Vitest and 5 Chrome) were retained without rerunning them. Separate icon checks after enlargement passed for PNG dimensions, opacity, rendered preview, maskable safe zone, manifest and Apple references, and the Web build. See [technical evidence](WEB_APP.md).
+
+## Stage 10.5 course demonstration
+
+**16 December 2026 · Korea Standard Time.** The owner confirmed the classroom presentation and a real Gemini ingredient photo test on a phone. This is owner-reported live evidence. The device model, browser version, standalone installation, elapsed time and exact counting accuracy were not recorded.
+
+| Area                     | Evidence and limits                                                                                                                                                                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting and inventory    | The owner reported Vercel Ready, anonymous cloud sign-in, saving inventory and restoring it after refresh. The public homepage and configuration endpoint subsequently returned HTTP 200.                                                                               |
+| Authorization and quotas | The owner reported PASS for 26 transaction checks and PASS_A / PASS_B for two SQL windows. These covered gate behavior and row contention. The second window probed the lock directly. Two concurrent real AI uploads were never required.                              |
+| CAPTCHA and privacy      | Normal sign-in succeeded. Missing and invalid challenges returned `captcha_failed`. Owner inspection found no complete credentials in the reviewed rejection logs or disabled recognition logs. Live photo request logs were outside that review.                       |
+| Recognition              | The owner confirmed that all 13 temporary configuration checks passed. The diagnostics were removed in `f85dbec`. A successful phone test establishes that real recognition worked for the demo. Earlier misidentification and partial counts remain known limitations. |
+
+The simulated provider and isolated PostgreSQL tests are separate evidence. No classroom images, inventory, session IDs or individual request logs are included. The timed first-use criterion and a full standalone iPhone walkthrough remain unverified.

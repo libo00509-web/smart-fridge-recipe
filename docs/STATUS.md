@@ -1,10 +1,26 @@
 # Current project status
 
+## Final course submission · 16 December 2026
+
+**[Open Smart Fridge Recipe](https://smart-fridge-recipe.vercel.app)** · [Public repository](https://github.com/libo00509-web/smart-fridge-recipe) · Application baseline `f85dbec` on the sanitized history. The owner completed the classroom demonstration and a real phone Gemini test. [Evidence and scope](MANUAL_TESTING.md#stage-105-course-demonstration).
+
+- **Stages 1–5** delivered inventory V2, household units, review and deductions, bilingual interaction and the illustrated recipe library. Stages 6–8 refined the interface, hardened recognition and improved matching, reaching 17 dishes and 276 recorded regression cases.
+- **Stage 9** published the sanitized history. Stage 10.1 planned hosting. Stages 10.2–10.4 prepared Expo Web, anonymous Supabase inventory, restricted recognition and CAPTCHA. Stage 10.5 delivered the HTTPS app, cloud inventory and phone recognition. The owner confirmed the Vercel runtime setting, database migration, private RLS, CAPTCHA rejection and the grant and quota checks.
+- **Deployment evidence.** The import fix shipped in `779b584`. Redacted diagnostics in `7053d90` confirmed configuration. The cleanup in `f85dbec` passed 19 targeted tests and type checking. GitHub reported a successful Vercel check and both the site and configuration responded. The exact production alias mapping was not independently verified.
+- **Still open.** Timed first use, standalone iPhone installation, wider device coverage, intermittent icons and the last three moderate dependency findings. The phone test did not measure recognition accuracy. Keep manual correction and sample access available.
+- **Post-class security completed.** On 16 December 2026 the owner confirmed the standard limit of 10 per user per UTC day, removal of the temporary exception, zero active grants and locks, and RLS enabled on all three private tables. [Seven production results](POST_CLASS.md). The cloud AI switch remains enabled and recognition still requires a temporary grant.
+- **Course handoff.** Root Codex on `mobile/stage-10-2`. Only documentation and SQL reference files are included in the submission update. No app changes, server startup or production database operations during publication. Prettier and git diff --check passed. Verified 125 local references, including 21 section links, and 17 public HTTPS destinations. The two loopback links are local startup instructions. Keep the private local history separate.
+- **Local verification.** Isolated PGlite using synthetic data passed the private RLS migration twice, restoration of a simulated daily exception, exact original function and permission comparison, repeated execution and unchanged rows. Simulated early execution, live grants, busy leases, unrelated changes and unexpected permissions stopped safely. The post-cutoff check used a past cutoff in memory. The read-only query detected the synthetic exception before restoration and the baseline afterward. No production SQL or application test suite ran.
+
+## Historical development record
+
+The following entries retain the evidence and outstanding work at each milestone. Later results above supersede earlier deployment status.
+
 ## Stage 10.5 — Vercel function imports, 2026-12-16
 
 Root Codex on mobile/stage-10-2 from 8c775a1. Owner reports Production Ready, CAPTCHA and limits configured, AI off, but GET /api/config returns 500. In an isolated Mac arm64 copy, @vercel/node 41.0.0 with TypeScript 6.0.3 emitted .js files while both handlers still required .ts paths. Enabling rewriteRelativeImportExtensions corrected the emitted imports throughout both dependency chains. No changes to runtime code, secrets, RLS, CAPTCHA, quota or grants.
 
-Node 24.11.1 loaded both packaged handlers. Synthetic GET config returned 200 with cloud storage and AI off, POST config 405, and recognition 503 DISABLED. npm run typecheck, npm run build and 51 targeted Vitest checks passed. A separate package trace included integrity-verified Linux x64 Sharp and libvips binaries. No Linux execution or live provider calls. Uncommitted, no persistent server started. Await approval to publish and rebuild. Then check Production config, anonymous inventory and logs before any AI authorization.
+Node 24.11.1 loaded both packaged handlers. Synthetic GET config returned 200 with cloud storage and AI off, POST config 405, and recognition 503 DISABLED. npm run typecheck, npm run build and 51 targeted Vitest checks passed. A separate package trace included integrity-verified Linux x64 Sharp and libvips binaries. No Linux execution or live provider calls. No persistent server started. Publication and cloud checks followed this local run.
 
 ## Stage 10.5 — local deployment fix, 2026-12-16
 
@@ -74,13 +90,13 @@ D-017 supersedes the initial palette. Rechecked type, lint, formatting, web buil
 - The approved 34 files were committed locally as `f60bd07`. The tree was clean immediately after that commit. The subsequent documentation refresh was committed as `2cfa817`. No remote refresh or push.
 - The current guide uses a portable home-relative path. Earlier commits still include a local path and existing author metadata. Review publication privacy and rescan all outgoing commits before any separately authorized push. No history or email edits.
 
-## Open work
+## Open work at the earlier checkpoint
 
 1. **MVP-08** — The demo guide is ready. Record a first-time user's actual photo-to-recipe duration against the approximate three-minute PRD goal. Separate a real run from a sample rehearsal. No previous request authorization remains.
 2. **MVP-24 (required)** — Finish the Vercel, Supabase and Safari home-screen gates in [Stage 10](WEB_APP.md). No installation or deployment yet. MVP-09 physical iOS/Android checks, permissions, storage and recognition transport are unverified. A phone cannot use the Mac service through its own loopback address.
 3. **MVP-10** — Before mobile deployment, reassess the locked dependency tree against current advisories and the actual OS, build, CI and runtime paths. Review compatible fixes and verify changes separately. Historical findings include [Windows cross-spawn 7.0.6](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and [minimatch 10.2.6 under Expo fingerprint](https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249). Mac browser acceptance does not clear those findings.
 
-## Open risks
+## Risks at the earlier checkpoint
 
 - D-013 and MVP-32 remain unchanged. Stage 3 core and safety passed, live counts partially passed. A potato on cabbage was marked overlapping and left unknown. Possible conservative overlap, wider count coverage and real specialized household units remain open. Both authorized live calls were used in Stage 3.
 - MVP-10 review completed. Residual risk tracked for MVP-24. Historical dependency audit reported three moderate issues and one critical issue including cross-spawn 7.0.6. See the newer Stage 7 audit above. MVP-13 has a fallback but no verified root cause. MVP-12 passed visual acceptance. Further menu expansion is outside the accepted classroom scope.

@@ -2,7 +2,7 @@
 
 Use `todo`, `in progress`, `blocked`, or `done`. Completion requires the listed checks and evidence; record actual commands/results in `STATUS.md`. Claims are session-specific, not permanent ownership.
 
-**Current handoff, 2026-12-15.** Stage 5 was accepted locally as `f60bd07`. The dated evidence below records earlier scopes. MVP-08 timing and the required MVP-24 phone home-screen deliverable are still open. See [STATUS](STATUS.md) and the [demo card](CLASS_DEMO.md).
+**Final course submission, 2026-12-16.** The owner completed the live presentation and phone recognition. Review [current status](STATUS.md) and [evidence](MANUAL_TESTING.md#stage-105-course-demonstration). Entries below retain the scope of each earlier checkpoint, including Stage 5 at `f60bd07`. MVP-08 timing, wider MVP-09 coverage and standalone MVP-24 installation remain open.
 
 Manual browser results recorded 2026-12-04 are user-reported passes, separate from automated checks. See [the full manual testing report](MANUAL_TESTING.md). That report was a documentation-only update. The subsequent MVP-15 scope authorizes ignore/provenance cleanup and verification, without application/design changes, paid-service connections, staging, commits, or GitHub pushes. The later 2026-12-06 authorization covers real AI integration for the local Mac browser; its verified evidence is recorded under MVP-07. Historical manual passes alone do not close AI integration, image, UX, intermittent-icon, or physical-device work.
 
@@ -43,7 +43,7 @@ MVP-30 — Stage 3 manual evidence and live-test planning: done; Root Codex, 202
 
 Stage 3 completed: MVP-18 and MVP-20 — Root Codex, 2026-12-08. User authorized AI count/unit suggestions, uncertainty/provenance and explicit batch review only; preserve 03cba6e, no real API, commits, paid services or Stage 4.
 
-MVP-18–24 track broader next-phase requirements. Stages 1 and 2 (MVP-26/MVP-28) are complete; user acceptance and local checkpoint validation are tracked by MVP-29. Other unfinished scopes require later authorization. MVP-24 is explicitly deferred to the last phase. See [requirements addendum](NEXT_PHASE_REQUIREMENTS.md); MVP-11/MVP-12/MVP-09 retain image/template-UX/physical-device work rather than duplicating those tasks.
+MVP-18–24 track broader next-phase requirements. Stages 1 and 2 (MVP-26/MVP-28) are complete; user acceptance and local checkpoint validation are tracked by MVP-29. Other unfinished scopes require later authorization. MVP-24 covers final deployment and standalone phone use. See [requirements addendum](NEXT_PHASE_REQUIREMENTS.md); MVP-11/MVP-12/MVP-09 retain image/template-UX/physical-device work rather than duplicating those tasks.
 
 ## Completion criteria
 
@@ -150,7 +150,7 @@ Partial progress: type/lint/unit/build checks and five mobile browser journeys p
 
 ### MVP-09
 
-Still unverified as of this report: manual browser passes are not physical-device results.
+The owner later confirmed real recognition on a phone. Broader platform-specific verification remains open.
 
 - Exercise camera/gallery permissions, keyboard, safe areas, scrolling, local persistence, back actions, and the complete workflow on physical iOS and Android devices.
 - Record device/OS/runtime versions and limitations separately from browser results.
@@ -221,7 +221,7 @@ Original task scope: Record six user-confirmed AI passes with their evidence lim
 
 ### MVP-18 through MVP-24
 
-MVP-18 through MVP-23 are complete within the accepted scope, including the 15-dish Stage 5 library. MVP-24 remains open. Acceptance checks are defined in [NEXT_PHASE_REQUIREMENTS.md](NEXT_PHASE_REQUIREMENTS.md). Quantity proposals must remain evidence-based and editable; new units require explicit compatibility/migration semantics; batch confirmation must preserve validation and no premature writes; localization must preserve data and identical domain results. The menu was limited to browsing. Broader template work remains separate. MVP-24 must wait for earlier acceptance, security and mobile gates plus separate authorization.
+MVP-18 through MVP-23 are complete within the accepted scope, including the 15-dish Stage 5 library. MVP-24 remains open. Acceptance checks are defined in [NEXT_PHASE_REQUIREMENTS.md](NEXT_PHASE_REQUIREMENTS.md). Quantity proposals must remain evidence-based and editable; new units require explicit compatibility/migration semantics; batch confirmation must preserve validation and no premature writes; localization must preserve data and identical domain results. The menu was limited to browsing. Broader template work remains separate. MVP-24 now has deployment and phone AI evidence. Standalone installation still needs separate confirmation.
 
 Next-phase additions to existing tasks: MVP-11 supplied attributed local illustrations for the 15 retained recipes; MVP-12 evaluates suitable licensed Figma templates and improves the agreed flows; MVP-09 covers real-device camera and recognition with separately reviewed secure transport, not just browser viewport testing.
 
@@ -337,7 +337,7 @@ Done — Root Codex, 2026-12-16. Owner executed the migration and enabled anonym
 
 ### MVP-47 — Required CAPTCHA gate before public deployment
 
-Pending operator action. Turnstile signup integration passed local mocks. Enable enforcement in Supabase and verify it in a controlled environment. Confirm valid signup works, missing or invalid tokens are rejected, expired challenges can be renewed, and cancellation leaves local inventory usable. Preserve existing sessions and the signup limit. Record evidence before public deployment. Await separate authorization.
+Production enforcement confirmed by the owner on 2026-12-16. Valid sign-in passed. Missing and invalid tokens returned `captcha_failed`. Expiry and local fallback have simulated coverage. Live expiry renewal is unverified.
 
 ### MVP-48 — Stage 10.4 restricted recognition and CAPTCHA
 
@@ -345,7 +345,7 @@ Done locally, owner accepted — Root Codex, 2026-12-16. [Recognition and CAPTCH
 
 ### MVP-49 — Validate hosted recognition controls
 
-Pending separate authorization. Verify Linux, Sharp, Vercel, database locking and role isolation with a simulated provider first. Complete MVP-47, check eligibility and authorize each classroom UID before any real AI or phone trial.
+Course demonstration passed. See [the Stage 10.5 checks](MANUAL_TESTING.md#stage-105-course-demonstration). Direct live Supabase networking with a fake provider was not separately tested. Production log inspection covered disabled recognition and rejected CAPTCHA only.
 
 ### MVP-50 — Stage 10.5 deployment lockfile compatibility
 
@@ -353,4 +353,16 @@ Done locally — Root Codex, 2026-12-16. Reproduced the three missing @emnapi pa
 
 ### MVP-51 — Stage 10.5 function loading
 
-Done locally — Root Codex, 2026-12-16. Reproduced missing cloudConfig.ts and cloudRecognition.ts with the Vercel Node builder. Fixed emitted JS paths and verified packaged handlers, Linux binary inclusion, typecheck, Web export and 51 targeted checks. Pending approval to publish and verify production config and cloud inventory. Keep AI disabled.
+Done locally — Root Codex, 2026-12-16. Reproduced missing cloudConfig.ts and cloudRecognition.ts with the Vercel Node builder. Fixed emitted JS paths and verified packaged handlers, Linux binary inclusion, typecheck, Web export and 51 targeted checks. Published as `779b584`. The owner reported recovery after the Vercel Node runtime setting. Follow-up diagnostics were removed in `f85dbec`.
+
+### MVP-52 — Course submission and post-class review
+
+Done locally — Root Codex, 2026-12-16. Recorded owner-confirmed classroom demonstration and phone recognition. Prepared the private RLS migration and [guarded restoration](POST_CLASS.md). Isolated checks cover rollback, exact recovery, unchanged data and repeat execution.
+
+### MVP-53 — Post-class database verification
+
+Done — Owner-confirmed production recovery and read-only verification, 2026-12-16. The temporary exception was removed, 10 requests per user per UTC day restored, no active grants or locks remained and all three private RLS flags passed. [Recorded results](POST_CLASS.md).
+
+### MVP-54 — Course release
+
+Submission review complete — Root Codex, 2026-12-16. Owner acceptance recorded under MVP-53. Ten Markdown files and two SQL files passed the scope and sensitive-data review. Publishing does not apply database changes.

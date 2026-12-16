@@ -1,6 +1,6 @@
 # Stage 10.4 — restricted classroom recognition
 
-Local implementation only, 2026-12-16. No resource creation, migration, dashboard change, deployment or real AI call. Keep CLOUD_AI_ENABLED=false. The existing Mac service uses its separate loopback consent flow.
+Stage 10.4 prepared the service with AI disabled by default. Stage 10.5 deployed it on Vercel. The owner confirmed live phone recognition on 16 December 2026 and subsequently restored the standard limits. The enabled service still requires a valid classroom grant. [Post-class verification](POST_CLASS.md) recorded zero active grants and locks. The Mac service retains its separate loopback consent flow.
 
 ## Boundaries
 
@@ -24,9 +24,9 @@ values ('<VERIFIED_AUTH_UID>'::uuid, now()+interval '30 minutes');
 delete from fridge_private.classroom_access where user_id='<VERIFIED_AUTH_UID>'::uuid;
 ```
 
-4. With a fake provider verify anonymous versus unapproved, revoked and expired access, direct RPC rejection without proof, concurrent reservations, stale release, limit windows, timeouts and header forwarding. Check Supabase API logging/redaction. Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_INVENTORY_ENABLED as in [inventory setup](SUPABASE.md). APP_ORIGIN is one canonical HTTPS origin without trailing slash. Keep GEMINI_API_KEY only on the Production server, never in Expo. Only after separate permission and successful safety checks enable CLOUD_AI_ENABLED=true. Refresh after approval. Revoke grants and disable the flag after the demo. Phone Safari and standalone may have distinct anonymous sessions.
+4. With a fake provider verify anonymous versus unapproved, revoked and expired access, direct RPC rejection without proof, concurrent reservations, stale release, limit windows, timeouts and header forwarding. Check Supabase API logging/redaction. Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_INVENTORY_ENABLED as in [inventory setup](SUPABASE.md). APP_ORIGIN is one canonical HTTPS origin without trailing slash. Keep GEMINI_API_KEY only on the Production server, never in Expo. Only after separate permission and successful safety checks enable CLOUD_AI_ENABLED=true. Refresh after approval. After the demo verify grant expiry and restore the standard limits. Changing the global flag requires separate owner approval. Phone Safari and standalone may have distinct anonymous sessions.
 
-## Local acceptance
+## Stage 10.4 local acceptance (historical)
 
 The owner accepted Stage 10.4 on 2026-12-16 based on 108 distinct passing checks (98 Vitest and 10 intercepted Chrome cases). The local checkpoint reuses these results. Live CAPTCHA enforcement, the quota migration, database concurrency, Linux packaging, Vercel and phone acceptance remain open under MVP-47 and MVP-49. Keep cloud AI disabled.
 
